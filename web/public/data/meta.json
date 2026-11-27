@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-11-27T10:08:54Z",
+  "sales_window": {
+    "start": "2024-08-10",
+    "end": "2026-08-09",
+    "months": 24,
+    "rule_used": "lag_90pct"
+  },
+  "rent_window": {
+    "start": "2025-09-01",
+    "end": "2026-08-01",
+    "months": 12
+  },
+  "thresholds": {
+    "min_n": 20,
+    "yield_suspect_range": [
+      0.015,
+      0.12
+    ],
+    "prestige_price": 3000000,
+    "growth_unstable": {
+      "min_n": 30,
+      "max_abs_1y": 0.4,
+      "max_abs_3y_cagr": 0.25,
+      "mix_shift_area": 0.3
+    }
+  },
+  "counts": {
+    "rows": 3020,
+    "by_segment": {
+      "house_urban": 1954,
+      "unit": 996,
+      "rural_house": 70
+    },
+    "with_yield": 2948,
+    "lgas": 126
+  },
+  "segments": {
+    "house_urban": "House (urban/suburban)",
+    "unit": "Unit / apartment (strata)",
+    "rural_house": "Rural / acreage house"
+  },
+  "sources": [
+    "NSW Valuer General bulk property sales",
+    "NSW Fair Trading rental bond lodgements"
+  ]
+}
