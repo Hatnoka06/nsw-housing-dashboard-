@@ -1,5 +1,6 @@
 // Lighthouse on the built site, mobile and desktop, using the installed Chrome.
-// Usage: node scripts/lighthouse.mjs [--mobile] [--runs=3] [path ...]   (reports go to lighthouse/)
+// Usage: node scripts/lighthouse.mjs [--mobile] [--runs=3] [--url=https://site] [path ...]   (reports go to lighthouse/)
+// With --url a deployed site is measured instead of the local build.
 // With more than one run, the median of each measure is reported too.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -18,8 +19,9 @@ const wanted = args.filter((a) => !a.startsWith('--'));
 const paths = wanted.length ? wanted : ['/', '/insights', '/map', '/shortlist'];
 const TARGET = { mobile: { performance: 85, accessibility: 90 }, desktop: { performance: 90, accessibility: 90 } };
 
-const server = await preview({ root, preview: { port: 4320, strictPort: true }, logLevel: 'error' });
-const base = 'http://localhost:4320';
+const site = args.find((a) => a.startsWith('--url='))?.slice(6).replace(/\/+$/, '');
+const server = site ? null : await preview({ root, preview: { port: 4320, strictPort: true }, logLevel: 'error' });
+const base = site ?? 'http://localhost:4320';
 const rows = [];
 let missed = 0;
 
@@ -77,7 +79,7 @@ for (const path of paths) {
   }
 }
 
-await server.close();
+await server?.close();
 const middle = (values) => {
   const s = [...values].sort((a, b) => a - b);
   return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
