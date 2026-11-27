@@ -2,6 +2,8 @@
 
 Interactive NSW suburb screening dashboard: price, rent, gross yield, price to rent and growth, built from NSW Valuer General sales and NSW Fair Trading rental bond data.
 
+**Live site: https://nsw-housing-dashboard.vercel.app**
+
 - `docs/DATA_DICTIONARY.md`: pipeline, metric definitions, every field, known limitations
 - `docs/BUILD_SPEC.md`: spec for the React front end
 
@@ -26,13 +28,17 @@ The commands behind each stage are listed under [All stages](#all-stages-from-ra
 | Browser tests at 375, 768 and 1440 px (`npm run test:e2e`) | 110 passed, 46 skipped where a test does not apply to a screen size |
 | Published data (`npm run check:build`) | no property level field; first screen JavaScript 224 KB of a 250 KB budget |
 
-Lighthouse on mobile, median of three runs on a local build:
+Lighthouse on mobile, median of three runs on the live site:
 
 | Page | Performance | Accessibility | Largest contentful paint | Total blocking time |
 |---|---|---|---|---|
-| Method | 100 (before the loading work: 83) | 100 | 0.76 s (before: 4.7 s) | 14 ms |
-| Finder | 99 | 100 | 2.0 s | 82 ms |
-| Map | 75 (the map library still blocks while starting) | 100 | 1.1 s | 1.3 s |
+| Method | 100 | 100 | 0.93 s | 10 ms |
+| Finder | 88 (single runs 87 to 100) | 100 | 3.9 s | 47 ms |
+| Map | 56, below the target of 85 | 100 | 5.5 s | 1.18 s |
+
+The Method page was the focus of the loading work: on a local build it went from 83 (largest paint 4.7 s) to 100 (0.76 s). On the Map page the map library still blocks while it starts.
+
+To measure again, from `web/`: `npm run lighthouse -- --mobile --runs=3 --url=https://nsw-housing-dashboard.vercel.app /method /map /`
 
 ## Screens
 
