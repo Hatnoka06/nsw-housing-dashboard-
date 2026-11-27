@@ -1,0 +1,130 @@
+district,lga,lga_source
+001,CESSNOCK,district_code
+002,DUNGOG,district_code
+004,LAKE MACQUARIE,district_code
+005,MAITLAND,district_code
+007,MUSWELLBROOK,district_code
+008,NEWCASTLE,district_code
+010,PORT STEPHENS,district_code
+012,SINGLETON,district_code
+018,BEGA VALLEY,district_code
+042,COWRA,district_code
+043,WEDDIN,district_code
+050,ALBURY,district_code
+051,BERRIGAN,district_code
+052,CARRATHOOL,district_code
+054,COOLAMON,district_code
+061,JUNEE,district_code
+065,LEETON,district_code
+066,LOCKHART,district_code
+070,NARRANDERA,district_code
+074,GRIFFITH,district_code
+081,THE HILLS SHIRE,inferred_suburbs
+082,HORNSBY,district_code
+083,HUNTERS HILL,district_code
+084,KU-RING-GAI,district_code
+085,LANE COVE,district_code
+087,MOSMAN,district_code
+088,NORTH SYDNEY,district_code
+090,RYDE,district_code
+092,WILLOUGHBY,district_code
+097,EUROBODALLA,district_code
+098,KIAMA,district_code
+100,SHELLHARBOUR,district_code
+101,SHOALHAVEN,inferred_suburbs
+102,WINGECARRIBEE,district_code
+103,WOLLONGONG,district_code
+109,CABONNE,district_code
+116,PARKES,district_code
+117,FORBES,district_code
+118,BLAYNEY,district_code
+123,OBERON,district_code
+124,ORANGE,district_code
+137,BURWOOD,district_code
+139,CANADA BAY,district_code
+143,STRATHFIELD,district_code
+144,SUTHERLAND,district_code
+148,BALLINA,district_code
+149,BELLINGEN,district_code
+150,BYRON,district_code
+151,RICHMOND VALLEY,district_code
+152,COFFS HARBOUR,district_code
+157,KEMPSEY,district_code
+158,KYOGLE,district_code
+159,LISMORE,district_code
+164,NAMBUCA,district_code
+171,TWEED,district_code
+187,GUNNEDAH,district_code
+188,INVERELL,district_code
+192,MOREE PLAINS,district_code
+199,URALLA,district_code
+207,RANDWICK,district_code
+209,WAVERLY,district_code
+210,WOOLLAHRA,district_code
+214,BLACKTOWN,district_code
+216,BLUE MOUNTAINS,district_code
+217,CAMDEN,district_code
+218,CAMBELLTOWN,district_code
+219,HAWKESBURY,district_code
+220,FAIRFIELD,district_code
+222,LITHGOW,district_code
+223,LIVERPOOL,district_code
+224,PENRITH,district_code
+226,WOLLONDILLY,district_code
+230,BALRANALD,district_code
+231,BLAND,district_code
+232,BOGAN,district_code
+233,BREWARRINA,district_code
+234,BROKEN HILL,district_code
+235,CENTRAL DARLING,district_code
+236,COBAR,district_code
+238,COONAMBLE,district_code
+239,BOURKE,district_code
+240,GILGANDRA,district_code
+243,HAY,district_code
+244,LACHLAN,district_code
+247,NARRABRI,district_code
+250,TENTERFIELD,district_code
+251,NARROMINE,district_code
+252,WALCHA,district_code
+253,WALGETT,district_code
+254,WARREN,district_code
+255,WENTWORTH,district_code
+257,ARMIDALE REGIONAL,district_code
+258,CANTERBURY-BANKSTOWN,district_code
+259,CENTRAL COAST,district_code
+260,CITY OF PARRAMATTA,district_code
+261,CUMBERLAND,district_code
+262,EDWARD RIVER,district_code
+263,FEDERATION,district_code
+264,GEORGES RIVER,district_code
+265,COOTAMUNDRA-GUNDAGAI REGIONAL,district_code
+266,HILLTOPS,district_code
+267,INNER WEST,district_code
+268,MID-COAST,district_code
+269,MURRAY RIVER,district_code
+270,MURRUMBIDGEE,district_code
+271,NORTHERN BRIDGES,district_code
+272,QUEANBEYAN-PALERANG REGIONAL,district_code
+273,SNOWY MONARO REGIONAL,district_code
+274,SNOWY VALLEYS,district_code
+275,DUBBO REGIONAL,district_code
+276,BAYSIDE,district_code
+300,GWYDIR,district_code
+301,LIVERPOOL PLAINS,district_code
+302,GLEN INNES SEVERN,district_code
+303,CLARENCE VALLEY,district_code
+511,UPPER HUNTER,district_code
+526,UPPER LACHLAN,district_code
+528,YASS VALLEY,district_code
+529,GOULBURN MULWAREE,district_code
+537,WARRUMBUNGLE,district_code
+538,TEMORA,district_code
+560,GREATER HUME,district_code
+575,WAGGA WAGGA,district_code
+608,BATHURST REGIONAL,district_code
+620,MID WESTERN REGIONAL,district_code
+656,PORT MACQUARIE-HASTINGS,district_code
+666,TAMWORTH REGIONAL,district_code
+708,CITY OF SYDNEY,district_code
+902,,unmapped
