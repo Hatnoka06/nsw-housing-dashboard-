@@ -1,0 +1,36 @@
+# Raw and processed data stay local: they hold per sale records or are rebuilt by the pipeline.
+data/raw/
+data/processed/
+
+# Data files that can hold per property records, wherever they are.
+*.parquet
+*.csv
+*.zip
+*.xlsx
+*.DAT
+*.dat
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+# A small lookup of district codes to council names, needed by metrics_sales.py.
+!data/reference/district_codes.csv
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Web
+node_modules/
+web/dist/
+
+# Secrets, deployment settings, logs, editor and system files
+.env
+.env.*
+.vercel
+*.log
+.idea/
+.DS_Store
+~$*
