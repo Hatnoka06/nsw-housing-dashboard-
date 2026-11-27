@@ -9,7 +9,7 @@
     "test": "vitest run",
     "build": "tsc --noEmit && vite build && node scripts/postbuild.mjs && npm run test:overflow",
     "check:build": "node scripts/check-build.mjs",
-    "test:overflow": "playwright test overflow --project=phone",
+    "test:overflow": "node scripts/overflow-gate.mjs",
     "test:e2e": "playwright test",
     "lighthouse": "node scripts/lighthouse.mjs",
     "preview": "vite preview"

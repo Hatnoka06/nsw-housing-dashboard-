@@ -47,4 +47,6 @@ After a data refresh, rebuild. Windows, thresholds and counts are read from `met
 
 Data licences: the sales and rental bond data are used under CC BY 3.0 Australia (every source is listed in the root `README.md`, and the footer of every page credits them). The hospital location source states no licence.
 
+Vercel: run `npx vercel` (preview) or `npx vercel --prod` from `web/`. `vercel.json` sets the build, the rewrites and the cache and security headers. The overflow check is skipped on Vercel's build machine, so run `npm run build` locally first.
+
 Netlify (`public/_redirects`) and Vercel (`vercel.json`) handle deep links. For GitHub Pages in a sub folder set `BASE_PATH=/<repo>/` before `npm run build`; `404.html` serves deep links.
