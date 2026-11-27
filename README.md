@@ -5,6 +5,53 @@ Interactive NSW suburb screening dashboard: price, rent, gross yield, price to r
 - `docs/DATA_DICTIONARY.md`: pipeline, metric definitions, every field, known limitations
 - `docs/BUILD_SPEC.md`: spec for the React front end
 
+![Finder: yield against resale gain for house suburbs under $1.5M](docs/images/finder.jpg)
+
+## How it was built
+
+![Six steps: define, prepare data, build the app, test, speed up and release](docs/images/process.svg)
+
+### Data pipeline
+
+![Data pipeline from six public sources to the dashboard](docs/images/pipeline.svg)
+
+The commands behind each stage are listed under [All stages](#all-stages-from-raw-files-to-the-site).
+
+### Checks
+
+| Check | Result |
+|---|---|
+| Rent by postcode against DCJ figures, September 2025 quarter | correlation 0.999 (see the data dictionary, section 7) |
+| Unit and page tests (`npm test`) | 199 passed |
+| Browser tests at 375, 768 and 1440 px (`npm run test:e2e`) | 110 passed, 46 skipped where a test does not apply to a screen size |
+| Published data (`npm run check:build`) | no property level field; first screen JavaScript 224 KB of a 250 KB budget |
+
+Lighthouse on mobile, median of three runs on a local build:
+
+| Page | Performance | Accessibility | Largest contentful paint | Total blocking time |
+|---|---|---|---|---|
+| Method | 100 (before the loading work: 83) | 100 | 0.76 s (before: 4.7 s) | 14 ms |
+| Finder | 99 | 100 | 2.0 s | 82 ms |
+| Map | 75 (the map library still blocks while starting) | 100 | 1.1 s | 1.3 s |
+
+## Screens
+
+| Insights | Map |
+|---|---|
+| ![Insights charts](docs/images/insights.jpg) | ![Suburbs on the map, coloured by typical price](docs/images/map.jpg) |
+
+| Suburb page | Compare |
+|---|---|
+| ![Castle Hill suburb page](docs/images/suburb.jpg) | ![Three suburbs side by side](docs/images/compare.jpg) |
+
+| Rent or buy | Method and data quality |
+|---|---|
+| ![Rent versus buy calculator](docs/images/rent-vs-buy.jpg) | ![Method page](docs/images/method.jpg) |
+
+| Phone: Finder | Phone: Suburb | Phone: Insights |
+|---|---|---|
+| ![Finder on a phone](docs/images/phone-finder.jpg) | ![Suburb page on a phone](docs/images/phone-suburb.jpg) | ![Insights on a phone](docs/images/phone-insights.jpg) |
+
 ## Pipeline
 
 Collect: `scrape_bonds.py` (bond xlsx). Sales zips are downloaded manually from the Valuer General site.
