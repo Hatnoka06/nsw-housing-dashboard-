@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/method", "destination": "/method.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

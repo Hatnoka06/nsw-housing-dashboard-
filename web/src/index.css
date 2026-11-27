@@ -1,0 +1,676 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tailwind breakpoints used here: sm 640 (tablet), lg 1024 (desktop). */
+
+/*
+  Theme tokens. tests/contrast.test.ts reads the two blocks below and checks WCAG AA
+  for text on glass over every background colour, so keep values in #rrggbb or
+  rgb(r g b / a) form. Palette: one accent, one colour each for houses and units,
+  and greys for rural homes and low reliability.
+*/
+:root {
+  color-scheme: light;
+  --bg-base: #f1f6fd;
+  --blob-1: #cfe6ff;
+  --blob-2: #d3f1f4;
+  --blob-3: #e3e6ff;
+  --glass: rgb(255 255 255 / 0.66);
+  --glass-strong: rgb(255 255 255 / 0.86);
+  --panel: rgb(255 255 255 / 0.34);
+  --solid: #ffffff;
+  --edge: rgb(255 255 255 / 0.9);
+  --line: rgb(15 23 42 / 0.1);
+  --control-line: #5f6e86;
+  --text: #0b1526;
+  --muted: #42526b;
+  --accent: #1d4ed8;
+  --accent-light: #5b7ccd;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgb(29 78 216 / 0.09);
+  --strong: #0b1526;
+  --strong-contrast: #ffffff;
+  --house: #0f766e;
+  --unit: #7e22ce;
+  --rural: #55627a;
+  --low: #727e93;
+  --flag-warn-text: #7c2d12;
+  --flag-warn-bg: #ffedd5;
+  --flag-info-text: #4c1d95;
+  --flag-info-bg: #ede9fe;
+  --flag-bad-text: #881337;
+  --flag-bad-bg: #ffe4e6;
+  --good-text: #14532d;
+  --good-bg: #dcfce7;
+  --series-1: #0b2f7a;
+  --series-2: #1d4ed8;
+  --series-3: #5583e6;
+  --series-4: #64748b;
+  --shadow: 0 12px 34px rgb(23 42 82 / 0.09);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-base: #06111d;
+  --blob-1: #0c3b45;
+  --blob-2: #0f2a55;
+  --blob-3: #17224f;
+  --glass: rgb(20 36 60 / 0.64);
+  --glass-strong: rgb(20 36 60 / 0.9);
+  --panel: rgb(10 22 40 / 0.42);
+  --solid: #14243c;
+  --edge: rgb(255 255 255 / 0.11);
+  --line: rgb(226 232 240 / 0.13);
+  --control-line: #8091ad;
+  --text: #eef3fb;
+  --muted: #b7c5da;
+  --accent: #93b7ff;
+  --accent-light: #6c8fd4;
+  --accent-contrast: #06111d;
+  --accent-soft: rgb(147 183 255 / 0.14);
+  --strong: #eef3fb;
+  --strong-contrast: #06111d;
+  --house: #5eead4;
+  --unit: #d8b4fe;
+  --rural: #aab8cd;
+  --low: #8b9ab3;
+  --flag-warn-text: #fed7aa;
+  --flag-warn-bg: #4a2410;
+  --flag-info-text: #ddd6fe;
+  --flag-info-bg: #33235c;
+  --flag-bad-text: #fecdd3;
+  --flag-bad-bg: #4c1524;
+  --good-text: #bbf7d0;
+  --good-bg: #123a24;
+  --series-1: #dbe7ff;
+  --series-2: #93b7ff;
+  --series-3: #6f93df;
+  --series-4: #aab8cd;
+  --shadow: 0 12px 34px rgb(0 0 0 / 0.36);
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-soft: var(--accent-soft);
+  --color-strong: var(--strong);
+  --color-strong-contrast: var(--strong-contrast);
+  --color-line: var(--line);
+  --color-control: var(--control-line);
+  --color-solid: var(--solid);
+  --color-house: var(--house);
+  --color-unit: var(--unit);
+  --color-rural: var(--rural);
+  --color-low: var(--low);
+}
+
+@layer base {
+  html {
+    background: var(--bg-base);
+    font-variant-numeric: tabular-nums;
+  }
+
+  body {
+    min-height: 100vh;
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  h1 {
+    font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.125rem);
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.012em;
+    line-height: 1.3;
+  }
+
+  h3 {
+    font-size: 0.9375rem;
+    font-weight: 650;
+  }
+
+  input[type='range'],
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--accent);
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+  }
+
+  input[type='range'] {
+    width: 100%;
+    min-height: 1.75rem;
+  }
+}
+
+@layer components {
+  /* Background: three soft blobs on a fixed layer, so scrolling does not repaint it. */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(52rem 40rem at 6% -4%, var(--blob-1), transparent 70%),
+      radial-gradient(46rem 40rem at 102% 22%, var(--blob-2), transparent 70%),
+      radial-gradient(60rem 46rem at 46% 108%, var(--blob-3), transparent 70%), var(--bg-base);
+  }
+
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--edge);
+    border-radius: 1.5rem;
+    box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    backdrop-filter: blur(24px) saturate(140%);
+  }
+
+  .card {
+    padding: 1.5rem;
+    min-width: 0;
+  }
+
+  @media (max-width: 639px) {
+    .card {
+      padding: 1rem;
+    }
+
+    .glass {
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+  }
+
+  /* The large panel that holds the page. No blur: cards inside already have it. */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    border-radius: 1.75rem;
+  }
+
+  /* Solid surfaces where blur is unsupported, unwanted or too slow on this device. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background: var(--solid);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background: var(--solid);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  html.no-blur .glass {
+    background: var(--glass-strong);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .field {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.8rem;
+    border: 1px solid var(--control-line);
+    background: var(--solid);
+    color: var(--text);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    min-width: 2.25rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--control-line);
+    background: var(--glass-strong);
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 150ms;
+  }
+
+  .btn:hover {
+    border-color: var(--accent);
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  /* The one dark call to action on a page header. */
+  .btn-primary {
+    background: var(--strong);
+    border-color: var(--strong);
+    color: var(--strong-contrast);
+  }
+
+  .btn[aria-pressed='true'] {
+    background: var(--strong);
+    border-color: var(--strong);
+    color: var(--strong-contrast);
+  }
+
+  /* Segmented pill group with the active option filled. */
+  .pills {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+    padding: 0.2rem;
+    border-radius: 1.4rem;
+    border: 1px solid var(--line);
+    background: var(--glass-strong);
+  }
+
+  .pills > .btn {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .pills > .btn[aria-pressed='true'] {
+    background: var(--strong);
+  }
+
+  .link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 999px;
+    padding: 0.1rem 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 650;
+    line-height: 1.5;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    background: var(--glass-strong);
+  }
+
+  .badge-warn {
+    color: var(--flag-warn-text);
+    background: var(--flag-warn-bg);
+  }
+
+  .badge-info {
+    color: var(--flag-info-text);
+    background: var(--flag-info-bg);
+  }
+
+  .badge-bad {
+    color: var(--flag-bad-text);
+    background: var(--flag-bad-bg);
+  }
+
+  .badge-good {
+    color: var(--good-text);
+    background: var(--good-bg);
+  }
+
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .table th,
+  .table td {
+    padding: 0.65rem 0.55rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .table thead th {
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 650;
+    vertical-align: bottom;
+  }
+
+  .table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .row-link:hover,
+  .row-link:focus-visible {
+    background: var(--accent-soft);
+  }
+
+  .row-selected {
+    background: var(--accent-soft);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  /* On a phone each table row becomes a card and each cell shows its column name. */
+  @media screen and (max-width: 639px) {
+    .table-stack,
+    .table-stack tbody,
+    .table-stack tr,
+    .table-stack td,
+    .table-stack tbody th {
+      display: block;
+      width: 100%;
+    }
+
+    .table-stack {
+      min-width: 0 !important;
+    }
+
+    .table-stack thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .table-stack tr {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--line);
+      border-radius: 1.1rem;
+      background: var(--glass-strong);
+      padding: 0.6rem 0.8rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .table-stack td,
+    .table-stack tbody th {
+      border-bottom: 0;
+      padding: 0.3rem 0;
+    }
+
+    .table-stack td[data-label] {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      text-align: right;
+    }
+
+    .table-stack td[data-label]::before {
+      content: attr(data-label);
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-align: left;
+      flex: 1;
+    }
+
+    .table-stack td.num {
+      white-space: normal;
+    }
+
+    /* The suburb name leads the card. */
+    .table-stack .stack-first {
+      order: -1;
+    }
+  }
+
+  /* A scrolling box contains its absolutely positioned screen reader text, which would
+     otherwise widen the whole page. */
+  .swipe,
+  .overflow-x-auto,
+  .overflow-auto {
+    position: relative;
+  }
+
+  /* Compare: columns swipe sideways, the measure names stay put. */
+  .swipe {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+  }
+
+  .swipe tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--solid);
+  }
+
+  .swipe thead th {
+    scroll-snap-align: end;
+  }
+
+  summary.disclosure::after {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-left: 0.5rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+  }
+
+  details[open] > summary.disclosure::after {
+    transform: translateY(1px) rotate(-135deg);
+  }
+
+  .prose p,
+  .prose ul,
+  .prose ol,
+  .prose dl {
+    margin-top: 0.75rem;
+  }
+
+  .prose ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+
+  .prose ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+
+  .prose li {
+    margin-top: 0.35rem;
+  }
+
+  /* Bottom sheet on phones, centred dialog above that. */
+  .sheet {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 40rem;
+    max-height: 88dvh;
+    border: 1px solid var(--edge);
+    border-radius: 1.5rem 1.5rem 0 0;
+    background: var(--solid);
+    color: var(--text);
+    padding: 0;
+  }
+
+  .sheet[open] {
+    display: flex;
+    flex-direction: column;
+    animation: sheet-up 200ms ease-out;
+  }
+
+  .sheet::backdrop {
+    background: rgb(4 12 24 / 0.5);
+  }
+
+  @media (min-width: 640px) {
+    .sheet {
+      margin: auto;
+      border-radius: 1.5rem;
+    }
+  }
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(2rem);
+      opacity: 0;
+    }
+  }
+
+  /* Touch: every control is at least 44 px. */
+  @media (max-width: 1023px), (pointer: coarse) {
+    .btn,
+    .field,
+    summary {
+      min-height: 2.75rem;
+    }
+
+    .btn {
+      min-width: 2.75rem;
+    }
+
+    label:has(> input[type='checkbox']),
+    label:has(> input[type='radio']) {
+      min-height: 2.75rem;
+      align-items: center;
+    }
+
+    input[type='range'] {
+      min-height: 2.75rem;
+    }
+
+    /* A larger hit area for small underlined text without moving anything. */
+    .tip-inline {
+      position: relative;
+    }
+
+    .tip-inline::after {
+      content: '';
+      position: absolute;
+      left: -0.25rem;
+      right: -0.25rem;
+      top: 50%;
+      height: 2.75rem;
+      transform: translateY(-50%);
+    }
+
+    /* Text links and sort buttons inside tables and notes. */
+    .tap {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+    }
+  }
+
+  .maplibregl-popup-content {
+    background: var(--solid) !important;
+    color: var(--text);
+    border-radius: 1.1rem !important;
+    padding: 1rem !important;
+    border: 1px solid var(--line);
+  }
+
+  .maplibregl-popup-tip {
+    border-top-color: var(--solid) !important;
+    border-bottom-color: var(--solid) !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  :root,
+  .dark {
+    --text: #000000;
+    --muted: #333333;
+    --solid: #ffffff;
+    --glass: #ffffff;
+    --glass-strong: #ffffff;
+    --panel: #ffffff;
+    --edge: #ffffff;
+    --line: #bbbbbb;
+    --accent: #000000;
+    --shadow: none;
+    --bg-base: #ffffff;
+  }
+
+  .no-print,
+  .backdrop {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .card {
+    padding: 0;
+  }
+
+  .table {
+    font-size: 9pt;
+    min-width: 0 !important;
+  }
+
+  .swipe {
+    overflow: visible;
+  }
+
+  .swipe tr > :first-child {
+    position: static;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
