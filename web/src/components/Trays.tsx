@@ -108,7 +108,7 @@ export function Trays({ byId }: { byId: Map<string, Suburb> }) {
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
-                className="btn btn-primary flex-1"
+                className="btn btn-ink flex-1"
                 disabled={comparing.length < 2}
                 onClick={() => {
                   close();
@@ -155,7 +155,7 @@ export function Trays({ byId }: { byId: Map<string, Suburb> }) {
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
-                className="btn btn-primary flex-1"
+                className="btn btn-ink flex-1"
                 disabled={listed.length < 2}
                 onClick={() => {
                   const ids = listed.slice(0, MAX_COMPARE).map((r) => r.id);

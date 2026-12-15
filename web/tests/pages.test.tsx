@@ -220,9 +220,9 @@ describe('How this compares: small groups show a rank, not a percentile', () => 
     const { price, section } = comparison(29, 20, 3);
     expect(text(price.lga)).toContain('Ranked 3 of 29');
     expect(text(price.lga)).not.toContain('percentile');
-    expect(price.lga).not.toContain('bg-accent');
+    expect(price.lga).not.toContain('bg-ink-data');
     expect(text(price.nsw)).toMatch(/\d+(st|nd|rd|th) percentile of 49/);
-    expect(price.nsw).toContain('bg-accent');
+    expect(price.nsw).toContain('bg-ink-data');
     expect(section).toContain('Where fewer than 30 suburbs can be compared, a rank is shown instead');
   });
 

@@ -1,8 +1,10 @@
-// WCAG AA contrast for Lotline's tokens on every surface they meet, and the dataviz validator on
-// every categorical palette. Thresholds: text, muted and accent text 4.5:1; button and flag text
-// 4.5:1; marks 3:1.
+// WCAG AA contrast for Lotline's tokens on every surface they meet, and the dataviz validator.
+// Addendum 3, "two quiet, one loud": paper and harbour ink carry everything; survey-tape orange
+// marks only "you are here / do this". Thresholds kept from the brief: text, muted and loud
+// text 4.5:1; button text 4.5:1; marks (data ink, loud marks, rules) 3:1.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { barStyle, dotStyle } from '../src/components/charts/colours';
 // @ts-expect-error plain JavaScript module without types
 import { validate, validateOrdinal } from '../scripts/dataviz/validate_palette.js';
 
@@ -62,29 +64,30 @@ describe.each(Object.entries(themes))('contrast, %s theme', (_, theme) => {
   const papers = [get('bg'), sheet, over(get('tint'), sheet), over(get('tint'), get('bg')), get('highlight-soft')];
   const worst = (name: string, on: Rgba[]) => Math.min(...on.map((s) => contrast(get(name), s)));
 
-  it.each(['text', 'muted', 'accent'])('%s text reaches 4.5:1 on every paper surface', (name) => {
+  it.each(['text', 'muted', 'accent', 'loud-text'])('%s text reaches 4.5:1 on every paper surface', (name) => {
     expect(worst(name, papers)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('button and flag text reaches 4.5:1', () => {
+  it('the one primary button keeps its text at 4.5:1', () => {
     expect(contrast(get('accent-contrast'), get('accent'))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(get('on-highlight'), get('highlight'))).toBeGreaterThanOrEqual(4.5);
-    for (const flag of ['good', 'warn', 'bad', 'info']) {
-      expect(contrast(get(`${flag}-text`), get(`${flag}-bg`))).toBeGreaterThanOrEqual(4.5);
-    }
+    expect(contrast(get('on-loud'), get('loud-text'))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(['control-line', 'house', 'unit', 'rural', 'low', 'cmp-a', 'cmp-b', 'cmp-c', 'cmp-d', 'seq-4', 'seq-5', 'div-neg', 'div-pos'])(
-    '%s marks reach 3:1 on the sheet',
+  it('quiet ink buttons (ink fill, paper text) reach 4.5:1', () => {
+    expect(contrast(sheet, get('text'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(['control-line', 'ink-data', 'ink-data-soft', 'house', 'unit', 'rural', 'low', 'loud', 'seq-4', 'seq-5', 'div-neg', 'div-pos'])(
+    '%s marks reach 3:1 on the sheet and the page',
     (name) => {
-      expect(contrast(get(name), sheet)).toBeGreaterThanOrEqual(3);
+      expect(worst(name, [sheet, get('bg')])).toBeGreaterThanOrEqual(3);
     },
   );
 
   it('the focus ring shows on paper and on the field', () => {
-    // Two rings, field inside wattle: on every surface at least one of them reaches 3:1.
+    // Two rings, field inside loud: on every surface at least one of them reaches 3:1.
     for (const surface of [...papers, get('field')]) {
-      expect(Math.max(contrast(get('field'), surface), contrast(get('highlight'), surface))).toBeGreaterThanOrEqual(3);
+      expect(Math.max(contrast(get('field'), surface), contrast(get('loud'), surface))).toBeGreaterThanOrEqual(3);
     }
   });
 
@@ -94,22 +97,33 @@ describe.each(Object.entries(themes))('contrast, %s theme', (_, theme) => {
     const fieldSurfaces = [field, over(f('tint'), field), f('highlight-soft')];
     const worstOn = (name: string) => Math.min(...fieldSurfaces.map((s) => contrast(f(name), s)));
 
-    it.each(['text', 'muted', 'accent', 'on-field', 'on-field-muted'])('%s text reaches 4.5:1', (name) => {
+    it.each(['text', 'muted', 'accent', 'loud-text', 'on-field', 'on-field-muted'])('%s text reaches 4.5:1', (name) => {
       expect(worstOn(name)).toBeGreaterThanOrEqual(4.5);
     });
 
-    it('wattle buttons on the field keep ink text at 4.5:1', () => {
+    it('the primary button on the field keeps its text at 4.5:1', () => {
       expect(contrast(f('accent-contrast'), f('accent'))).toBeGreaterThanOrEqual(4.5);
     });
 
-    it.each(['control-line', 'house', 'unit', 'rural', 'low'])('%s marks reach 3:1', (name) => {
+    it.each(['control-line', 'ink-data', 'ink-data-soft', 'loud', 'house', 'unit'])('%s marks reach 3:1', (name) => {
       expect(contrast(f(name), field)).toBeGreaterThanOrEqual(3);
     });
 
-    it('uses the dark house and unit values in both themes', () => {
-      expect(hex(f('house'))).toBe('#e8703f');
-      expect(hex(f('unit'))).toBe('#1fa7b2');
+    it('uses the dark-theme data and loud values in both themes', () => {
+      expect(hex(f('ink-data'))).toBe('#8fb8b4');
+      expect(hex(f('loud'))).toBe('#ff6a2b');
     });
+  });
+});
+
+describe('two quiet, one loud', () => {
+  it.each(['light', 'dark'] as const)('only one hue besides the harbour ink exists in %s: the loud one', (mode) => {
+    const t = themes[mode];
+    // House, unit, rural and every compare slot point at the same ink (or its soft step).
+    expect(hex(t.house!)).toBe(hex(t['ink-data']!));
+    expect(hex(t.unit!)).toBe(hex(t['ink-data']!));
+    expect([hex(t['ink-data']!), hex(t['ink-data-soft']!)]).toContain(hex(t.rural!));
+    expect(hex(t.highlight!)).toBe(hex(t.loud!));
   });
 });
 
@@ -117,30 +131,24 @@ describe('dataviz palette validator', () => {
   const run = (palette: string[], mode: 'light' | 'dark', surface: string, pairs: 'adjacent' | 'all' = 'adjacent') =>
     validate(palette, { mode, surface, pairs }) as Report;
   const status = (r: Report, check: string) => r.report.find((row) => row[0] === check)?.[1];
-  const field = onField(root);
 
-  it.each([
-    ['light sheet', [root.house, root.unit], 'light', root.sheet],
-    ['light page', [root.house, root.unit], 'light', root.bg],
-    ['dark sheet', [themes.dark.house, themes.dark.unit], 'dark', themes.dark.sheet],
-    ['harbour field', [field.house, field.unit], 'dark', root.field],
-  ] as const)('house and unit pass every check on the %s', (_, pair, mode, surface) => {
-    const result = run(pair.map((c) => hex(c!)), mode, hex(surface!));
-    expect(result.ok, JSON.stringify(result.report)).toBe(true);
-    expect(result.report.every((row) => row[1] === true || row[1] === 'pass')).toBe(true);
+  // Intentional decision (Addendum 3, DESIGN.md): two lightness steps of one quiet hue cannot pass
+  // the categorical checks, so they are never the only identity cue. This test pins both halves:
+  // the steps do fail, and house/unit always differ by shape or texture as well.
+  it.each(['light', 'dark'] as const)('ink steps fail as a categorical pair in %s, so shape and hatch are mandatory', (mode) => {
+    const t = themes[mode];
+    const result = run([hex(t['ink-data']!), hex(t['ink-data-soft']!)], mode, hex(t.sheet!));
+    expect(result.ok, JSON.stringify(result.report)).toBe(false);
+    expect(dotStyle('house_urban').fill).not.toBe(dotStyle('unit').fill);
+    expect(barStyle('house_urban', 'h').fill).not.toBe(barStyle('unit', 'h').fill);
+    expect(barStyle('unit', 'h').fill).toBe('url(#h)');
   });
 
-  it.each(['light', 'dark'] as const)('the A–D compare palette separates every pair in %s (the ink slot is neutral by design)', (mode) => {
+  it.each(['light', 'dark'] as const)('the loud mark stands apart from the data ink in %s', (mode) => {
     const t = themes[mode];
-    const palette = ['cmp-a', 'cmp-b', 'cmp-c', 'cmp-d'].map((k) => hex(t[k]!));
-    const result = run(palette, mode, hex(t.sheet!), 'all');
-    expect(status(result, 'CVD separation')).not.toBe('fail');
-    expect(status(result, 'Normal-vision floor')).toBe('pass');
-    expect(status(result, 'Contrast vs surface')).toBe('pass');
-    // The three hues must still clear the chroma floor and sit in the lightness band.
-    const hues = run(palette.slice(0, 3), mode, hex(t.sheet!), 'all');
-    expect(status(hues, 'Chroma floor')).toBe(true);
-    expect(status(hues, 'Lightness band')).toBe(true);
+    const result = run([hex(t['ink-data']!), hex(t.loud!)], mode, hex(t.sheet!));
+    expect(status(result, 'Normal-vision floor'), JSON.stringify(result.report)).toBe('pass');
+    expect(status(result, 'CVD separation'), JSON.stringify(result.report)).not.toBe('fail');
   });
 
   it.each(['light', 'dark'] as const)('the harbour sequential ramp is one hue and steps evenly in %s', (mode) => {

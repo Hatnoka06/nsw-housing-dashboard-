@@ -45,7 +45,7 @@ export function NearbyCard({ row }: { row: Suburb }) {
             return (
               <div key={item.kind} className="relative min-h-9 pl-12" data-nearby={item.kind}>
                 <dt className="text-xs text-muted">
-                  <span className="absolute top-0 left-0 grid size-9 place-items-center rounded-full bg-accent-soft text-accent">
+                  <span className="absolute top-0 left-0 grid size-9 place-items-center rounded-full bg-tint text-ink">
                     <Icon size={18} aria-hidden="true" />
                   </span>
                   {item.label}

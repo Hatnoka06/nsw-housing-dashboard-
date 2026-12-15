@@ -9,7 +9,7 @@ import { SEGMENTS, type Segment } from '../../types/data';
 import { Card } from '../Card';
 import { GroupSummary } from '../RowSummary';
 import { ChartTip, useChartTip } from './ChartTip';
-import { SEGMENT_COLOUR } from './colours';
+import { Hatch, SegmentSwatch } from './kit';
 
 export default function SegmentDonut({
   view,
@@ -43,6 +43,7 @@ export default function SegmentDonut({
       <p className="mt-1 text-sm text-muted">Choose a slice to filter the whole page.</p>
       <div data-tip-host className="relative mx-auto mt-3">
         <svg width={220} height={220} viewBox="0 0 220 220" role="img" aria-label={`${formatInt(total)} suburbs in view`}>
+          <Hatch id="hatch-donut" />
           <circle cx={110} cy={110} r={R} fill="none" stroke="var(--line)" strokeWidth={30} />
           {sum > 0 &&
             slices.map(({ segment, rows }) => {
@@ -58,7 +59,7 @@ export default function SegmentDonut({
                   cy={110}
                   r={R}
                   fill="none"
-                  stroke={SEGMENT_COLOUR[segment]}
+                  stroke={segment === 'unit' ? 'url(#hatch-donut)' : segment === 'rural_house' ? 'var(--ink-data-faint)' : 'var(--ink-data)'}
                   strokeWidth={30}
                   initial={{ strokeOpacity: 0 }}
                   animate={{ strokeOpacity: active.has(segment) ? 1 : 0.22 }}
@@ -70,7 +71,7 @@ export default function SegmentDonut({
                     () => (
                       <>
                         <GroupSummary title={`${SEGMENT_SHORT[segment]} suburbs`} rows={rows} meta={meta} />
-                        <button type="button" className="btn btn-primary mt-2" onClick={() => choose(segment)}>
+                        <button type="button" className="btn mt-2" onClick={() => choose(segment)}>
                           {only === segment ? 'Show houses and units' : `Show only ${SEGMENT_SHORT[segment].toLowerCase()} suburbs`}
                         </button>
                       </>
@@ -95,13 +96,15 @@ export default function SegmentDonut({
             <button
               type="button"
               className="btn w-full !justify-between"
-              style={{ background: 'var(--sheet)', color: 'var(--text)', borderColor: only === segment ? 'var(--accent)' : 'var(--line)' }}
+              style={{ background: 'var(--sheet)', color: 'var(--text)', borderColor: only === segment ? 'var(--text)' : 'var(--line)' }}
               aria-pressed={only === segment}
               disabled={!rows.length && !active.has(segment)}
               onClick={() => choose(segment)}
             >
               <span className="flex items-center gap-2">
-                <span aria-hidden="true" className="size-3 rounded-full" style={{ background: SEGMENT_COLOUR[segment], opacity: active.has(segment) ? 1 : 0.35 }} />
+                <span style={{ opacity: active.has(segment) ? 1 : 0.35 }}>
+                  <SegmentSwatch segment={segment} kind="bar" />
+                </span>
                 {SEGMENT_SHORT[segment]}
                 {!active.has(segment) && <span className="text-xs font-normal text-muted">(not in view)</span>}
               </span>

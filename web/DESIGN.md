@@ -1,48 +1,65 @@
 # Lotline — design system
 
-Visual world (pinned in REDESIGN_BRIEF.md §4): **a NSW deposited plan in ink on drafting film, set in a deep harbour field**, with
-terracotta roofs, harbour glass and wattle gold. Not a blueprint, not cream editorial, not glass, not neon, not SaaS.
+Visual world (REDESIGN_BRIEF.md §4 as revised by Addendums 1–3): **an architect's field sketchbook of Sydney**: ink linework,
+survey marks, real photographs printed onto paper, margin annotations, in a deep harbour field. The frame and decoration are
+sketched; **data is never sketched** (charts, axes, numbers and map geometry stay exact). Not a generic dashboard, not a cheap
+hand-drawn theme, not glass, not neon.
 
 ## Grammar: evidence is line quality
 As on a survey plan, solid = surveyed, dashed = not. Reliability High = solid 2px rule, Medium = dashed 2px, Low = dotted 2px with
 muted text. Always beside the word (High / Medium / Low). Used on KPI evidence rules, range bars, chart reference lines, map legend and
-the reliability badge. Utility: `.rule-high`, `.rule-medium`, `.rule-low`; component `<EvidenceRule level>`.
+the reliability badge. Utility: `.rule-high`, `.rule-medium`, `.rule-low`; kit `RefLine evidence`.
 
-## Colour
-COMMITTED strategy: the harbour **field** (#0E2F33) carries about a third of every screen in both themes: sidebar/rail, title blocks,
-the Atlas stage, the footer.
+## Colour: two quiet, one loud (Addendum 3)
+Quiet 1 is **paper** (sheet, page, light text on the field). Quiet 2 is **harbour ink** (field, text, linework and every data mark,
+as lightness steps of one hue). **Loud** is survey-tape orange, the flagging tape tied to a peg to say "this point". The harbour
+field still carries about a third of every screen: sidebar/rail, title blocks, the Atlas stage, the footer.
 
 | Token | Light | Dark | Role |
 |---|---|---|---|
-| --bg | #F1F2EE | #0B1A1C | page |
-| --sheet | #FBFBF8 | #12262A | drafting film: cards, charts, tables |
+| --bg / --sheet | #F1F2EE / #FBFBF8 | #0B1A1C / #12262A | page / paper |
 | --field | #0E2F33 | #0E2F33 | harbour field |
 | --on-field / --on-field-muted | #E8EEEA / #9FB8B5 | same | text on field |
 | --text / --muted | #12211F / #4A5650 | #E8EEEA / #9FB8B5 | ink |
-| --line | rgb(18 33 31 / .14) | rgb(232 238 234 / .14) | hairlines |
-| --accent / --accent-contrast | #0E2F33 / #FFF | #F4C430 / #0B1A1C | primary action |
-| --highlight / --on-highlight | #F4C430 / #12211F | #F4C430 / #0B1A1C | **wattle = state** |
-| --house | #C2461B | #E8703F | terracotta |
-| --unit | #00809E | #1FA7B2 | harbour |
-| --rural / --low | #6B726E / #7D8580 | #9AA59F / #87928C | rural homes, low reliability |
+| --line | rgb(18 33 31 / .14) | rgb(232 238 234 / .12) | hairlines |
+| --ink-data / -soft / -faint | #1F5F66 / #5E8582 / rgb(31 95 102 / .18) | #8FB8B4 / #4E7E7A / rgb(143 184 180 / .20) | all data marks |
+| --loud | #E8501A | #FF6A2B | loud fills, large marks, pegs (marks only, ≥3:1) |
+| --loud-text (= --accent) | #BA380A | #FF6A2B | loud text, thin loud lines, the primary button fill (≥4.5:1) |
+| --on-loud (= --accent-contrast) | #FFFFFF | #0B1A1C | text on the primary button |
+| --highlight | = --loud | = --loud | legacy name |
+| --house / --unit / --rural / --low | = ink-data / ink-data / ink-data-soft / ink-data-soft | same | segment marks: **same ink, different shape** |
 
-Rules: on any field surface the dark house/unit values are used in both themes (`.on-field` resets the tokens). Wattle is state only
-(active nav, selected suburb, budget line and card, crosshair, focus ring, stamp ring, odometer flash); on light surfaces it is a fill
-with ink text, never a thin line or text. Text never takes a series colour.
+On any field surface the dark-theme data and loud values apply in both themes (`.on-field` resets them). Light `--loud-text` is one
+step darker than the addendum's #C43E0C so it still clears 4.5:1 on a hovered row (PLAN D19).
 
-Palettes (all validated with `scripts/dataviz/validate_palette.js`, see tests/contrast.test.ts):
-- Segments: house/unit above, rural grey with dashed outline (secondary encoding).
-- Sequential: harbour, one hue, --sheet → #0E2F33 (5 steps, ordinal-validated).
-- Bivariate yield × gain: harbour × wattle 3×3.
-- Diverging vs median: ochre ↔ harbour, grey midpoint; never on a chart that also shows house/unit.
-- Compare A–D: light #C2461B #00809E #BE8800 #555552 · dark #E8703F #1FA7B2 #926400 #BEC3C1, always with A–D letters.
-- Status good / warn / bad: field-green ink, ochre, brick — tinted fills with ink text, always icon + label.
+**Where loud is allowed, and nowhere else:** the current suburb (peg, dot, row bar, map outline, Atlas point, top-bar chip,
+fingerprint marker); the budget line and handle; the ONE primary action per screen; the focus ring (2px loud outside a 2px field
+ring); signature accents (stamp ring, crosshair, the pen in the preloader and 404, the ripple ring that reaches the current suburb,
+the Rent vs buy scrub label). Loud covers at most about 5% of a viewport; `src/lib/loudCheck.ts` warns in development when more than
+three loud elements (besides `[data-current]`) are visible. Loud never encodes a category, a rank or good/bad.
 
-No gradients, glow, blur, backdrop-filter or card shadows. Depth = flat fields, 1px hairlines, type weight.
+Quiet states: active nav (paper bar + filled ink peg), pressed toggles (`.btn[aria-pressed]`, ink fill), the segmented underline,
+chosen palette option (`.stamp`), strong-but-not-primary actions (`.btn-ink`), badges and flags (ruled box, ink text, icon + word).
+
+**Data identity without colour** (`components/charts/colours.ts`, `kit.tsx`):
+- House = filled dot / solid bar; unit = open 1.5px ring / bar with a 45° hatch (`<Hatch>` inside each chart's svg so PNG export
+  keeps it); rural = dashed outline on a faint fill. Always with a key, and direct labels where there are ≤4 series.
+- **Validated note (intentional):** two lightness steps of one quiet hue fail the dataviz categorical checks (chroma floor;
+  normal-vision floor 14.1 < 15), so they are never the only identity cue. `tests/contrast.test.ts` pins both halves: the steps fail
+  as a palette, and house/unit always differ in fill/texture.
+- Magnitude: one harbour sequential ramp --seq-1..5 (ordinal-validated, monotone lightness). Bivariate yield × gain = harbour
+  lightness × dot size (or hatch density), not a second hue.
+- Diverging vs median: the same ink both sides, direction carries the sign, a labelled midpoint line, signed values in text.
+- Compare A–D: letters plus four shapes (● ○ ■ □) in ink; the suburb chosen first is the loud one. Bars: solid, hatch, outline, dots.
+- Reliability: line style plus the word. Status: icon plus text in a ruled box; only a blocking error uses loud text.
+
+No gradients, glow, blur, backdrop-filter or card shadows. Depth = flat fields, 1px hairlines, type weight. Photos rest in a
+harbour × paper duotone so they never compete with loud; only the current suburb's hero photo blooms to full colour.
 
 ## Shape
-2px radius on controls, 0–4px on sheets, no pills (circles only for pegs and dots). Primary = field fill, white text (on a field:
-wattle fill, ink text). Secondary = 1px ink outline. Ghost = text, wattle underline on hover. House/Unit = segmented control with a
+2px radius on controls, 0–4px on sheets, no pills (circles only for pegs and dots). Primary = the one loud action per screen
+(loud-text fill, paper text). Secondary = 1px ink outline. `.btn-ink` = ink fill for strong quiet actions. Ghost = text, ink underline
+on hover. House/Unit = segmented control with a
 springing underline.
 
 **Title block** (every page header): a ruled box on --field; big Archivo 125% title left; Martian Mono cells right (data window,

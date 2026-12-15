@@ -11,6 +11,13 @@
   for every text and mark pair, so keep values in #rrggbb or rgb(r g b / a) form. Values in
   var() form are aliases and are not checked.
 */
+/*
+Addendum 3, "two quiet, one loud". Quiet 1 is paper; quiet 2 is harbour ink, which carries the
+structure and every data mark as lightness steps of one hue. Loud is survey-tape orange and
+means only "you are here / do this": the current suburb, the budget line and handle, the one
+primary action per screen, the focus ring and the signature-moment accents. House and unit,
+Compare A–D and status are told apart by shape, hatch, letters, icons and words, never hue.
+*/
 :root {
   color-scheme: light;
   --bg: #f1f2ee;
@@ -23,59 +30,51 @@
   --line: rgb(18 33 31 / 0.14);
   --line-strong: rgb(18 33 31 / 0.42);
   --control-line: #5d6964;
-  --accent: #0e2f33;
+  /* Data ink: one hue in three steps. */
+  --ink-data: #1f5f66;
+  --ink-data-soft: #5e8582;
+  --ink-data-faint: rgb(31 95 102 / 0.18);
+  /* Loud: fills, large marks and pegs (marks only, 3.3–3.6:1). */
+  --loud: #e8501a;
+  /* Loud text, thin loud lines and the primary button fill. One step darker than the brief's
+     #c43e0c so it still reaches 4.5:1 on a hovered row (PLAN D19): 5.5:1 on sheet. */
+  --loud-text: #ba380a;
+  --on-loud: #ffffff;
+  /* Names the tests and older components use, now pointing at the new roles. */
+  --accent: #ba380a;
   --accent-contrast: #ffffff;
-  --highlight: #f4c430;
-  --on-highlight: #12211f;
-  /* Selected rows: wattle as a fill, ink text on it. */
-  --highlight-soft: #fbedc0;
+  --highlight: #e8501a;
+  --on-highlight: var(--on-loud);
+  /* A selected row: a quiet harbour tint; the loud part is its 4px bar. */
+  --highlight-soft: #eef3f1;
   --tint: rgb(14 47 51 / 0.06);
-  --house: #c2461b;
-  --unit: #00809e;
-  --rural: #6b726e;
-  --low: #7d8580;
-  /* Compare A–D (validated, see PLAN.md D4). Always drawn with letters. */
-  --cmp-a: #c2461b;
-  --cmp-b: #00809e;
-  --cmp-c: #be8800;
-  --cmp-d: #555552;
-  /* Status: never a series colour, always with an icon and a word. */
-  --good-text: #1d4d33;
-  --good-bg: #dcebdf;
-  --warn-text: #5c3d00;
-  --warn-bg: #f6e6bd;
-  --bad-text: #7c1427;
-  --bad-bg: #f6dcdf;
-  --info-text: #0e2f33;
-  --info-bg: #dbe8e7;
-  /* Sequential harbour ramp, light to dark. */
+  /* House and unit share the ink; shape and hatch tell them apart. */
+  --house: #1f5f66;
+  --unit: #1f5f66;
+  --rural: #5e8582;
+  --low: #5e8582;
+  /* Sequential harbour ramp, paper to field. */
   --seq-1: #d3e3e2;
   --seq-2: #93bcbd;
   --seq-3: #4f8f94;
   --seq-4: #1f5e66;
   --seq-5: #0e2f33;
-  /* Diverging vs median: ochre to harbour through grey. */
-  --div-neg: #9a6a00;
-  --div-mid: #b9bdb8;
-  --div-pos: #00809e;
-
+  /* Diverging: the same ink both sides, direction carries the sign. */
+  --div-neg: #1f5f66;
+  --div-mid: #5d6964;
+  --div-pos: #1f5f66;
   /* Aliases kept for older components while they are rebuilt. */
   --solid: var(--sheet);
   --accent-soft: var(--tint);
-  --accent-light: var(--seq-3);
-  --strong: var(--accent);
-  --strong-contrast: var(--accent-contrast);
-  --series-1: var(--cmp-a);
-  --series-2: var(--cmp-b);
-  --series-3: var(--cmp-c);
-  --series-4: var(--cmp-d);
-  --flag-warn-text: var(--warn-text);
-  --flag-warn-bg: var(--warn-bg);
-  --flag-bad-text: var(--bad-text);
-  --flag-bad-bg: var(--bad-bg);
-  --flag-info-text: var(--info-text);
-  --flag-info-bg: var(--info-bg);
-
+  --accent-light: var(--ink-data-soft);
+  --cmp-a: var(--ink-data);
+  --cmp-b: var(--ink-data);
+  --cmp-c: var(--ink-data);
+  --cmp-d: var(--ink-data);
+  --series-1: var(--ink-data);
+  --series-2: var(--ink-data);
+  --series-3: var(--ink-data);
+  --series-4: var(--ink-data);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -88,58 +87,59 @@
   --on-field-muted: #9fb8b5;
   --text: #e8eeea;
   --muted: #9fb8b5;
-  --line: rgb(232 238 234 / 0.14);
+  --line: rgb(232 238 234 / 0.12);
   --line-strong: rgb(232 238 234 / 0.42);
   --control-line: #849691;
-  --accent: #f4c430;
+  --ink-data: #8fb8b4;
+  --ink-data-soft: #4e7e7a;
+  --ink-data-faint: rgb(143 184 180 / 0.2);
+  --loud: #ff6a2b;
+  --loud-text: #ff6a2b;
+  --on-loud: #0b1a1c;
+  --accent: #ff6a2b;
   --accent-contrast: #0b1a1c;
-  --highlight: #f4c430;
-  --on-highlight: #0b1a1c;
-  --highlight-soft: #3a3a1f;
+  --highlight: #ff6a2b;
+  --on-highlight: var(--on-loud);
+  --highlight-soft: #163034;
   --tint: rgb(232 238 234 / 0.06);
-  --house: #e8703f;
-  --unit: #1fa7b2;
-  --rural: #9aa59f;
-  --low: #87928c;
-  --cmp-a: #e8703f;
-  --cmp-b: #1fa7b2;
-  --cmp-c: #926400;
-  --cmp-d: #bec3c1;
-  --good-text: #bfe3c9;
-  --good-bg: #1d3a2b;
-  --warn-text: #f6dc95;
-  --warn-bg: #3d3012;
-  --bad-text: #f6c5cc;
-  --bad-bg: #44202a;
-  --info-text: #cfe3e1;
-  --info-bg: #1b3a3e;
+  --house: #8fb8b4;
+  --unit: #8fb8b4;
+  --rural: #4e7e7a;
+  --low: #4e7e7a;
   --seq-1: #1d3a3e;
   --seq-2: #2a5f66;
   --seq-3: #3f8a91;
   --seq-4: #74b5b9;
   --seq-5: #c4e2e2;
-  --div-neg: #c9971a;
-  --div-mid: #6b7672;
-  --div-pos: #1fa7b2;
+  --div-neg: #8fb8b4;
+  --div-mid: #849691;
+  --div-pos: #8fb8b4;
 }
 
-/* A harbour field: the sidebar, title blocks, the Atlas stage and the footer. Light and dark
-   alike, so house and unit always take their dark values here. */
+/* A harbour field: sidebar, title blocks, Atlas stage and footer. Light and dark alike,
+so data and loud always take their dark-theme values here. */
 .on-field {
   --text: #e8eeea;
   --muted: #9fb8b5;
   --line: rgb(232 238 234 / 0.16);
   --line-strong: rgb(232 238 234 / 0.42);
   --control-line: #8aa4a1;
-  --accent: #f4c430;
+  --ink-data: #8fb8b4;
+  --ink-data-soft: #4e7e7a;
+  --ink-data-faint: rgb(143 184 180 / 0.2);
+  --loud: #ff6a2b;
+  --loud-text: #ff6a2b;
+  --on-loud: #0b1a1c;
+  --accent: #ff6a2b;
   --accent-contrast: #0b1a1c;
-  --on-highlight: #0b1a1c;
-  --highlight-soft: #3d4126;
-  --tint: rgb(232 238 234 / 0.07);
-  --house: #e8703f;
-  --unit: #1fa7b2;
-  --rural: #9aa59f;
-  --low: #87928c;
+  --highlight: #ff6a2b;
+  --on-highlight: var(--on-loud);
+  --highlight-soft: #133438;
+  --tint: rgb(232 238 234 / 0.035);
+  --house: #8fb8b4;
+  --unit: #8fb8b4;
+  --rural: #4e7e7a;
+  --low: #4e7e7a;
   --sheet: #0e2f33;
   background-color: var(--field);
   color: var(--text);
@@ -196,6 +196,10 @@
   --color-on-field: var(--on-field);
   --color-on-field-muted: var(--on-field-muted);
   --color-highlight: var(--highlight);
+  --color-ink-data: var(--ink-data);
+  --color-ink-data-soft: var(--ink-data-soft);
+  --color-loud: var(--loud);
+  --color-loud-text: var(--loud-text);
   --color-on-highlight: var(--on-highlight);
   --color-highlight-soft: var(--highlight-soft);
   --color-tint: var(--tint);
@@ -256,7 +260,7 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Focus: a 2px field ring inside a 2px wattle ring, visible on paper and on the field. */
+  /* Focus: a 2px field ring inside a 2px loud ring, visible on paper and on the field. */
   :focus-visible {
     outline: 2px solid transparent;
     outline-offset: 2px;
@@ -317,8 +321,8 @@
   }
 
   ::selection {
-    background: var(--highlight);
-    color: var(--on-highlight);
+    background: var(--text);
+    color: var(--sheet);
   }
 }
 
@@ -476,12 +480,25 @@
     opacity: 0.55;
   }
 
-  /* Primary: field fill and white text; on the field, wattle fill and ink text. */
-  .btn-primary,
-  .btn[aria-pressed='true'] {
+  /* Primary: the ONE loud action per screen, a loud-text fill with paper text. */
+  .btn-primary {
     background: var(--accent);
     border-color: var(--accent);
     color: var(--accent-contrast);
+  }
+
+  /* Strong but quiet: an ink fill for actions that must stand out without being THE action. */
+  .btn-ink {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--sheet);
+  }
+
+  /* A pressed toggle is a state, not an action: quiet ink fill. */
+  .btn[aria-pressed='true'] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--sheet);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -490,7 +507,7 @@
     }
   }
 
-  /* Ghost: text that gains a wattle underline when hovered. */
+  /* Ghost: text that gains an ink underline when hovered. */
   .btn-ghost {
     border-color: transparent;
     padding-inline: 0.25rem;
@@ -503,7 +520,7 @@
   @media (hover: hover) and (pointer: fine) {
     .btn-ghost:hover {
       border-color: transparent;
-      text-decoration-color: var(--highlight);
+      text-decoration-color: currentColor;
     }
   }
 
@@ -531,10 +548,11 @@
   }
 
   .pills > .btn[aria-pressed='true'],
-  .seg > .btn[aria-pressed='true'] {
+  .seg > .btn[aria-pressed='true'],
+  .seg > .btn[aria-current='page'] {
     background: transparent;
     color: var(--text);
-    box-shadow: inset 0 -3px 0 var(--accent);
+    box-shadow: inset 0 -3px 0 var(--text);
   }
 
   /* The bar is drawn by a springing element instead. */
@@ -573,33 +591,33 @@
   }
 
   .badge-warn {
-    color: var(--warn-text);
-    background: var(--warn-bg);
-    border-color: transparent;
+    color: var(--text);
+    background: transparent;
+    border-color: var(--line-strong);
   }
 
   .badge-info {
-    color: var(--info-text);
-    background: var(--info-bg);
-    border-color: transparent;
+    color: var(--text);
+    background: transparent;
+    border-color: var(--line-strong);
   }
 
   .badge-bad {
-    color: var(--bad-text);
-    background: var(--bad-bg);
-    border-color: transparent;
+    color: var(--text);
+    background: transparent;
+    border-color: var(--line-strong);
   }
 
   .badge-good {
-    color: var(--good-text);
-    background: var(--good-bg);
-    border-color: transparent;
+    color: var(--text);
+    background: transparent;
+    border-color: var(--line-strong);
   }
 
-  /* Wattle as a fill with ink text: the budget card, the selected suburb. */
+  /* A chosen option in a list: quiet ink fill with paper text. */
   .stamp {
-    background: var(--highlight);
-    color: var(--on-highlight);
+    background: var(--text);
+    color: var(--sheet);
   }
 
   /* ---- Tables -------------------------------------------------------------------- */
@@ -949,8 +967,8 @@
     left: 0.5rem;
     z-index: 100;
     padding: 0.75rem 1rem;
-    background: var(--highlight);
-    color: var(--on-highlight);
+    background: var(--accent);
+    color: var(--accent-contrast);
     font-weight: 600;
     transform: translateY(-200%);
   }
@@ -1042,7 +1060,7 @@
     bottom: 0.375rem;
     left: -0.5rem;
     width: 3px;
-    background: var(--highlight);
+    background: var(--text);
   }
 
   .nav-short {
@@ -1059,8 +1077,8 @@
 
   .nav-count {
     margin-left: auto;
-    background: var(--highlight);
-    color: var(--on-highlight);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
   }
 
   .app-nav-window {
@@ -1325,7 +1343,7 @@
     left: 20%;
     right: 20%;
     height: 3px;
-    background: var(--highlight);
+    background: var(--text);
   }
 
   .tab .nav-count {
@@ -1415,7 +1433,7 @@
     position: absolute;
     top: -1px;
     left: -1px;
-    background: var(--highlight);
+    background: var(--text);
     pointer-events: none;
   }
 
@@ -1452,7 +1470,7 @@
     gap: 0.375rem;
     padding: 0 0.625rem;
     border: 1px solid var(--line-strong);
-    border-left: 3px solid var(--highlight);
+    border-left: 3px solid var(--text);
     border-radius: 2px;
     background: var(--sheet);
     font-size: 0.875rem;
@@ -1462,7 +1480,7 @@
   @media (hover: hover) and (pointer: fine) {
     .chip:hover {
       border-color: var(--text);
-      border-left-color: var(--highlight);
+      border-left-color: var(--text);
     }
   }
 
@@ -1823,7 +1841,7 @@
     inset: 0 0 auto;
     z-index: 200;
     height: 3px;
-    background: var(--highlight);
+    background: var(--text);
     view-transition-name: plotter-edge;
     pointer-events: none;
   }
@@ -1918,6 +1936,86 @@
   display: none;
 }
 
+
+/* ── Sketchbook (Addendum 1) ─────────────────────────────────────────────────────────────── */
+/* Paper fibre: a tiny procedural tile (under 1KB), at most 4% visible, on paper surfaces only.
+   Off under forced colours and in print (see those blocks). The tile's own alpha sets the
+   strength, so no overlay sits above content. */
+:root {
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .35' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .13 0 0 0 0 .12 0 0 0 .06 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+.dark {
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .35' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .91 0 0 0 0 .93 0 0 0 0 .92 0 0 0 .06 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+body,
+.sheet,
+.vellum {
+  background-image: var(--fibre);
+}
+
+.on-field,
+.on-field .sheet {
+  background-image: none;
+}
+
+/* Vellum: drafting vellum laid over the plan, 92% paper and a 1px ink edge. */
+.vellum {
+  background-color: color-mix(in srgb, var(--sheet) 92%, transparent);
+  border: 1px solid var(--text);
+  border-radius: 2px;
+  color: var(--text);
+}
+
+/* The pen. Decoration only: frames, dividers and leaders. */
+.ink-line {
+  display: block;
+  color: var(--text);
+  opacity: 0.85;
+}
+
+.ink-rect {
+  position: relative;
+}
+
+.ink-rect-frame {
+  position: absolute;
+  inset: -3px;
+  width: calc(100% + 6px);
+  height: calc(100% + 6px);
+  pointer-events: none;
+  color: var(--text);
+  overflow: visible;
+}
+
+/* Margin notes: mono, small, muted, with a hairline leader. */
+.annotation {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.annotation-up,
+.annotation-down {
+  flex-direction: column;
+}
+
+.annotation-right {
+  flex-direction: row-reverse;
+}
+
+.annotation-leader {
+  flex: none;
+}
+
+.annotation-text {
+  max-width: 22ch;
+}
+
 /* Forced colours: controls keep system colours, marks keep outlines, line styles carry meaning. */
 @media (forced-colors: active) {
   .btn-primary,
@@ -1937,6 +2035,12 @@
   :focus-visible {
     outline: 2px solid Highlight;
     box-shadow: none;
+  }
+
+  body,
+  .sheet,
+  .vellum {
+    background-image: none;
   }
 }
 
@@ -1966,6 +2070,12 @@
 
   .no-print {
     display: none !important;
+  }
+
+  body,
+  .sheet,
+  .vellum {
+    background-image: none !important;
   }
 
   .print-only {

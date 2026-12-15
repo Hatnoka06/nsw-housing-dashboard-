@@ -46,7 +46,7 @@ export default function AreaCard({
     <>
       <GroupSummary title={a.lga} rows={a.members} meta={meta} />
       {coarse && (
-        <button type="button" className="btn btn-primary mt-2" onClick={() => change({ lgas: [a.lga] })}>
+        <button type="button" className="btn mt-2" onClick={() => change({ lgas: [a.lga] })}>
           Filter to {a.lga}
         </button>
       )}
@@ -150,7 +150,7 @@ export default function AreaCard({
                         const strength = v.median === null ? 0 : 0.08 + 0.34 * ((v.median - lo) / (hi - lo || 1));
                         return (
                           <g key={s}>
-                            <rect x={label + at * column + 2} y={y + 2} width={column - 4} height={row - 4} rx={2} fill="var(--accent)" fillOpacity={strength} stroke="var(--line)" />
+                            <rect x={label + at * column + 2} y={y + 2} width={column - 4} height={row - 4} rx={2} fill="var(--ink-data)" fillOpacity={strength} stroke="var(--line)" />
                             <text x={label + (at + 0.5) * column} y={y + row / 2} textAnchor="middle" dominantBaseline="middle" fontSize={11} fill="var(--text)">
                               {v.median === null ? `– n=${v.n}` : `${formatPct(v.median)} n=${v.n}`}
                             </text>
@@ -200,13 +200,13 @@ export default function AreaCard({
                       width={Math.max(3, x(s.p75!) - x(s.p25!))}
                       height={10}
                       rx={2}
-                      fill="var(--accent-light)"
+                      fill="var(--ink-data-faint)"
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: 1 }}
                       transition={{ duration: 0.25 }}
                       style={{ originX: 0 }}
                     />
-                    <circle cx={x(s.median!)} cy={y} r={5.5} fill="var(--accent)" stroke="var(--sheet)" strokeWidth={1.5} />
+                    <circle cx={x(s.median!)} cy={y} r={5.5} fill="var(--ink-data)" stroke="var(--sheet)" strokeWidth={1.5} />
                     <text x={width} y={y} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--text)">
                       <tspan fontWeight={700}>{show(s.median!)}</tspan>
                       <tspan fill="var(--muted)"> n={s.n}</tspan>

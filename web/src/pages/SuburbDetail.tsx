@@ -128,7 +128,7 @@ function PositionBar({ label, position }: { label: string; position: Position })
         <span className="hidden sm:block" aria-hidden="true" />
       ) : (
         <span className="h-2 overflow-hidden rounded-full bg-line" aria-hidden="true">
-          <span className="block h-full rounded-full bg-accent" style={{ width: `${p ?? 0}%` }} />
+          <span className="block h-full bg-ink-data" style={{ width: `${p ?? 0}%` }} />
         </span>
       )}
       <span className="tabular-nums">
@@ -234,13 +234,13 @@ export default function SuburbDetail() {
         </div>
         <div className="flex flex-wrap gap-2">
           {siblings.length > 1 && (
-            <nav aria-label="Dwelling type" className="flex gap-1">
+            <nav aria-label="Dwelling type" className="seg">
               {siblings.map((s) => (
                 <Link
                   key={s.id}
                   to={`/suburb/${s.id}`}
                   replace
-                  className={`btn ${s.id === row.id ? 'btn-primary' : ''}`}
+                  className="btn"
                   aria-current={s.id === row.id ? 'page' : undefined}
                 >
                   {SEGMENT_SHORT[s.segment]}
@@ -252,7 +252,7 @@ export default function SuburbDetail() {
             {selected ? 'Added to compare' : compare.full ? `Compare is full (${MAX_COMPARE})` : 'Add to compare'}
           </button>
           <ShortlistButton id={row.id} name={name} />
-          <a className="btn btn-primary" href={portalSearchUrl(row, meta)} target="_blank" rel="noopener noreferrer">
+          <a className="btn" href={portalSearchUrl(row, meta)} target="_blank" rel="noopener noreferrer">
             See homes for sale in this suburb <ExternalLink size={15} aria-hidden="true" />
           </a>
           <p className="w-full text-xs text-muted">

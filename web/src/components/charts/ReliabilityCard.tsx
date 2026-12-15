@@ -76,8 +76,9 @@ export default function ReliabilityCard({ view }: { view: FilteredView }) {
                           y={y + row / 2 - 7}
                           width={(percent(s.count) / 100) * bar}
                           height={14}
-                          rx={2}
-                          fill={weak ? 'var(--low)' : 'var(--accent)'}
+                          fill={weak ? 'var(--ink-data-faint)' : 'var(--ink-data)'}
+                          stroke={weak ? 'var(--ink-data)' : 'none'}
+                          strokeDasharray={weak ? '1.5 2' : undefined}
                           initial={{ scaleX: 0 }}
                           animate={{ scaleX: 1 }}
                           transition={{ duration: 0.25 }}

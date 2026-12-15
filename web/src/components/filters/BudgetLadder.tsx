@@ -1,7 +1,7 @@
 // The budget ladder: a live histogram of typical prices for the current filters (budget aside)
 // on the same log scale as the budget slider beneath it. Bars left of the budget are solid,
 // the rest faint; "Within budget" and "Stretch" counts label the two zones.
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import { useData } from '../../hooks/useData';
 import { useWidth } from '../../hooks/useSize';
 import { applyFilters, BUDGET_MAX, BUDGET_MIN, type Filters } from '../../lib/filters';
@@ -9,7 +9,8 @@ import { formatInt } from '../../lib/format';
 import { isRankableRow, priceStat } from '../../lib/metrics';
 import { finderLists } from '../../lib/score';
 import { SEGMENTS, type Segment } from '../../types/data';
-import { SEGMENT_COLOUR } from '../charts/colours';
+import { barStyle } from '../charts/colours';
+import { Hatch } from '../charts/kit';
 
 const BINS = 40;
 const H = 56;
@@ -21,6 +22,7 @@ const t = (price: number) => Math.min(1, Math.max(0, Math.log(price / BUDGET_MIN
 export function BudgetLadder({ filters }: { filters: Filters }) {
   const { suburbs, meta } = useData();
   const [box, width] = useWidth();
+  const hatch = `hatch${useId().replace(/:/g, '')}`;
   const data = useMemo(() => {
     const open = applyFilters(suburbs, { ...filters, budget: null }, meta);
     const counts = SEGMENTS.map(() => new Array<number>(BINS).fill(0));
@@ -52,6 +54,7 @@ export function BudgetLadder({ filters }: { filters: Filters }) {
     <div ref={box} className="budget-ladder">
       {width > 0 && (
         <svg width={width} height={H} role="img" aria-label={ladderLabel(filters.budget, data.within, data.stretch)}>
+          <Hatch id={hatch} />
           {present.map((segment: Segment, k) => {
             const counts = data.counts[SEGMENTS.indexOf(segment)]!;
             return counts.map((c, i) => {
@@ -59,15 +62,26 @@ export function BudgetLadder({ filters }: { filters: Filters }) {
               const x = INSET + i * binW + k * (barW + 0.5);
               const h = Math.max(1, (c / max) * (H - 6));
               const inside = budgetX === null || x + barW <= budgetX;
-              return <rect key={`${segment}-${i}`} x={x} y={H - h} width={barW} height={h} fill={SEGMENT_COLOUR[segment]} opacity={inside ? 1 : 0.28} />;
+              const st = barStyle(segment, hatch);
+              return (
+                <rect
+                  key={`${segment}-${i}`}
+                  x={x + 0.5}
+                  y={H - h + 0.5}
+                  width={Math.max(0.5, barW - 1)}
+                  height={Math.max(0.5, h - 1)}
+                  fill={st.fill}
+                  stroke={st.stroke}
+                  strokeWidth={st.strokeWidth}
+                  strokeDasharray={st.strokeDasharray}
+                  opacity={inside ? 1 : 0.3}
+                />
+              );
             });
           })}
           <line x1={INSET} x2={width - INSET} y1={H - 0.5} y2={H - 0.5} stroke="var(--text)" />
           {budgetX !== null && (
-            <g aria-hidden="true">
-              <line x1={budgetX} x2={budgetX} y1={0} y2={H} stroke="var(--text)" strokeWidth={4} />
-              <line x1={budgetX} x2={budgetX} y1={0} y2={H} stroke="var(--highlight)" strokeWidth={2} />
-            </g>
+            <line aria-hidden="true" x1={budgetX} x2={budgetX} y1={0} y2={H} stroke="var(--loud-text)" strokeWidth={2} />
           )}
         </svg>
       )}

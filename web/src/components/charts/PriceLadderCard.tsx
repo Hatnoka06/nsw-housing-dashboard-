@@ -1,5 +1,5 @@
 import { m } from 'framer-motion';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useData } from '../../hooks/useData';
 import { useCoarse } from '../../hooks/useMedia';
 import { SEGMENT_SHORT } from '../../lib/constants';
@@ -11,7 +11,8 @@ import { GroupSummary } from '../RowSummary';
 import { VirtualTable } from '../Virtual';
 import { ChartCard } from './ChartCard';
 import { ChartTip, useChartTip } from './ChartTip';
-import { SEGMENT_COLOUR } from './colours';
+import { barStyle } from './colours';
+import { Hatch } from './kit';
 import { SegmentLegend } from './SegmentLegend';
 
 const M = { top: 34, right: 8, bottom: 52, left: 36 };
@@ -34,6 +35,7 @@ export default function PriceLadderCard({ view, filters }: { view: FilteredView;
   const data = useMemo(() => priceLadder(view, filters, meta), [view, filters, meta]);
   const [off, setOff] = useState<ReadonlySet<Segment>>(new Set());
   const { tip, mark, hide } = useChartTip(coarse);
+  const hatch = `hatch${useId().replace(/:/g, '')}`;
   const segments = (['house_urban', 'unit', 'rural_house'] as const).filter((s) => data.bins.some((b) => b.counts[s] > 0));
   const shown = segments.filter((s) => !off.has(s));
   const toggle = (s: Segment) => {
@@ -53,7 +55,7 @@ export default function PriceLadderCard({ view, filters }: { view: FilteredView;
       }}
       rows={data.rows}
       hidden={hiddenByDefaults(view, 'budget')}
-      controls={<SegmentLegend segments={[...segments]} off={off} onToggle={toggle} />}
+      controls={<SegmentLegend kind="bar" segments={[...segments]} off={off} onToggle={toggle} />}
       table={() => (
         <VirtualTable
           label="Price ladder data"
@@ -79,9 +81,14 @@ export default function PriceLadderCard({ view, filters }: { view: FilteredView;
         const medianX = data.median === null ? null : positionOf(data.median, data.bins, M.left, step);
         const every = step < 44 ? 2 : 1;
         const flip = (x: number) => x > width * 0.7;
+        // Labels sit on opposite sides when the two lines are close, so they never overlap.
+        const close = medianX !== null && budgetX !== null && Math.abs(medianX - budgetX) < 160;
+        const budgetLeft = close ? budgetX! < medianX! : flip(budgetX ?? 0);
+        const medianLeft = close ? !budgetLeft : flip(medianX ?? 0);
         return (
           <div data-tip-host className="relative">
             <svg data-chart width={width} height={height} role="img" aria-label={`Histogram of typical prices. ${data.takeaway}`}>
+              <Hatch id={hatch} />
               {ticks.map((t) => (
                 <g key={t}>
                   <line x1={M.left} x2={width - M.right} y1={y(t)} y2={y(t)} stroke="var(--line)" />
@@ -109,7 +116,20 @@ export default function PriceLadderCard({ view, filters }: { view: FilteredView;
                         const top = y(base + v);
                         const h = y(base) - top;
                         base += v;
-                        return <rect key={s} x={x} y={top} width={bar} height={Math.max(1, h - 1)} rx={2} fill={SEGMENT_COLOUR[s]} />;
+                        const st = barStyle(s, hatch);
+                        return (
+                          <rect
+                            key={s}
+                            x={x + 0.5}
+                            y={top + 0.5}
+                            width={Math.max(0, bar - 1)}
+                            height={Math.max(1, h - 2)}
+                            fill={st.fill}
+                            stroke={st.stroke}
+                            strokeWidth={st.strokeWidth}
+                            strokeDasharray={st.strokeDasharray}
+                          />
+                        );
                       })}
                     </m.g>
                     {i % every === 0 && (
@@ -137,15 +157,15 @@ export default function PriceLadderCard({ view, filters }: { view: FilteredView;
                 {medianX !== null && (
                   <>
                     <line x1={medianX} x2={medianX} y1={M.top - 4} y2={height - M.bottom} stroke="var(--control-line)" strokeDasharray="4 4" />
-                    <text x={medianX + (flip(medianX) ? -5 : 5)} y={M.top - 6} textAnchor={flip(medianX) ? 'end' : 'start'} className="tick">
+                    <text x={medianX + (medianLeft ? -5 : 5)} y={M.top - 6} textAnchor={medianLeft ? 'end' : 'start'} className="tick">
                       Median {formatPrice(data.median)}
                     </text>
                   </>
                 )}
                 {budgetX !== null && (
                   <>
-                    <line data-testid="budget-line" x1={budgetX} x2={budgetX} y1={14} y2={height - M.bottom} stroke="var(--accent)" strokeWidth={2.5} />
-                    <text x={budgetX + (flip(budgetX) ? -5 : 5)} y={12} textAnchor={flip(budgetX) ? 'end' : 'start'} fontSize={12} fontWeight={700} fill="var(--accent)">
+                    <line data-testid="budget-line" x1={budgetX} x2={budgetX} y1={14} y2={height - M.bottom} stroke="var(--loud-text)" strokeWidth={2} />
+                    <text x={budgetX + (budgetLeft ? -5 : 5)} y={12} textAnchor={budgetLeft ? 'end' : 'start'} fontSize={12} fontWeight={700} fill="var(--loud-text)">
                       Budget {formatPrice(filters.budget)}
                     </text>
                   </>

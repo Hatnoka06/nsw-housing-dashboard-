@@ -5,16 +5,26 @@ Branch `redesign/lotline`. Commit after each phase. Never push. Never touch the 
 
 ## Phases
 
+Addendums 1–4 (REDESIGN_BRIEF.md) were added after P4. Later wins: Addendum 3 replaces every colour rule (two quiet + one loud).
+The owner's scope note keeps the 12-phase plan, data rules, tests, device matrix and DoD; new work slots into it.
+
 - [x] P1 Critique and shape → PLAN.md, PRODUCT.md, DESIGN.md (device layouts per page)
 - [x] P2 Tokens, fonts, icons, motion primitives, contrast and validator tests
 - [x] P3 Shell: sidebar, rail, bottom tabs, title blocks, command palette, trays, filter bar and phone sheet, onboarding strip
 - [x] P4 Shared components and chart kit (axes, tooltip/tap readout, legend, table view, export, takeaway, skeletons)
-- [ ] P5 Finder (budget ladder, results, iPad master–detail)
-- [ ] P6 Suburb page and fingerprint
-- [ ] P7 Compare
-- [ ] P8 Rent vs buy and the tornado
-- [ ] P9 Insights and the Atlas
-- [ ] P10 Map and bivariate
+- [ ] P4a Art direction: Addendum 3 colour (tokens, contrast + palette tests, every built component), shape/hatch identity,
+      ink primitives (InkLine/InkRect), paper fibre, vellum, photo frame, credits UI, rendered style sheet in DESIGN.md
+- [ ] P4b Asset pipelines: fetch-photos (Wikidata P18 → Commons, licence-checked), build-sketches (OSM Overpass → SVG plates),
+      sharp processing, credits.json, coverage report in PLAN.md; budgets 60 MB photos / 25 MB plates
+- [ ] P4c Current suburb (?s=, top-bar chip) and the deterministic narrator (src/lib/narrate.ts) with tests
+- [ ] P5 Finder: budget ladder + ECDF "Share of NSW you can afford", results, iPad master–detail, POUR, narrator panel
+- [ ] P6 Suburb: fingerprint, Sunset scroll + Ink reveal, Follow text, "Against its neighbours", "Where the money goes"
+- [ ] P7 Compare: aligned dot plots (shapes ●○■□ + A–D), diverging diff, Spread + Flip, Trace over, waterfall
+- [ ] P8 Rent vs buy: cumulative lines, break-even peg, tornado, Scrub the years
+- [ ] P9 Insights: Atlas scrollytelling, Map zoom story, price vs rent isolines, funnel plot, distance decay, frontier
+- [ ] P10 Map: harbour ramp, size-by-n, bivariate (lightness × size), Pond ripple, Value hotspots
+- [ ] P10b Method field notebook + Data coverage chart; Case study page (/case-study) with Analysis section
+- [ ] P10c Signature craft: Paper-cut Sydney, kinetic width type, peel the corner, ink preloader, 404, plate turn; Explore wall last
 - [ ] P11 Remaining signature motion
 - [ ] P12 Harden, optimize, audit, polish, full device matrix (after an independent subagent critique)
 
@@ -126,3 +136,15 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
 - D16 A thin wattle line on a light sheet is under 3:1, so the budget line is a 2px wattle core inside a 4px ink casing:
   the casing carries contrast, the wattle carries the "state" meaning.
 - Known, fixed by the rebuilds: on phones the Insights price ladder's median label collides with the budget label (P5/P9).
+- D17 Addendums 1–4 adopted (2026-12-15). WIP P5 committed as 538b42c first. Brief §4 palette, wattle, terracotta/harbour
+  series and the wattle focus ring are superseded by Addendum 3; D4 (compare palette), D16 (wattle budget line) are void.
+- D18 Favicon and app icons keep a survey-tape peg (#FF6A2B on the field): they live outside the page, where the brand needs its
+  one point of colour at 16px. Inside the app the logo peg is quiet ink (loud is reserved for the current suburb and actions).
+- D19 Light --loud-text is #BA380A, one step darker than Addendum 3's #C43E0C: #C43E0C is 4.1–4.5:1 on a hovered row (tint over
+  paper), below the kept 4.5:1 threshold. Row tints were also lightened (light #EEF3F1, dark #163034, field #133438, field tint .035).
+  The loud hue itself is unchanged.
+- D20 Primary audit (one loud action per screen): Finder desktop = "Open suburb" in the detail pane; phone = "Show N suburbs" in
+  the sheet (the Filters button is `.btn-ink`); zero results = "Remove that filter". Readout/tap-card actions, tray actions, map
+  "fit", suburb segment switch and the portal link became quiet.
+- D21 Interim, until their phases rebuild them: the Insights donut (P9) hatches the unit arc; the Compare recharts bars (P7) use
+  solid / hatch / outline / dots textures with A–D names; map markers for stations, hospitals and schools still use hues (P10).

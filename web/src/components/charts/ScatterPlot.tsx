@@ -6,7 +6,7 @@ import { select } from 'd3-selection';
 import { useEffect, useMemo, useRef, type MouseEvent } from 'react';
 import { notablePoints, rowName, spreadLabels, type ScatterPoint } from '../../lib/insights';
 import type { Brush } from '../../lib/filters';
-import { SEGMENT_COLOUR } from './colours';
+import { dotStyle } from './colours';
 
 const M = { top: 22, right: 16, bottom: 40, left: 46 };
 
@@ -89,7 +89,7 @@ export function ScatterPlot(props: Props) {
           ]
         : null,
     );
-    group.select('.selection').attr('style', 'fill: var(--accent); fill-opacity: 0.08; stroke: var(--accent)');
+    group.select('.selection').attr('style', 'fill: var(--ink-data); fill-opacity: 0.08; stroke: var(--text); stroke-dasharray: 4 3');
     return () => {
       behaviour.on('end', null);
       group.on('.brush', null);
@@ -191,6 +191,9 @@ export function ScatterPlot(props: Props) {
       {visible.map((p) => {
         const dim = anySelected && !p.selected;
         const picked = p.row.id === selectedId;
+        const st = dotStyle(p.row.segment);
+        // The picked suburb is the loud point; every other dot is quiet ink, filled for houses
+        // and an open ring for units.
         return (
           <circle
             key={p.row.id}
@@ -198,10 +201,12 @@ export function ScatterPlot(props: Props) {
             cx={x(p.x)}
             cy={y(p.y)}
             r={r(p.n)}
-            fill={SEGMENT_COLOUR[p.row.segment]}
-            fillOpacity={picked ? 1 : dim ? 0.12 : 0.5}
-            stroke={picked ? 'var(--text)' : 'none'}
-            strokeWidth={picked ? 2 : 0}
+            fill={picked ? 'var(--loud)' : st.fill}
+            fillOpacity={picked ? 1 : p.row.segment === 'unit' ? 0 : 0.55}
+            stroke={picked ? 'var(--sheet)' : p.row.segment === 'unit' ? st.stroke : 'none'}
+            strokeOpacity={dim ? 0.2 : 0.85}
+            strokeWidth={picked ? 2 : st.strokeWidth}
+            opacity={dim ? 0.35 : 1}
             cursor="pointer"
             onMouseMove={coarse ? undefined : (e) => onHover(e, p)}
             onMouseLeave={coarse ? undefined : onLeave}

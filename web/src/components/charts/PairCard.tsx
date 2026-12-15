@@ -40,10 +40,10 @@ export default function PairCard({ view, filters }: { view: FilteredView; filter
       controls={
         <p className="flex flex-wrap gap-3 text-xs font-semibold" aria-label="Colour key">
           <span className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="size-3 rounded-full bg-house" /> House (circle)
+            <span aria-hidden="true" className="size-3 rounded-full bg-ink-data" /> House (circle)
           </span>
           <span className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="size-3 rotate-45 bg-unit" /> Unit (diamond)
+            <span aria-hidden="true" className="size-3 rounded-full border-[1.5px] border-ink-data" /> Unit (open ring)
           </span>
         </p>
       }
@@ -84,7 +84,7 @@ export default function PairCard({ view, filters }: { view: FilteredView; filter
         const dots = (house: Spread, unit: Spread, x: typeof sx, left: number, y: number, name: string) => {
           const items = [
             { s: house, colour: 'var(--house)', shape: 'circle' as const },
-            { s: unit, colour: 'var(--unit)', shape: 'diamond' as const },
+            { s: unit, colour: 'var(--unit)', shape: 'ring' as const },
           ].filter((i) => i.s.median !== null);
           const [a, b] = items;
           const leftmost = a && b ? (a.s.median! <= b.s.median! ? a : b) : a;
@@ -102,10 +102,11 @@ export default function PairCard({ view, filters }: { view: FilteredView; filter
                 const before = i === leftmost;
                 return (
                   <g key={i.shape}>
+                    {/* House filled, unit an open ring: same ink, told apart by shape. */}
                     {i.shape === 'circle' ? (
                       <circle cx={cx} cy={y} r={5.5} fill={i.colour} />
                     ) : (
-                      <rect x={cx - 5} y={y - 5} width={10} height={10} fill={i.colour} transform={`rotate(45 ${cx} ${y})`} />
+                      <circle cx={cx} cy={y} r={5} fill="var(--sheet)" stroke={i.colour} strokeWidth={1.5} />
                     )}
                     <text x={cx + (before ? -9 : 9)} y={y - (twoUp ? 0 : 10)} textAnchor={before ? 'end' : 'start'} dominantBaseline="middle" fontSize={10} fill="var(--text)">
                       {formatPct(i.s.median)} n={i.s.n}
@@ -139,7 +140,7 @@ export default function PairCard({ view, filters }: { view: FilteredView; filter
                 const mid = top + row / 2;
                 return (
                   <g key={p.lga} {...mark(() => <GroupSummary title={p.lga} rows={p.members} meta={meta} />)}>
-                    <rect x={0} y={top} width={width} height={row} fill={i === 0 ? 'var(--accent-soft)' : 'transparent'} rx={2} />
+                    <rect x={0} y={top} width={width} height={row} fill={i === 0 ? 'var(--tint)' : 'transparent'} rx={2} />
                     <text x={4} y={twoUp ? mid : top + 12} dominantBaseline="middle" fontSize={12} fontWeight={i === 0 ? 700 : 500} fill="var(--text)">
                       {clip(p.lga, twoUp ? label - 8 : width - 8)}
                     </text>

@@ -10,7 +10,8 @@ import { RowSummary } from '../RowSummary';
 import { VirtualTable } from '../Virtual';
 import { ChartCard } from './ChartCard';
 import { ChartTip, useChartTip } from './ChartTip';
-import { clip, SEGMENT_COLOUR } from './colours';
+import { barStyle, clip } from './colours';
+import { Hatch } from './kit';
 
 const rvb = (item: RatioItem) => `/rent-vs-buy?suburb=${encodeURIComponent(item.row.id)}`;
 
@@ -72,6 +73,7 @@ export default function RatioCard({ view }: { view: FilteredView }) {
         return (
           <div data-tip-host className="relative">
             <svg data-chart width={width} height={height} aria-label={`Price to rent bars. ${data.takeaway}`}>
+              <Hatch id="hatch-ratio" />
               {groups.map((g, at) => {
                 const left = twoUp ? at * (column + 32) : 0;
                 const top = twoUp ? 0 : blocks.slice(0, at).reduce((a, b) => a + b + 16, 0);
@@ -98,7 +100,7 @@ export default function RatioCard({ view }: { view: FilteredView }) {
                               <RowSummary row={item.row} meta={meta}>
                                 <p className="mt-1 font-semibold">Price to rent {item.value.toFixed(1)}</p>
                                 {coarse && (
-                                  <Link to={rvb(item)} className="btn btn-primary mt-2">
+                                  <Link to={rvb(item)} className="btn mt-2">
                                     Open rent vs buy
                                   </Link>
                                 )}
@@ -116,8 +118,7 @@ export default function RatioCard({ view }: { view: FilteredView }) {
                             y={y + row / 2 - 7}
                             width={w}
                             height={14}
-                            rx={2}
-                            fill={SEGMENT_COLOUR[item.row.segment]}
+                            {...barStyle(item.row.segment, 'hatch-ratio')}
                             initial={{ scaleX: 0 }}
                             animate={{ scaleX: 1 }}
                             transition={{ duration: 0.25 }}

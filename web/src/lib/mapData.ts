@@ -15,8 +15,9 @@ export const MEASURE_LABEL: Record<MapMeasure, string> = {
 };
 
 /** One accent hue, light to dark. Grey means no figure. */
-export const RAMP = ['#b9d0ff', '#86abf5', '#5584e8', '#2c5fd0', '#143a8f'] as const;
-export const NO_VALUE = '#98a2b3';
+// The harbour sequential ramp (Addendum 3), paper to field, as in index.css --seq-1..5.
+export const RAMP = ['#d3e3e2', '#93bcbd', '#4f8f94', '#1f5e66', '#0e2f33'] as const;
+export const NO_VALUE = '#b9bdb8';
 
 export function measureValue(row: Suburb, measure: MapMeasure, meta: Meta): number | null {
   if (measure === 'price') return priceStat(row, meta).value;

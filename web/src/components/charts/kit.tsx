@@ -44,17 +44,9 @@ export function RefLine({ evidence = 'high', ...props }: SVGProps<SVGLineElement
   return <line stroke="var(--text)" strokeWidth={EVIDENCE_WIDTH[evidence]} strokeDasharray={DASH[evidence]} {...props} />;
 }
 
-/**
- * The budget line: a state, so it is wattle. On a light sheet wattle alone is too faint for a
- * thin line, so it runs as a wattle core inside an ink casing (the casing carries the contrast).
- */
+/** The budget line: one of the few loud things (Addendum 3). Thin, so it uses --loud-text (5.0:1). */
 export function BudgetLine({ x, y1, y2 }: { x: number; y1: number; y2: number }) {
-  return (
-    <g aria-hidden="true">
-      <line x1={x} x2={x} y1={y1} y2={y2} stroke="var(--text)" strokeWidth={4} />
-      <line x1={x} x2={x} y1={y1} y2={y2} stroke="var(--highlight)" strokeWidth={2} />
-    </g>
-  );
+  return <line aria-hidden="true" x1={x} x2={x} y1={y1} y2={y2} stroke="var(--loud-text)" strokeWidth={2} />;
 }
 
 /** A colour key: swatch for identity, text in the text colour. */
@@ -90,5 +82,45 @@ export function Skeleton({ height, label = 'Loading chart…' }: { height: numbe
       </svg>
       <span className="code text-muted">{label}</span>
     </div>
+  );
+}
+
+/**
+ * The 45° hatch the unit bars use. Put it inside each chart's <svg> (an exported PNG must carry
+ * its own pattern); pass a per-chart id from useId so two charts never share one.
+ */
+export function Hatch({ id, colour = 'var(--ink-data)' }: { id: string; colour?: string }) {
+  return (
+    <defs>
+      <pattern id={id} width={4} height={4} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width={4} height={4} fill="var(--sheet)" />
+        <line x1={0} y1={0} x2={0} y2={4} stroke={colour} strokeWidth={1.5} />
+      </pattern>
+    </defs>
+  );
+}
+
+/** A small key swatch in the segment's shape: dot or bar. */
+export function SegmentSwatch({ segment, kind = 'dot' }: { segment: 'house_urban' | 'unit' | 'rural_house'; kind?: 'dot' | 'bar' }) {
+  const id = `sw-${segment}-${kind}`;
+  if (kind === 'bar') {
+    const s = segment === 'unit' ? { fill: `url(#${id})`, stroke: 'var(--ink-data)', sw: 1, dash: undefined } : segment === 'rural_house' ? { fill: 'var(--ink-data-faint)', stroke: 'var(--ink-data)', sw: 1, dash: '2 1.5' } : { fill: 'var(--ink-data)', stroke: 'none', sw: 0, dash: undefined };
+    return (
+      <svg width={14} height={12} aria-hidden="true">
+        {segment === 'unit' && <Hatch id={id} />}
+        <rect x={0.5} y={0.5} width={13} height={11} fill={s.fill} stroke={s.stroke} strokeWidth={s.sw} strokeDasharray={s.dash} />
+      </svg>
+    );
+  }
+  return (
+    <svg width={12} height={12} aria-hidden="true">
+      {segment === 'unit' ? (
+        <circle cx={6} cy={6} r={4.5} fill="var(--sheet)" stroke="var(--ink-data)" strokeWidth={1.5} />
+      ) : segment === 'rural_house' ? (
+        <circle cx={6} cy={6} r={4.5} fill="var(--ink-data-faint)" stroke="var(--ink-data)" strokeWidth={1.25} strokeDasharray="2 1.5" />
+      ) : (
+        <circle cx={6} cy={6} r={5} fill="var(--ink-data)" />
+      )}
+    </svg>
   );
 }

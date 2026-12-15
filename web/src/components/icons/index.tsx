@@ -1,14 +1,16 @@
 // Lotline's own icons: 24px grid, 1.5px stroke, square caps, miter joins, currentColor.
 // Straight edges sit on y/x = 0.75 + 1.5n so they land on whole pixels at 16px.
-// Each brand icon carries one survey peg: hollow at rest, filled with wattle when active.
+// Each brand icon carries one survey peg: hollow at rest, filled solid when active. The fill is
+// quiet ink (Addendum 3): an active nav item is a state, not the loud "you are here" suburb.
 import type { LucideIcon, LucideProps } from 'lucide-react';
 import type { ReactNode, SVGProps } from 'react';
 
-export const WATTLE = '#F4C430';
+/** Survey-tape orange, for the app icons and favicon only (outside the page, see PLAN D18). */
+export const TAPE = '#E8501A';
 
 interface BrandProps extends Omit<SVGProps<SVGSVGElement>, 'children'> {
   size?: number;
-  /** Fills the peg with wattle. */
+  /** Fills the peg. */
   active?: boolean;
   title?: string;
 }
@@ -23,7 +25,7 @@ function Peg({ cx, cy, r = 2.25 }: { cx: number; cy: number; r?: number }) {
         cx={cx}
         cy={cy}
         r={r + 0.75}
-        fill={WATTLE}
+        fill="currentColor"
         stroke="none"
         style={{ transformOrigin: `${cx}px ${cy}px`, transformBox: 'view-box' }}
       />
@@ -151,8 +153,19 @@ export const CommandIcon: Brandish = (p) => (
   </Brand>
 );
 
-/** The Lotline mark: an irregular parcel with a wattle peg on its top-right corner. */
-export function LogoMark({ size = 24, className = '', draw = false }: { size?: number; className?: string; draw?: boolean }) {
+/** The Lotline mark: an irregular parcel with a solid survey peg on its top-right corner. `peg` paints it
+ * (survey-tape orange in the favicon and app icons; quiet ink inside the app). */
+export function LogoMark({
+  size = 24,
+  className = '',
+  draw = false,
+  peg = 'currentColor',
+}: {
+  size?: number;
+  className?: string;
+  draw?: boolean;
+  peg?: string;
+}) {
   return (
     <svg
       width={size}
@@ -173,7 +186,7 @@ export function LogoMark({ size = 24, className = '', draw = false }: { size?: n
         pathLength={1}
       />
       <g className="logo-peg">
-        <circle cx={17.25} cy={4.5} r={3.25} fill={WATTLE} stroke="currentColor" strokeWidth={1.2} />
+        <circle cx={17.25} cy={4.5} r={3.25} fill={peg} stroke="currentColor" strokeWidth={1.2} />
       </g>
     </svg>
   );

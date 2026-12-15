@@ -10,7 +10,8 @@ import { RowSummary } from '../RowSummary';
 import { VirtualTable } from '../Virtual';
 import { ChartCard } from './ChartCard';
 import { ChartTip, useChartTip } from './ChartTip';
-import { clip, SEGMENT_COLOUR } from './colours';
+import { barStyle, clip } from './colours';
+import { Hatch } from './kit';
 
 const HOW: Record<TopList['key'], { sentence: string; example: string }> = {
   yield: { sentence: 'The ten suburbs in view with the most rent for their price, before costs.', example: 'a 7% yield means a year of typical rent is 7% of the typical price.' },
@@ -60,6 +61,7 @@ function ListCard({ list, hidden }: { list: TopList; hidden: number }) {
         return (
           <div data-tip-host className="relative">
             <svg data-chart width={width} height={height} aria-label={`${list.title}. ${list.takeaway}`}>
+              <Hatch id={`hatch-top-${list.key}`} />
               {list.items.map((item, i) => {
                 const y = i * row;
                 const href = `/suburb/${item.row.id}`;
@@ -72,7 +74,7 @@ function ListCard({ list, hidden }: { list: TopList; hidden: number }) {
                       () => (
                         <RowSummary row={item.row} meta={meta}>
                           {coarse && (
-                            <Link to={href} className="btn btn-primary mt-2">
+                            <Link to={href} className="btn mt-2">
                               Open suburb
                             </Link>
                           )}
@@ -90,8 +92,7 @@ function ListCard({ list, hidden }: { list: TopList; hidden: number }) {
                       y={y + row / 2 - 6}
                       width={Math.max(3, item.size * bar)}
                       height={12}
-                      rx={2}
-                      fill={SEGMENT_COLOUR[item.row.segment]}
+                      {...barStyle(item.row.segment, `hatch-top-${list.key}`)}
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: 1 }}
                       transition={{ duration: 0.25 }}

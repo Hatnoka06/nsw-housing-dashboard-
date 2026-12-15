@@ -34,6 +34,8 @@ async function prepare(): Promise<Initial | undefined> {
 
 const start = async () => {
   const initial = await prepare();
+  // Addendum 3's loud budget, watched while developing; never shipped in a build.
+  if (import.meta.env.DEV) void import('./lib/loudCheck').then((m) => m.watchLoud());
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       {/* The filters live in the URL. Without this, URL updates are low priority transitions

@@ -78,7 +78,7 @@ export function KpiStrip({ kpis }: { kpis: Kpis }) {
         <li key={t.key} className="grid" data-kpi={t.key}>
           <Card label={t.label} className="flex flex-col gap-2">
             <div className="flex flex-wrap items-start justify-between gap-1">
-              <span className="grid size-9 place-items-center rounded-full bg-accent-soft text-accent">
+              <span className="grid size-9 place-items-center rounded-full bg-tint text-ink">
                 <t.icon size={18} aria-hidden="true" />
               </span>
               {t.delta && <span className="badge">{t.delta}</span>}

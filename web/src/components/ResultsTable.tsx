@@ -106,7 +106,7 @@ export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, 
                 className={c.numeric ? 'num !whitespace-normal' : undefined}
                 aria-sort={sort === c.key ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
               >
-                <button type="button" className="tap font-semibold hover:text-accent" onClick={() => onSort(c.key)}>
+                <button type="button" className="tap font-semibold hover:underline" onClick={() => onSort(c.key)}>
                   {c.label}
                   <span aria-hidden="true">{sort === c.key ? (dir === 'asc' ? ' ▲' : ' ▼') : ''}</span>
                 </button>

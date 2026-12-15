@@ -84,7 +84,7 @@ export default function MapPage() {
         actions={
           <>
             <CopyLink />
-            <button type="button" className="btn btn-primary" onClick={() => setFitKey((k) => k + 1)}>
+            <button type="button" className="btn" onClick={() => setFitKey((k) => k + 1)}>
               <Maximize2 size={16} aria-hidden="true" /> Fit to results
             </button>
           </>

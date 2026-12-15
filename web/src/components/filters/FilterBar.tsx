@@ -225,7 +225,7 @@ export function FilterBar({
 
       {phone && (
         <>
-          <button type="button" className="btn btn-primary filter-fab no-print" aria-haspopup="dialog" onClick={() => setDraft(filters)}>
+          <button type="button" className="btn btn-ink filter-fab no-print" aria-haspopup="dialog" onClick={() => setDraft(filters)}>
             <Icon icon={SlidersHorizontal} size={18} /> Filters ({chips.length})
           </button>
           <Sheet

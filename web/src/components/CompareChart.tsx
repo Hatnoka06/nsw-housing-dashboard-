@@ -31,6 +31,17 @@ export default function CompareChart({ series }: { series: PercentileSeries[] })
       >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} layout={phone ? 'vertical' : 'horizontal'} margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
+            {/* A–D share one ink and differ by texture (Addendum 3): solid, hatch, outline, dots. */}
+            <defs>
+              <pattern id="cmp-b" width={4} height={4} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width={4} height={4} fill="var(--sheet)" />
+                <line x1={0} y1={0} x2={0} y2={4} stroke="var(--ink-data)" strokeWidth={1.5} />
+              </pattern>
+              <pattern id="cmp-d" width={5} height={5} patternUnits="userSpaceOnUse">
+                <rect width={5} height={5} fill="var(--sheet)" />
+                <circle cx={2.5} cy={2.5} r={1.1} fill="var(--ink-data)" />
+              </pattern>
+            </defs>
             <CartesianGrid stroke="var(--line)" vertical={phone} horizontal={!phone} />
             {phone ? (
               <XAxis type="number" domain={[0, 100]} tick={{ fill: 'var(--muted)', fontSize: 12 }} stroke="var(--control-line)" />
@@ -44,12 +55,20 @@ export default function CompareChart({ series }: { series: PercentileSeries[] })
             )}
             <Tooltip
               isAnimationActive={false}
-              cursor={{ fill: 'var(--accent-soft)' }}
-              contentStyle={{ background: 'var(--sheet)', border: '1px solid var(--control-line)', borderRadius: 12, color: 'var(--text)' }}
+              cursor={{ fill: 'var(--tint)' }}
+              contentStyle={{ background: 'var(--sheet)', border: '1px solid var(--control-line)', borderRadius: 2, color: 'var(--text)' }}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} formatter={(value: string) => <span style={{ color: 'var(--text)' }}>{value}</span>} />
             {series.map((s, i) => (
-              <Bar key={s.id} dataKey={s.id} name={`${i + 1}. ${s.name}`} fill={`var(--series-${i + 1})`} radius={phone ? [0, 6, 6, 0] : [6, 6, 0, 0]} isAnimationActive={false} />
+              <Bar
+                key={s.id}
+                dataKey={s.id}
+                name={`${'ABCD'[i]}. ${s.name}`}
+                fill={['var(--ink-data)', 'url(#cmp-b)', 'var(--sheet)', 'url(#cmp-d)'][i]}
+                stroke="var(--ink-data)"
+                strokeWidth={1}
+                isAnimationActive={false}
+              />
             ))}
           </BarChart>
         </ResponsiveContainer>

@@ -24,7 +24,7 @@ export function RangeBar({
         role="img"
         aria-label={`25th percentile ${format(low)}, median ${format(mark)}, 75th percentile ${format(high)}`}
       >
-        <span className="absolute inset-y-0 rounded-full bg-accent opacity-45" style={{ left: `${at(low)}%`, width: `${at(high) - at(low)}%` }} />
+        <span className="absolute inset-y-0 bg-ink-data opacity-45" style={{ left: `${at(low)}%`, width: `${at(high) - at(low)}%` }} />
         <span className="absolute -top-1 -bottom-1 w-1 -translate-x-1/2 rounded bg-ink" style={{ left: `${at(mark)}%` }} />
       </div>
       <div className="mt-1 flex justify-between text-xs text-muted">

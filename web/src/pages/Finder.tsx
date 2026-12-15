@@ -187,7 +187,7 @@ export default function Finder() {
         actions={
           <>
             <CopyLink label="Copy link to this search" />
-            <Link to="/rent-vs-buy" className="btn btn-primary">
+            <Link to="/rent-vs-buy" className="btn">
               <Scale size={16} aria-hidden="true" /> Rent or buy?
             </Link>
           </>

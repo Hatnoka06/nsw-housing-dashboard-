@@ -1,10 +1,12 @@
 // A bullet bar for one row: the middle half of sale prices (25th to 75th percentile) as a band
-// in the dwelling colour, the typical price as an ink tick and the budget as a cased wattle
-// line. Every row in a list shares one log scale, so the bars can be read against each other.
+// (solid for houses, hatched for units), the typical price as an ink tick and the budget as
+// the loud line. Every row in a list shares one log scale, so the bars can be read against each other.
 import { formatPrice } from '../lib/format';
 import { priceRange, priceStat } from '../lib/metrics';
 import type { Meta, Suburb } from '../types/data';
-import { SEGMENT_COLOUR } from './charts/colours';
+import { useId } from 'react';
+import { barStyle } from './charts/colours';
+import { Hatch } from './charts/kit';
 
 export interface PriceScale {
   min: number;
@@ -36,6 +38,7 @@ const W = 132;
 const H = 16;
 
 export function PriceBullet({ row, meta, scale, budget }: { row: Suburb; meta: Meta; scale: PriceScale; budget: number | null }) {
+  const hatch = `hatch${useId().replace(/:/g, '')}`;
   const range = priceRange(row, meta);
   const price = priceStat(row, meta).value;
   // Missing is never drawn as zero: with no range there is no bar.
@@ -46,14 +49,18 @@ export function PriceBullet({ row, meta, scale, budget }: { row: Suburb; meta: M
   }`;
   return (
     <svg className="price-bullet" width={W} height={H} role="img" aria-label={label}>
+      {row.segment === 'unit' && <Hatch id={hatch} />}
       <line x1={0} x2={W} y1={H / 2} y2={H / 2} stroke="var(--line)" />
-      <rect x={x(range.low)} y={H / 2 - 3} width={Math.max(2, x(range.high) - x(range.low))} height={6} fill={SEGMENT_COLOUR[row.segment]} />
+      <rect
+        x={x(range.low)}
+        y={H / 2 - 3.5}
+        width={Math.max(2, x(range.high) - x(range.low))}
+        height={7}
+        {...barStyle(row.segment, hatch)}
+      />
       <line x1={x(price)} x2={x(price)} y1={1} y2={H - 1} stroke="var(--text)" strokeWidth={2} />
       {budget !== null && (
-        <g aria-hidden="true">
-          <line x1={x(budget)} x2={x(budget)} y1={0} y2={H} stroke="var(--text)" strokeWidth={4} />
-          <line x1={x(budget)} x2={x(budget)} y1={0} y2={H} stroke="var(--highlight)" strokeWidth={2} />
-        </g>
+        <line aria-hidden="true" x1={x(budget)} x2={x(budget)} y1={0} y2={H} stroke="var(--loud-text)" strokeWidth={2} />
       )}
     </svg>
   );

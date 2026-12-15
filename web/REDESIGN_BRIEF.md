@@ -121,3 +121,153 @@ Verification is bounded per phase: build and test, then screenshot the affected 
 - Impeccable's critique score improved on every page versus P1, and none of the section 6 tells remain.
 - docs/images replaced with new screenshots (desktop and phone), and README updated with GIFs of the Atlas morph and shared-element navigation, plus an iPad master–detail screenshot.
 - Final report to me: what changed per page and per device, before/after critique scores, Lighthouse numbers, the DECISIONS log, every changed microcopy string, and anything you could not do and why.
+
+## Addendum 1
+
+ADDENDUM 1: "Sydney sketchbook". Pause P5 at a clean commit, then read this whole addendum. Append it verbatim to web/REDESIGN_BRIEF.md under "## Addendum 1", update DESIGN.md and PLAN.md, and continue working continuously (same autonomy rules as the brief). Where this addendum conflicts with the brief, this addendum wins. Everything in the brief that it does not mention still holds: data truth, data principles, palette, Archivo and Martian Mono, icons, devices, tests and Definition of Done.
+
+## A. Art direction: from survey plan to "an architect's sketchbook of Sydney"
+The site must feel like a beautifully made field sketchbook: ink linework, survey marks, real photographs printed onto paper, margin annotations. It must NOT feel like a generic dashboard, nor like a cheap "hand-drawn" theme.
+- Frame and decoration are sketched; DATA IS NEVER SKETCHED. Charts, axes, numbers and map geometry stay exact and crisp (rough or jittered data marks would mislead and fail dataviz checks). The sketch lives in plates, borders, dividers, illustrations, photo treatments and transitions.
+- Ink linework: one consistent pen. Strokes are 1–1.5px with a very slight deterministic wobble (seeded, so it is identical on every render) on decorative lines only, square caps, occasional double-stroke at corners like a draughtsman's overshoot. Build it once as an <InkLine>/<InkRect> primitive (SVG paths generated at build or first render, cached). No rough.js default look.
+- Paper: --sheet surfaces get a static paper-fibre texture (one tiny tiling SVG/webp, ≤6KB, ≤4% opacity, disabled under forced-colors and print). No gradients, no glow.
+- Annotations: margin notes in Martian Mono with thin leader lines and an arrowhead, pointing at the thing they explain ("n=24 here: treat as rough"). These are how explanations sit on the page. No handwriting fonts (they read as gimmicky).
+- REPLACE "liquid glass" with VELLUM: tracing-paper overlays for tooltips, sheets, the command palette and the filter sheet. Flat semi-opaque paper (about 92% opacity of --sheet), a 1px ink edge, paper fibre visible, NO backdrop blur. Under it, content shows faintly like a drawing under tracing paper. Text contrast must still pass the tests (measure against the worst case behind it, or raise opacity).
+
+## B. Real photography (legal, credited, on-theme)
+- Write scripts/fetch-photos.mjs (Node, run locally, results committed): for each suburb and LGA, look up its Wikidata item (match by name + "suburb of Sydney"/NSW + postcode or LGA, verify the coordinates fall inside or near the boundary), take the P18 image, and fetch it from Wikimedia Commons with its licence metadata. ACCEPT ONLY public domain, CC0, CC BY and CC BY-SA. Store author, licence, licence URL and source page in public/photos/credits.json. Never take images from Google, realestate.com.au, Domain or any site without a reusable licence. Never use photos showing identifiable people as the focal subject.
+- Fill gaps: Sydney-wide scene images for chapter openers may come from the Unsplash API (credit the photographer). If neither source has a photo for a suburb, use its generated SKETCH PLATE (section C), never a random stock photo pretending to be that suburb. Label every photo with its real place and credit.
+- Processing (sharp): crop to 3:2 and 4:5, export AVIF + WebP at 400/800/1600w, ≤120KB at 800w, plus a 24px blurred LQIP as a base64 placeholder (the placeholder is the only allowed blur). Lazy-load below the fold, width/height set to avoid CLS, fetchpriority high only for the suburb hero.
+- Budget: total photos committed ≤ 60MB. Prioritise suburbs with high-reliability data, then the top-searched/most populous; the rest use sketch plates. Log coverage (how many suburbs have a real photo) in PLAN.md.
+- Treatment: photos are "printed into the sketchbook": inset with a 1px ink frame and a mono caption ("CASTLE HILL · photo: J. Smith, CC BY-SA 4.0"). At rest they are a harbour × paper duotone; they bloom to full colour on hover/focus (desktop) or when scrolled into the centre (touch). The credit is always visible on the image or in its caption.
+
+## C. Sketch plates (every suburb gets a drawing)
+- Write scripts/build-sketches.mjs: for each suburb boundary, fetch OpenStreetMap roads, rail, water and building footprints within it (Overpass API, cached locally, polite rate limit), simplify, and render a pen-and-ink plate as an SVG: water in a faint harbour hatch, rail as a double line, major roads heavier, buildings as light outlines, the boundary as a survey line with corner pegs, a north arrow, a scale bar, and a title block (suburb, postcode, LGA). Then optimise with svgo. Credit "© OpenStreetMap contributors" on every plate.
+- Size budget ≤ 25MB total; if needed, generate full plates for suburbs with data and a lighter boundary-only plate for the rest. Lazy-load per suburb.
+- The plate draws itself in (stroke-dashoffset, ordered major roads → minor roads → buildings, about 1.2s) the first time it is seen.
+
+## D. One selected suburb, followed across every tab
+- A "current suburb" lives in the URL (?s=<id>) and in the top bar as a small title-block chip with its peg. It is set from search, the Finder, the map or the Atlas, and it persists across tabs.
+- Every tab has a "What this means for <Suburb>" panel, written by a deterministic narrator (src/lib/narrate.ts): rule-based sentences built only from the data fields, percentiles and reliability flags. No LLM at runtime, no invented facts, and wording that follows the evidence ("based on 24 sales, so treat this as rough"; "rent data is from the postcode, which also covers X"). Unit-test the narrator for missing values, low n and rural flags. With no suburb selected, the panel explains the tab in general and invites the user to pick one.
+
+## E. Each tab is its own chapter: a distinct representation, explanation and signature effect
+Load impeccable `overdrive` and `animate` for each effect, `delight` for the details, and `critique` after each tab. Every effect carries meaning, is skippable, has a reduced-motion static version, runs at 60fps on a mid-range phone, and never delays content.
+
+1. FINDER: "POUR". Suburbs are grains. Dragging the budget ladder pours the matching grains (canvas) down into two vessels, Within budget and Stretch, whose fill levels are the real counts. Then the result list settles in below with FLIP. Explanation: "At $1.5M, 457 suburbs fit; 214 more are a stretch. Your budget is tightest in <LGA>."
+2. SUBURB: "SUNSET SCROLL + INK REVEAL". A full-bleed hero with the real photo (or the sketch plate). As you scroll, the photo moves from daylight colour through golden hour to the night-plan duotone (scroll-driven, via CSS filters/blend on a pre-rendered pair, not per-frame JS), while the sketch-plate linework draws over it in ink. Then it settles into the data plates: hero numbers, the fingerprint, house vs unit. FOLLOW TEXT: a slim running head (suburb, segment, median, n) follows the scroll and highlights the section you are reading. Explanation: the narrator's verdict plus margin annotations on each plate.
+3. INSIGHTS: "FOLLOW-TEXT SCROLLYTELLING". The Atlas is sticky on one side (on top on phone); narrative steps scroll on the other. Each step morphs the Atlas (geography → price ladder → yield × gain → reliability) and highlights the current suburb ("Castle Hill sits here: cheaper than 38% of its LGA"). The remaining charts follow as plates with annotations.
+4. MAP: "POND RIPPLE". Selecting a suburb drops a peg, and ink rings ripple outward across the map at real distances (5, 10 and 20 km), drawn as survey circles. Suburbs light up in wattle as each ring passes, then a "Within 10 km" vellum panel lists the neighbours with price and yield against the selected suburb. The ripple is a cheap shader or canvas ring on top of MapLibre, not a distortion of the whole map.
+5. COMPARE: "SKETCHBOOK SPREAD + PAGE FLIP". On desktop and iPad landscape, the suburbs are pages of an open sketchbook spread side by side, each with its photo or plate, aligned dot plots running across the spread. On phone and iPad portrait, swiping flips between suburb pages with a page-turn (CSS 3D, 450ms, shadow from the fold drawn as an ink hatch, not a gradient); the metric rows stay pinned so values remain comparable while you flip. Reduced motion = slide. Explanation: "A is cheaper; B yields more; the gap on growth is within the noise for C (n=31)."
+6. RENT vs BUY: "SCRUB THE YEARS". Dragging along the year axis (or the horizon slider) fills the gap between the two lines up to that year like ink spreading, and a follow-text label rides the cursor explaining that year ("Year 9: buying is $41k ahead"). The break-even peg is pinned; the tornado below explains what would flip it, phrased for the current suburb's price and rent.
+7. METHOD: "FIELD NOTEBOOK". Reading layout with a margin column; the data pipeline is drawn as an ink diagram that draws in as you read; definitions appear as vellum notes on tap/hover; a scroll-driven reading rule.
+8. NEW PAGE, CASE STUDY (/case-study, linked in the footer and the More menu): a portfolio-grade write-up for recruiters. It covers the problem, users and decisions; the data pipeline and how quality is enforced; design principles; before/after screenshots (from docs/images and the old commit); the sketchbook system; accessibility and performance results; and what I'd do next. Mode: Read. Real numbers from the build only.
+Effects deliberately NOT used: liquid glass (replaced by vellum; a 2025 template look and costly on phones), parallax, scroll-jacking, cursor trails, and book flips on desktop.
+
+## F. Revised phases (mark P1–P4 done; resume from here)
+P4a Art direction: ink primitives, paper, vellum, photo frame component, credits UI; update DESIGN.md with a rendered style sheet.
+P4b Asset pipelines: fetch-photos, build-sketches, image processing, credits.json, coverage report (run them, commit the assets within budget).
+P4c Current-suburb context and the narrator, with tests.
+Then continue P5 Finder (with Pour), P6 Suburb (Sunset scroll, Ink reveal, Follow text), P7 Compare (Spread and Flip), P8 Rent vs buy (Scrub), P9 Insights (Atlas scrollytelling), P10 Map (Pond ripple), P10b Method field notebook + Case study page, P11 remaining motion, P12 harden, optimize, audit, polish, and the full device matrix.
+Add to the Definition of Done: every photo has a valid licence and visible credit; OSM attribution on plates and the map; image and plate budgets met; Lighthouse mobile performance still ≥ the current build (photos must not cost it); every tab passes impeccable critique with no template tells; the narrator never states a number that the page doesn't show.
+
+## Addendum 2
+
+ADDENDUM 2: "Signature craft". Read this after Addendum 1. Append it verbatim to web/REDESIGN_BRIEF.md under "## Addendum 2", add the items to PLAN.md (P10c below), and keep working continuously. Everything in the brief and Addendum 1 still holds, including data truth, reduced-motion fallbacks, device tiers, budgets and the bans. Load impeccable `overdrive`, `animate` and `delight` for each item, and run `critique` after each.
+
+Every item below must (1) carry meaning for this product, (2) be skippable and have a reduced-motion static version, (3) hold 60fps on a mid-range phone, (4) be designed separately for portrait and landscape where layout matters, and (5) never delay content or LCP.
+
+1. PAPER-CUT SYDNEY (Case study hero + first-visit intro backdrop): a scroll-driven "pop-up book". Layered cut-paper planes of Sydney (harbour water, sandstone cliffs, terrace rows, the CBD skyline, the Blue Mountains ridge) are drawn as flat SVG shapes in the palette, with ink edges and a paper texture. On scroll they separate in depth and slide (translate/scale only, scroll-driven) to reveal the title. Compose it twice, once for portrait and once for landscape, so it never just crops. Static fallback: the composed final frame.
+
+2. KINETIC WIDTH TYPE (proprietary effect, uses the Archivo width axis): suburb names in lists and the Atlas readout widen from 87.5% to 125% on hover/focus (desktop) or when they become the current suburb (touch), over 200ms. The suburb page h1 narrows from 125% to 100% as it docks into the running head on scroll. One effect, used consistently; nowhere else.
+
+3. INFINITE SKETCHBOOK WALL (new "Explore" view, reached from the More menu and a link on Insights): a pannable, zoomable canvas in all directions holding every suburb's plate (photo or sketch plate) laid out by real geography. Zoomed out, it reads as an ink map of NSW made of tiny plates; zooming in turns them into readable cards (name, median, n, reliability rule); tap opens the suburb. Use pinch, trackpad and wheel zoom, drag to pan, keyboard arrows and +/-. Virtualise: render only visible tiles, using low-res plate thumbnails until zoomed. This is the portfolio "art piece"; it must stay fast.
+
+4. MAP ZOOM STORY (Insights scrollytelling, after the Atlas steps): a pan-and-zoom sequence from all of NSW → Greater Sydney → the current suburb's LGA → the suburb, with one annotation per step drawn in ink ("Most suburbs under your budget sit west of here"). Scroll drives it; a "Skip to the charts" link sits above it.
+
+5. PEEL THE CORNER: every data plate (KPI, fingerprint row, chart) has a small folded corner. Peeling it (drag, or tap/Enter) lifts the corner to show the method note underneath on vellum: source, basis, window, n and formula. It is the same content as "How to read this"; this is just a delightful way in. It must be discoverable (shown with a hint once) and keyboard accessible.
+
+6. TRACE OVER (Compare): press-and-hold (or a toggle button) lays suburb B's fingerprint over suburb A's on tracing vellum, aligned on the same scales, so differences read instantly. Release to lift it.
+
+7. INK PRELOADER AND ROUTE LOADS: while a heavy route (Map, Explore, Atlas) loads, the Lotline parcel mark and the destination's name are drawn in one continuous ink line, then the content takes over. Show it only if loading takes longer than 300ms; never a fake delay.
+
+8. CREATIVE 404 "UNSURVEYED LAND": an empty plate with a survey boundary drawn halfway and a pen still drawing, plus the copy "This parcel hasn't been surveyed." Add search and links back to Finder and Explore.
+
+9. PLATE TURN ON PAGE CHANGE (tablet and desktop): for route changes between chapters, the outgoing page lifts like a sketchbook sheet (a fast 260ms rotateX with an ink-hatched fold shadow) when the View Transition is supported; otherwise use the crossfade. Not on phone (keep phone navigation instant and native-feeling).
+
+Still banned: liquid/frosted glass, parallax on content, scroll-jacking, cursor trails, decorative particles, autoplay video with sound, and any effect that hides or delays data.
+
+P10c (insert before P11): build items 1, 2, 4, 5, 6, 7, 8 and 9, then item 3 (Explore) last, behind a feature flag, until it meets performance budgets on the WebKit iPhone and iPad projects. Add screenshots and GIFs of the Paper-cut intro, Explore wall and Peel the corner to the README and the Case study page.
+
+## Addendum 3
+
+ADDENDUM 3: "Two quiet, one loud". This replaces EVERY colour instruction in the brief and Addendums 1–2 (terracotta, harbour-blue series, wattle, jacaranda: all gone). Append it verbatim to web/REDESIGN_BRIEF.md under "## Addendum 3", update the tokens, tests, DESIGN.md and every component already built, then continue working continuously.
+
+## Principle
+The whole site uses two QUIET colours and one LOUD colour. Quiet colours carry the structure and all the data. The loud colour marks only the one thing the user should look at right now. If everything is quiet, the loud mark is impossible to miss: that is the point.
+
+QUIET 1 · PAPER: the sheet, the page and the light text on the field.
+QUIET 2 · HARBOUR INK: the field, text, linework, and ALL data marks (as lightness steps of one hue).
+LOUD · SURVEY TAPE ORANGE: the fluoro flagging tape surveyors tie to a peg to say "this point". It is used for nothing else.
+
+## Tokens
+Light: --bg #F1F2EE, --sheet #FBFBF8, --field #0E2F33, --on-field #E8EEEA, --on-field-muted #9FB8B5, --text #12211F, --muted #4A5650, --line rgb(18 33 31 / 0.14), --ink-data #1F5F66, --ink-data-soft #5E8582, --ink-data-faint rgb(31 95 102 / 0.18), --loud #E8501A (fills, large marks, pegs; 3.3–3.6:1, marks only), --loud-text #C43E0C (loud text and thin lines; 5.0:1 on --sheet), --on-loud #FFFFFF (5.2:1 on --loud-text).
+Dark: --bg #0B1A1C, --sheet #12262A, --field #0E2F33, --on-field #E8EEEA, --on-field-muted #9FB8B5, --text #E8EEEA, --muted #9FB8B5, --line rgb(232 238 234 / 0.12), --ink-data #8FB8B4, --ink-data-soft #4E7E7A, --ink-data-faint rgb(143 184 180 / 0.20), --loud #FF6A2B, --loud-text #FF6A2B (5.0–6.2:1 on field, bg and sheet), --on-loud #0B1A1C (6.2:1).
+On any --field surface, use the dark-theme data and loud values, even in light theme.
+Keep the existing token NAMES the tests use where possible (map --accent → --loud-text, --accent-contrast → --on-loud, --highlight → --loud), and remove --house/--unit hues.
+
+## Where LOUD is allowed (and nowhere else)
+1. The current suburb: its peg, dot, row bar, map outline, Atlas point, chip in the top bar, its marker in the fingerprint.
+2. The budget line and budget handle.
+3. The ONE primary action per screen (filled button). All other buttons are quiet.
+4. Keyboard focus ring (2px loud outside a 2px field ring).
+5. Signature-moment accents: stamp ring, crosshair, the pen in the ink preloader and 404, the pond-ripple ring that reaches the current suburb, the scrub label in Rent vs buy.
+Budget: loud may cover at most about 5% of any viewport. Add a dev-only check that warns if more than about 3 separate loud elements are visible at once (besides the current suburb's).
+Loud never encodes a data category, a ranking or "good/bad"; it only means "you are here / do this".
+
+## Data identity without colour (dataviz rules)
+- House vs unit: same harbour ink, different SHAPE and TEXTURE. House = filled dot / solid bar; unit = open ring (1.5px stroke) / bar with a 45° hatch. Always with a legend and direct labels where ≤4 series. Never colour alone.
+- Validated note: two lightness steps of one quiet hue FAIL the dataviz categorical checks (chroma floor, normal-vision floor 14.1 < 15), so they are NOT used as the only identity cue anywhere. Record this in DESIGN.md and in the palette test as an intentional decision with mandatory secondary encoding (shape/hatch/labels).
+- Magnitude (map, heatmap, bivariate): one sequential harbour ramp from --sheet to --field (validate monotonic lightness). Bivariate yield × gain becomes harbour lightness × dot size (or a hatch density), not a second hue.
+- "Vs median" diverging: harbour ink on both sides, differing by direction, with a labelled midpoint line and signed values in text. No second hue.
+- Compare A–D: letter markers plus four distinct shapes (●, ○, ■, □) in harbour ink; the suburb the user selected first is the loud one.
+- Reliability stays line style (solid/dashed/dotted) plus a label.
+- Status (warnings, errors): an icon plus text in ink, inside a ruled box. No status colours. Errors that block the user use loud-text with an icon (this counts as "do this").
+
+## Photos and illustrations
+Photos stay in the harbour × paper duotone at rest, so they never compete with loud. Only the current suburb's hero photo blooms to full colour (on scroll into view or focus). Sketch plates are harbour ink on paper; the current suburb's boundary on its plate is loud.
+
+## Update and verify
+Rewrite tests/contrast.test.ts and the palette test for these tokens (keep all thresholds; loud as a mark ≥3:1, loud-text ≥4.5:1). Re-screenshot every finished page in light and dark on phone, iPad and desktop, and check that on each screen the eye goes to the loud element first. Run impeccable `colorize` and `critique` with this rule, and fix any screen where something quiet competes with the loud element or where loud is used for decoration.
+
+## Addendum 4
+
+ADDENDUM 4: "Analysis depth". Append verbatim to web/REDESIGN_BRIEF.md under "## Addendum 4". The data analysis and the charts are the core of this portfolio piece; effects must never take time away from them.
+
+## Work in progress
+Before applying any addendum, commit the current P5 work as "wip(P5): before addendums" (even if incomplete) so nothing is lost. After applying the addendums, re-open P5 from that commit and finish it under the new rules. Never discard uncommitted work.
+
+## Rule for adding a chart
+Add a chart only when it answers a question a buyer or investor actually asks and that a single number or sentence can't answer. For every chart: name its question in the title ("Where does your budget buy the most rent?"), follow the dataviz 7-step procedure, show n and the data window, give a computed takeaway, a table view, export, and a "How to read this" note. Use only the quiet + loud palette rules (Addendum 3); identity by shape/hatch/labels.
+
+## Derived analysis is allowed, the data is not changed
+New metrics may be DERIVED in the client from existing fields (for example distance to the Sydney CBD from lat/lon, or yield isolines). Each derived metric gets: a pure function in src/lib/analysis/, unit tests with edge cases (missing, low n, rural centroid), a line on the Method page explaining the formula and its limits, and a "derived" label wherever it appears. Never fit a trend over time (there is no time series). Any fitted line is labelled as descriptive, never as a forecast.
+
+## Charts to add (in the pages named)
+1. INSIGHTS: "Price vs rent, with yield lines". A scatter of median price (x, log) against median weekly rent (y), with diagonal isolines at 2%, 3%, 4% and 5% gross yield before costs. Yield becomes visible geometry: suburbs above a line beat that yield. The current suburb is loud. House = filled, unit = ring.
+2. INSIGHTS: "Small samples swing wildly" (a funnel plot). Each suburb's metric (yield or annual gain) against its sample size n, with funnel bands showing how much variation you'd expect from sample size alone (derived from the NSW spread; method on the Method page). Points outside the funnel are genuinely unusual; extremes at small n are labelled as noise. This teaches why the reliability rules exist, and it is the most analyst-impressive chart on the site.
+3. INSIGHTS: "How far you go for your budget" (distance decay). Median price against distance to the CBD (derived, km), with a descriptive LOESS line, faceted house/unit (small multiples, same y-scale). The takeaway is computed, for example "Typical house price halves about every N km out", only if the fit supports it; otherwise say there is no clear pattern.
+4. INSIGHTS: "Yield or growth? The best of both" (frontier). Yield × annual gain scatter where suburbs not beaten on both measures by any other high-reliability suburb are joined by a thin frontier line. Only high-reliability rows are eligible (data principle: weak figures are never ranked); the others are shown faint and excluded from the frontier. Within budget only, if a budget is set.
+5. FINDER: "Share of NSW you can afford". A cumulative curve (ECDF) on the budget ladder: % of eligible suburbs at or below each price, with the budget line reading off the % for the user's budget. Toggle house/unit.
+6. SUBURB: "Against its neighbours". A dot plot of this suburb vs suburbs within 10 km (derived distance) on price, rent, yield and gain, with the median of the neighbours marked. Next to it, the price range: the IQR (p25–p75) as a band, if the data has it, so the spread is visible, not just the median.
+7. SUBURB and COMPARE: "Where the money goes" for Rent vs buy context: a year-1 cost waterfall for buying (deposit opportunity cost, interest, stamp duty amortised, rates, strata or maintenance) against renting (rent), using the Rent vs buy defaults, clearly labelled as illustrative.
+8. MAP: "Value hotspots". Optional layer: suburbs whose price-to-rent is notably lower than their neighbours' (derived local comparison), shown as hatched outlines with a legend, and with the method on the Method page. Only high-reliability rows.
+9. METHOD: "Data coverage". A unit chart or bars of how many suburbs fall in each reliability band and why rows were excluded (n<20, missing rent, rural centroid), so the limits are visible.
+
+## Quality bar for the analysis
+- Run the dataviz anti-pattern check on every chart; no dual axes, no rainbow, no unlabelled scales, log scales labelled as log.
+- Each takeaway sentence is computed from the data on screen and unit-tested for at least one real suburb, a low-n suburb and a missing-data suburb.
+- Add an "Analysis" section to the Case study page describing these methods (isolines, funnel plot, distance decay, frontier, neighbour comparison), with one screenshot each and what a recruiter should notice.
+- Add these charts to the phase plan: items 1–4 in P9, 5 in P5, 6–7 in P6, 8 in P10, 9 in P10b. Performance: lazy-load each chart; canvas for >1,000 points.
+
+## Owner's scope note (with the addendums)
+Scope note: the addendums change only visual design, effects and the added charts. The original 12-phase plan, data rules, tests, device matrix and Definition of Done all stay as they are. Insert the new work into the existing phases, finish P5, then continue P6 → P12 in order without stopping.

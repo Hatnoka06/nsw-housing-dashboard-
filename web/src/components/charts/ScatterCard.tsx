@@ -79,7 +79,7 @@ export default function ScatterCard({
     <RowSummary row={p.row} meta={meta}>
       {coarse ? (
         <div className="mt-3 flex flex-wrap gap-2">
-          <Link to={`/suburb/${p.row.id}`} className="btn btn-primary">
+          <Link to={`/suburb/${p.row.id}`} className="btn">
             Open suburb
           </Link>
           {onSelect && (
@@ -154,7 +154,7 @@ export default function ScatterCard({
               );
             })}
             {filters.brush && (
-              <button type="button" className="btn btn-primary !text-xs" onClick={() => onBrush(null)}>
+              <button type="button" className="btn btn-ghost text-sm" onClick={() => onBrush(null)}>
                 Clear selection ({formatInt(selected)} selected)
               </button>
             )}
