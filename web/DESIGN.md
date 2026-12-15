@@ -86,8 +86,11 @@ dvh/svh only.
 
 ## Icons
 Custom set in `src/components/icons/` (24 grid, 1.5 stroke, square caps, miter joins, currentColor). One survey peg per brand icon,
-hollow at rest, wattle-filled with the spring when active. Utility icons: Lucide through `<Icon>` only. Icon sheet: see
-`docs/images/icon-sheet.png` (rendered in P2).
+hollow at rest, wattle-filled with the spring when active. Utility icons: Lucide only through `<Icon>` (1.5 absolute stroke, square
+caps, miter joins). Pixel snapping: straight edges sit on 0.75 + 1.5n, which at 16px (×⅔) puts a 1px stroke on a whole pixel; at
+20px and 24px the strokes are 1.25px and 1.5px and stay sharp on those lines. Re-render with `node scripts/icon-sheet.mjs`.
+
+![Icon sheet: light sheet, dark sheet and harbour field at 16, 20 and 24px, at rest and active](../docs/images/icon-sheet.png)
 
 ## Section 6 tells: none allowed
 Checked each phase by `node scripts/tells.mjs` (greps for blur, gradients, shadows, pills, rounded-2xl/3xl, emoji, Inter, filler copy)

@@ -69,7 +69,7 @@ export function VirtualTable<T>({
     );
   return (
     <div
-      className="overflow-auto rounded-2xl border border-line"
+      className="overflow-auto rounded-sm border border-line"
       style={{ maxHeight: height }}
       role="region"
       aria-label={label}

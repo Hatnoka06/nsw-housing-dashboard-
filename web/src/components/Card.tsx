@@ -2,7 +2,7 @@ import { m } from 'framer-motion';
 import type { ReactNode } from 'react';
 
 /**
- * A glass card that fades and rises in (40 ms apart) and lifts 5 px under a mouse.
+ * A sheet card that fades and rises in (40 ms apart) and lifts 5 px under a mouse.
  * MotionConfig turns the movement off for readers who prefer reduced motion.
  */
 export function Card({
@@ -22,7 +22,7 @@ export function Card({
 }) {
   return (
     <m.section
-      className={`glass card ${className}`}
+      className={`sheet card ${className}`}
       aria-labelledby={labelledBy}
       aria-label={label}
       // Only the position animates in: text stays fully opaque and readable at once.

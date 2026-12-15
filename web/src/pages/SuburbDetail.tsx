@@ -58,9 +58,9 @@ function Card({
 }) {
   return (
     <m.section
-      className={`glass card ${wide ? 'md:col-span-2' : ''}`}
+      className={`sheet card ${wide ? 'md:col-span-2' : ''}`}
       initial={false}
-      whileHover={{ y: -5 }}
+      
       transition={{ type: 'spring', stiffness: 420, damping: 28 }}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -148,7 +148,7 @@ function Comparison({ row }: { row: Suburb }) {
     gain: { stat: gainStat(row, meta), format: (v) => formatPct(v) },
   };
   return (
-    <section className="glass card" aria-labelledby="compare-title">
+    <section className="sheet card" aria-labelledby="compare-title">
       <h2 id="compare-title">How this compares</h2>
       <p className="mt-1 text-sm text-muted">
         Position among eligible {SEGMENT_SHORT[row.segment].toLowerCase()} suburbs: 0 is the lowest value and 100 the highest.
@@ -190,7 +190,7 @@ export default function SuburbDetail() {
 
   if (!row) {
     return (
-      <div className="glass p-6">
+      <div className="sheet p-6">
         <h1>Suburb not found</h1>
         <p className="mt-2">There is no suburb with the id “{id}” in the current data.</p>
         <Link to="/" className="btn btn-primary mt-4">
@@ -219,7 +219,7 @@ export default function SuburbDetail() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
-      <header className="glass card flex flex-wrap items-start justify-between gap-4">
+      <header className="sheet card flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1>{name}</h1>
           <p className="mt-1 text-muted">
@@ -390,7 +390,7 @@ export default function SuburbDetail() {
 
       <Comparison row={row} />
 
-      <section className="glass card flex flex-wrap items-center justify-between gap-3" aria-labelledby="rvb-title">
+      <section className="sheet card flex flex-wrap items-center justify-between gap-3" aria-labelledby="rvb-title">
         <div>
           <h2 id="rvb-title">Rent or buy here?</h2>
           <p className="mt-1 text-sm text-muted">

@@ -148,7 +148,7 @@ export default function RentVsBuy() {
         </p>
       </div>
 
-      <section className="glass card" aria-labelledby="context-title">
+      <section className="sheet card" aria-labelledby="context-title">
         <h2 id="context-title">
           {row ? `Market context: ${titleCase(row.suburb)} ${row.postcode}, ${SEGMENT_SHORT[row.segment].toLowerCase()}` : 'Market context'}
         </h2>
@@ -206,7 +206,7 @@ export default function RentVsBuy() {
       </section>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[22rem_minmax(0,1fr)]">
-        <form className="glass card grid content-start gap-5" onSubmit={(e) => e.preventDefault()} aria-label="Assumptions">
+        <form className="sheet card grid content-start gap-5" onSubmit={(e) => e.preventDefault()} aria-label="Assumptions">
           {GROUPS.map((group) => (
             <fieldset key={`${group.title}-${row?.id ?? ''}`} className="grid gap-3">
               <legend className="mb-2 font-semibold">{group.title}</legend>
@@ -229,7 +229,7 @@ export default function RentVsBuy() {
         </form>
 
         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5">
-          <section className="glass card" aria-labelledby="result-title">
+          <section className="sheet card" aria-labelledby="result-title">
             <h2 id="result-title">After {horizon} years</h2>
             <p className="mt-2 text-lg" aria-live="polite">
               {Math.abs(gap) < 1 ? (
@@ -282,7 +282,7 @@ export default function RentVsBuy() {
             <p className="mt-1 text-sm text-muted">A negative net cost means you finish ahead of what you paid out.</p>
           </section>
 
-          <section className="glass card" aria-labelledby="chart-title">
+          <section className="sheet card" aria-labelledby="chart-title">
             <h2 id="chart-title">Cumulative net cost</h2>
             <Suspense fallback={<p className="mt-3 text-muted">Loading chart…</p>}>
               <RvbChart years={result.years} breakEvenYear={result.breakEvenYear} />
@@ -316,7 +316,7 @@ export default function RentVsBuy() {
             </DataTableToggle>
           </section>
 
-          <aside className="glass card text-sm" aria-labelledby="note-title">
+          <aside className="sheet card text-sm" aria-labelledby="note-title">
             <h2 id="note-title">Read this before relying on it</h2>
             <p className="mt-2">
               The result is only as good as the assumptions, and it ignores tax. It also leaves out selling costs, lender's

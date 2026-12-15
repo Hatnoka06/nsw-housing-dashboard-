@@ -132,7 +132,7 @@ export function ScatterPlot(props: Props) {
 
   const mx = props.medianYield;
   const my = props.medianGain;
-  const corner = 'text-[10px] font-semibold';
+  const corner = 'text-xs font-semibold';
 
   return (
     <svg
@@ -222,7 +222,7 @@ export function ScatterPlot(props: Props) {
               fontSize={11}
               fontWeight={600}
               fill="var(--text)"
-              stroke="var(--solid)"
+              stroke="var(--sheet)"
               strokeWidth={3}
               style={{ paintOrder: 'stroke' }}
             >

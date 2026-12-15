@@ -32,7 +32,7 @@ export default function RvbChart({ years, breakEvenYear }: { years: RvbYear[]; b
             isAnimationActive={false}
             formatter={(v) => formatAud(Number(v))}
             labelFormatter={(y) => `Year ${y}`}
-            contentStyle={{ background: 'var(--solid)', border: '1px solid var(--control-line)', borderRadius: 12, color: 'var(--text)' }}
+            contentStyle={{ background: 'var(--sheet)', border: '1px solid var(--control-line)', borderRadius: 12, color: 'var(--text)' }}
           />
           <Legend verticalAlign="top" wrapperStyle={{ fontSize: 12 }} formatter={(value: string) => <span style={{ color: 'var(--text)' }}>{value}</span>} />
           <ReferenceLine y={0} stroke="var(--control-line)" />

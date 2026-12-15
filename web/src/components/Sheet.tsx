@@ -34,7 +34,7 @@ export function Sheet({
   return (
     <dialog
       ref={ref}
-      className="sheet"
+      className="drawer"
       aria-labelledby={id}
       onClose={onClose}
       // A click on the dimmed area lands on the dialog element itself.

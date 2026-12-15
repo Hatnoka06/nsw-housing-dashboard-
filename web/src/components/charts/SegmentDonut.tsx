@@ -97,7 +97,7 @@ export default function SegmentDonut({
             <button
               type="button"
               className="btn w-full !justify-between"
-              style={{ background: 'var(--glass-strong)', color: 'var(--text)', borderColor: only === segment ? 'var(--accent)' : 'var(--line)' }}
+              style={{ background: 'var(--sheet)', color: 'var(--text)', borderColor: only === segment ? 'var(--accent)' : 'var(--line)' }}
               aria-pressed={only === segment}
               disabled={!rows.length && !active.has(segment)}
               onClick={() => choose(segment)}

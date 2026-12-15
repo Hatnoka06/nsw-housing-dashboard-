@@ -18,7 +18,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 
 /** The same words as the placeholder in index.html, so the first paint does not jump. */
 const Loading = ({ text }: { text: string }) => (
-  <div className="glass card min-h-[70vh]" role="status">
+  <div className="sheet card min-h-[70vh]" role="status">
     <h1>NSW Housing Dashboard</h1>
     <p className="mt-2 max-w-2xl text-muted">
       Screen New South Wales suburbs by budget and goal, with price, rent, gross yield, resale gains and the evidence behind
@@ -30,7 +30,7 @@ const Loading = ({ text }: { text: string }) => (
 
 export function LoadError({ error }: { error: DataError }) {
   return (
-    <div className="glass card" role="alert">
+    <div className="sheet card" role="alert">
       <h1>The data could not be loaded</h1>
       <p className="mt-2">{error.message}</p>
       <ul className="mt-3 list-disc pl-5 font-mono text-sm">

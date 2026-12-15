@@ -96,7 +96,7 @@ function ThemeToggle() {
 function Count({ n }: { n: number }) {
   if (!n) return null;
   return (
-    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[0.7rem] font-bold text-accent-contrast">
+    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-accent-contrast">
       {n}
     </span>
   );
@@ -108,9 +108,9 @@ function Sidebar({ meta, to }: { meta: Meta | null; to: (path: string) => object
   const counts: Record<string, number> = { '/compare': compare.ids.length, '/shortlist': shortlist.ids.length };
   return (
     <aside className="no-print sticky top-4 hidden h-[calc(100dvh-2rem)] w-18 shrink-0 sm:block lg:w-62">
-      <div className="glass flex h-full flex-col gap-4 overflow-y-auto p-3">
+      <div className="sheet flex h-full flex-col gap-4 overflow-y-auto p-3">
         <Link to="/" className="flex min-h-11 items-center justify-center gap-3 lg:justify-start lg:px-2">
-          <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-strong text-strong-contrast">
+          <span className="grid size-10 shrink-0 place-items-center rounded-sm bg-strong text-strong-contrast">
             <Building2 size={20} aria-hidden="true" />
           </span>
           <span className="sr-only leading-tight lg:not-sr-only">
@@ -121,7 +121,7 @@ function Sidebar({ meta, to }: { meta: Meta | null; to: (path: string) => object
         <nav aria-label="Main" className="grid gap-3">
           {GROUPS.map((group) => (
             <div key={group.title}>
-              <p className="sr-only px-3 pb-1 text-[0.68rem] font-bold tracking-wider text-muted uppercase lg:not-sr-only">
+              <p className="sr-only px-3 pb-1 text-xs font-bold tracking-wider text-muted uppercase lg:not-sr-only">
                 {group.title}
               </p>
               <ul className="grid gap-0.5">
@@ -161,7 +161,7 @@ function Sidebar({ meta, to }: { meta: Meta | null; to: (path: string) => object
           ))}
         </nav>
         {meta && (
-          <div className="mt-auto hidden rounded-2xl border border-line bg-solid p-3 text-xs lg:block">
+          <div className="mt-auto hidden rounded-sm border border-line bg-solid p-3 text-xs lg:block">
             <p className="flex items-center gap-2 font-bold">
               <CalendarRange size={14} aria-hidden="true" /> Data window
             </p>
@@ -185,7 +185,7 @@ function BottomTabs({ to }: { to: (path: string) => object }) {
   const shortlist = useShortlist();
   const counts: Record<string, number> = { '/compare': compare.ids.length, '/shortlist': shortlist.ids.length };
   useEffect(() => setMore(false), [pathname]);
-  const cell = 'relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-[0.7rem] font-semibold';
+  const cell = 'relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-sm text-xs font-semibold';
   const rest = [MAP, RVB, METHOD];
   return (
     <>
@@ -222,7 +222,7 @@ function BottomTabs({ to }: { to: (path: string) => object }) {
         <ul className="grid gap-2">
           {rest.map((item) => (
             <li key={item.path}>
-              <Link to={to(item.path)} className="btn w-full !justify-start !rounded-2xl">
+              <Link to={to(item.path)} className="btn w-full !justify-start !rounded-sm">
                 <item.icon size={18} aria-hidden="true" /> {item.label}
               </Link>
             </li>
@@ -273,7 +273,7 @@ export function Layout({
       <div className="mx-auto flex max-w-[100rem] items-start gap-4 px-2 pt-2 pb-24 sm:px-4 sm:py-4">
         {!phone && <Sidebar meta={meta} to={to} />}
         <div className="flex min-w-0 flex-1 flex-col gap-3 sm:gap-4">
-          <header className="no-print glass relative z-30 flex items-center gap-2 !rounded-full px-3 py-2">
+          <header className="no-print sheet relative z-30 flex items-center gap-2 !rounded-full px-3 py-2">
             <Link to="/" className="mr-auto flex min-h-11 items-center gap-2 font-bold sm:hidden">
               <Building2 size={20} aria-hidden="true" /> NSW Housing
             </Link>

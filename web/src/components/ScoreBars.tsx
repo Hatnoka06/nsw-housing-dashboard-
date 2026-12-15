@@ -16,7 +16,7 @@ export function ScoreBars({ item, weights }: { item: ScoredRow; weights: Weights
           return (
             <li
               key={c}
-              className={`grid grid-cols-[2.7rem_1fr_2.2rem] items-center gap-1 text-[0.7rem] ${weights[c] === 0 ? 'text-muted' : ''}`}
+              className={`grid grid-cols-[2.7rem_1fr_2.2rem] items-center gap-1 text-xs ${weights[c] === 0 ? 'text-muted' : ''}`}
               title={`${SHORT[c]}: ${p === null ? 'no data' : `percentile ${Math.round(p)}`}, weight ${weights[c]}%`}
             >
               <span>{SHORT[c]}</span>

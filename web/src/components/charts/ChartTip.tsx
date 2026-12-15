@@ -45,7 +45,7 @@ export function ChartTip({ tip, coarse, onClose, width }: { tip: Tip | null; coa
         role="dialog"
         aria-label="Details"
         data-testid="tap-card"
-        className="fixed inset-x-2 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 max-h-[55dvh] overflow-y-auto rounded-3xl border border-control bg-solid p-4 shadow-2xl sm:right-4 sm:left-auto sm:w-96"
+        className="fixed inset-x-2 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 max-h-[55dvh] overflow-y-auto rounded-sm border border-control bg-solid p-4 sm:right-4 sm:left-auto sm:w-96"
       >
         <button type="button" className="btn float-right !px-2" aria-label="Close details" onClick={onClose}>
           <X size={16} aria-hidden="true" />
@@ -57,7 +57,7 @@ export function ChartTip({ tip, coarse, onClose, width }: { tip: Tip | null; coa
   const flip = tip.x > width / 2;
   return (
     <div
-      className="pointer-events-none absolute z-40 w-72 rounded-2xl border border-control bg-solid p-3 shadow-xl"
+      className="pointer-events-none absolute z-40 w-72 rounded-sm border border-control bg-solid p-3"
       style={{ left: flip ? undefined : tip.x + 14, right: flip ? width - tip.x + 14 : undefined, top: Math.max(0, tip.y - 40) }}
     >
       {tip.content}

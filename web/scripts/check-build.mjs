@@ -23,6 +23,7 @@ const expected = [
   /^404\.html$/,
   /^method\.html$/,
   /^_redirects$/,
+  /^(favicon\.svg|apple-touch-icon\.png|icon-(192|512)\.png|og\.png|manifest\.webmanifest)$/,
   /^assets\/[\w.-]+\.(js|css|woff2)$/,
   /^data\/(suburbs|meta|amenities)\.json$/,
 ];

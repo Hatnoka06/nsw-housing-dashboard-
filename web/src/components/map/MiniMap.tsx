@@ -56,7 +56,7 @@ export default function MiniMap({ markers, label }: { markers: Marker[]; label: 
 
   return (
     <div className="relative">
-      <div ref={holder} data-testid="mini-map" role="img" aria-label={label} className="h-64 w-full overflow-hidden rounded-2xl border border-line" />
+      <div ref={holder} data-testid="mini-map" role="img" aria-label={label} className="h-64 w-full overflow-hidden rounded-sm border border-line" />
       {failed && <p className="absolute inset-0 grid place-items-center p-4 text-center text-sm">This browser cannot draw the map.</p>}
     </div>
   );

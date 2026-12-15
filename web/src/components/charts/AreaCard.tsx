@@ -206,7 +206,7 @@ export default function AreaCard({
                       transition={{ duration: 0.25 }}
                       style={{ originX: 0 }}
                     />
-                    <circle cx={x(s.median!)} cy={y} r={5.5} fill="var(--accent)" stroke="var(--solid)" strokeWidth={1.5} />
+                    <circle cx={x(s.median!)} cy={y} r={5.5} fill="var(--accent)" stroke="var(--sheet)" strokeWidth={1.5} />
                     <text x={width} y={y} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--text)">
                       <tspan fontWeight={700}>{show(s.median!)}</tspan>
                       <tspan fill="var(--muted)"> n={s.n}</tspan>

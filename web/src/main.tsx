@@ -1,4 +1,5 @@
-import '@fontsource-variable/inter';
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/martian-mono/wdth.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
@@ -7,9 +8,7 @@ import { CompareProvider } from './hooks/useCompare';
 import { ShortlistProvider } from './hooks/useShortlist';
 import './index.css';
 import { loadMeta } from './lib/loadData';
-import { reduceBlurWhenSlow } from './lib/lowPower';
 
-reduceBlurWhenSlow();
 
 const base = import.meta.env.BASE_URL;
 const route = window.location.pathname.slice(base.length - 1).replace(/\/+$/, '') || '/';

@@ -53,7 +53,7 @@ export default function Shortlist() {
 
       <section className="print-only text-sm" data-testid="print-summary">
         <p>
-          <strong>NSW Housing Dashboard: shortlist summary.</strong> {NOT_ADVICE}. Screening tool only; medians are not forecasts.
+          <strong>Lotline shortlist summary (NSW Housing Dashboard).</strong> {NOT_ADVICE}. Screening tool only; medians are not forecasts.
         </p>
         <p>
           Data windows: sales {formatDate(meta.sales_window.start)} to {formatDate(meta.sales_window.end)}; rental bonds{' '}

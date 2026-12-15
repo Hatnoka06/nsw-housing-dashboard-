@@ -6,7 +6,7 @@ Branch `redesign/lotline`. Commit after each phase. Never push. Never touch the 
 ## Phases
 
 - [x] P1 Critique and shape → PLAN.md, PRODUCT.md, DESIGN.md (device layouts per page)
-- [ ] P2 Tokens, fonts, icons, motion primitives, contrast and validator tests
+- [x] P2 Tokens, fonts, icons, motion primitives, contrast and validator tests
 - [ ] P3 Shell: sidebar, rail, bottom tabs, title blocks, command palette, trays, filter bar and phone sheet, onboarding strip
 - [ ] P4 Shared components and chart kit (axes, tooltip/tap readout, legend, table view, export, takeaway, skeletons)
 - [ ] P5 Finder (budget ladder, results, iPad master–detail)
@@ -87,3 +87,12 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
   light `#C2461B, #00809E, #BE8800, #555552` (CVD ΔE 9.2 pass, normal 15.0 pass, all ≥3:1 on --sheet; chroma floor fails only for
   the deliberately neutral ink slot); dark `#E8703F, #1FA7B2, #926400, #BEC3C1` (CVD 9.7, normal 17.1). Ochre `#BE8800` is 2.78:1 on
   --bg, so compare marks only ever sit on --sheet. A–D letters on every dot are the secondary encoding.
+- D5 `scripts/tells.mjs` replaces impeccable's detector hook: greps src/ for every section 6 tell (blur, gradients, soft shadows,
+  big radii, pills on controls, Inter, filler copy, emoji, ad-hoc type sizes, hover lifts). Run it each phase; it must print nothing.
+- D6 Fallback fonts measured in Chrome by `scripts/font-metrics.mjs`: Arial at 99% (body) and 127.8% (display, font-stretch >106%)
+  and Courier New at 108.3% for Martian Mono, with ascent/descent overrides, so the swap does not move text.
+- D7 Tailwind's radius scale is capped (2px controls, 4px sheets) and its shadow scale set to none, as a backstop while components
+  are rebuilt; `rounded-full` is kept for pegs and dots only (the tells script flags it on controls).
+- D8 The type scale is six steps (12/14/16/20/28/44); Tailwind's in-between sizes collapse onto them so no ad-hoc size can appear.
+- D9 The old glass `.glass` class becomes `.sheet` (drafting film) and the dialog's `.sheet` becomes `.drawer`; `lib/lowPower.ts`
+  now answers "should the Atlas do less" (cores ≤4 or Save-Data) instead of turning blur off.

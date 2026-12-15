@@ -18,7 +18,7 @@ export function LazyMount({ children, height = 320, eager = false }: { children:
     return () => observer.disconnect();
   }, []);
   const placeholder = (
-    <div className="glass card grid place-items-center text-muted" style={{ minHeight: height }}>
+    <div className="sheet card grid place-items-center text-muted" style={{ minHeight: height }}>
       Loading…
     </div>
   );

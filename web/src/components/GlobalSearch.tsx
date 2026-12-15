@@ -103,7 +103,7 @@ export function GlobalSearch({
         role="listbox"
         aria-label="Matching suburbs"
         hidden={!expanded}
-        className={`${autoFocus ? 'mt-2' : 'absolute top-full right-0 left-0 z-50 mt-2 shadow-xl'} max-h-80 overflow-y-auto rounded-2xl border border-line bg-solid p-1`}
+        className={`${autoFocus ? 'mt-2' : 'absolute top-full right-0 left-0 z-50 mt-2'} max-h-80 overflow-y-auto rounded-sm border border-line bg-solid p-1`}
       >
         {matches.map((row, i) => (
           <li
@@ -111,7 +111,7 @@ export function GlobalSearch({
             id={`${id}-${i}`}
             role="option"
             aria-selected={i === active}
-            className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl px-3 text-sm ${i === active ? 'bg-accent-soft' : ''}`}
+            className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-sm px-3 text-sm ${i === active ? 'bg-accent-soft' : ''}`}
             onMouseEnter={() => setActive(i)}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => pick(row)}

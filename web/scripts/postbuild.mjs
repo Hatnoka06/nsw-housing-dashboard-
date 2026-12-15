@@ -21,18 +21,16 @@ try {
 /**
  * The static text must be drawn in the final font. If it were first drawn in a fallback
  * font, the app's copy would be larger and the browser would count it as a new, much later
- * largest paint. So this one page preloads Inter and waits for it before showing text.
+ * largest paint. So this one page waits for Archivo (already preloaded by index.html) before
+ * showing text.
  */
 function fontFirst() {
   const assets = readdirSync(dist('assets'));
-  const font = assets.find((f) => /^inter-latin-wght-normal-[\w-]+\.woff2$/.test(f));
+  const font = assets.find((f) => /^archivo-latin-wdth-normal-[\w-]+\.woff2$/.test(f));
   const css = assets.filter((f) => f.endsWith('.css')).map((f) => readFileSync(dist(`assets/${f}`), 'utf8'));
   const face = css.flatMap((text) => text.match(/@font-face\s*\{[^}]*\}/g) ?? []).find((block) => font && block.includes(font));
-  if (!font || !face || !/font-display:\s*swap/.test(face)) throw new Error('the Latin Inter font face was not found in the CSS');
-  return (
-    `<link rel="preload" href="${base}assets/${font}" as="font" type="font/woff2" crossorigin>` +
-    `<style>${face.replace(/font-display:\s*swap/, 'font-display:block')}</style>`
-  );
+  if (!font || !face || !/font-display:\s*swap/.test(face)) throw new Error('the Latin Archivo font face was not found in the CSS');
+  return `<style>${face.replace(/font-display:\s*swap/, 'font-display:block')}</style>`;
 }
 
 /**
@@ -92,7 +90,7 @@ const placeholder = /<!--static-start-->[\s\S]*<!--static-end-->/;
 if (!placeholder.test(html)) throw new Error('index.html has lost its static-start and static-end markers');
 const methodPage = html
   .replace(placeholder, () => markup)
-  .replace('<title>NSW Housing Dashboard</title>', '<title>Method and data quality | NSW Housing Dashboard</title>')
+  .replace('<title>Lotline · NSW suburb screening</title>', '<title>Method and data quality · Lotline</title>')
   // After the stylesheet, so this font face wins on this page.
   .replace('</head>', () => `${fontFirst()}</head>`);
 writeFileSync(dist('method.html'), appAfterPaint(methodPage));

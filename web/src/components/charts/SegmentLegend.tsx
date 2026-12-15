@@ -19,7 +19,7 @@ export function SegmentLegend({
           key={s}
           type="button"
           className="btn !border-line !text-xs"
-          style={{ background: 'var(--glass-strong)', color: 'var(--text)', opacity: off.has(s) ? 0.6 : 1 }}
+          style={{ background: 'var(--sheet)', color: 'var(--text)', opacity: off.has(s) ? 0.6 : 1 }}
           aria-pressed={!off.has(s)}
           onClick={() => onToggle(s)}
         >

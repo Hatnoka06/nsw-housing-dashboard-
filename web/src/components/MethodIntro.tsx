@@ -5,7 +5,7 @@ import { ATTRIBUTION, NOT_ADVICE } from '../lib/constants';
 
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="glass card prose">
+    <section className="sheet card prose">
       <h2>{title}</h2>
       {children}
     </section>

@@ -45,7 +45,7 @@ export default function CompareChart({ series }: { series: PercentileSeries[] })
             <Tooltip
               isAnimationActive={false}
               cursor={{ fill: 'var(--accent-soft)' }}
-              contentStyle={{ background: 'var(--solid)', border: '1px solid var(--control-line)', borderRadius: 12, color: 'var(--text)' }}
+              contentStyle={{ background: 'var(--sheet)', border: '1px solid var(--control-line)', borderRadius: 12, color: 'var(--text)' }}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} formatter={(value: string) => <span style={{ color: 'var(--text)' }}>{value}</span>} />
             {series.map((s, i) => (

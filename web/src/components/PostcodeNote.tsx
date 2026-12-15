@@ -16,7 +16,7 @@ export function ShareWarning({ row, className = '' }: { row: Suburb; className?:
   const text = shareWarning(row);
   if (!text) return null;
   return (
-    <p role="note" data-testid="share-warning" className={`badge-warn flex items-start gap-2 rounded-2xl p-3 text-sm font-medium ${className}`}>
+    <p role="note" data-testid="share-warning" className={`badge-warn flex items-start gap-2 rounded-sm p-3 text-sm font-medium ${className}`}>
       <TriangleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
       <span>{text}</span>
     </p>

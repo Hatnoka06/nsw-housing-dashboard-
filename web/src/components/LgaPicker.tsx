@@ -28,7 +28,7 @@ export function LgaPicker({ all, selected, onChange }: { all: string[]; selected
         onChange={(e) => setQuery(e.target.value)}
       />
       {expanded && (
-        <div className="mt-2 rounded-2xl border border-line bg-solid p-2" tabIndex={-1}>
+        <div className="mt-2 rounded-sm border border-line bg-solid p-2" tabIndex={-1}>
           {shown.length === 0 ? (
             <p className="text-muted">No council area matches.</p>
           ) : (

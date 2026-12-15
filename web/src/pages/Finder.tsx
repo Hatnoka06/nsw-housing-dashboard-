@@ -276,7 +276,7 @@ export default function Finder() {
       {compare.ids.length > 0 && (
         <aside
           aria-label="Compare selection"
-          className="glass no-print sticky bottom-[calc(8rem+env(safe-area-inset-bottom))] z-30 flex flex-wrap items-center gap-2 !bg-solid px-4 py-3 text-sm sm:bottom-3"
+          className="sheet no-print sticky bottom-[calc(8rem+env(safe-area-inset-bottom))] z-30 flex flex-wrap items-center gap-2 !bg-solid px-4 py-3 text-sm sm:bottom-3"
         >
           <span className="mr-auto flex flex-wrap items-center gap-1" aria-live="polite">
             Selected to compare ({compare.ids.length}):

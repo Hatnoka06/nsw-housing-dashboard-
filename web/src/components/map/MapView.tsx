@@ -198,7 +198,7 @@ export default function MapView({ dots, selectedId, onSelect, layers, popup, fit
         ref={holder}
         data-testid="map"
         data-ready={map ? 'true' : 'false'}
-        className="h-[62dvh] min-h-80 w-full overflow-hidden rounded-2xl border border-line"
+        className="h-[62dvh] min-h-80 w-full overflow-hidden rounded-sm border border-line"
         role="region"
         aria-label="Map of suburbs. The data table below lists the same suburbs."
       />
@@ -209,7 +209,7 @@ export default function MapView({ dots, selectedId, onSelect, layers, popup, fit
         </p>
       )}
       {map && !basemap && (
-        <p className="absolute top-2 left-2 rounded-xl border border-line bg-solid px-3 py-1.5 text-xs" data-testid="no-basemap">
+        <p className="absolute top-2 left-2 rounded-sm border border-line bg-solid px-3 py-1.5 text-xs" data-testid="no-basemap">
           The background map could not be loaded. Dots are still placed correctly.
         </p>
       )}

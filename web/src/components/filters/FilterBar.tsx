@@ -49,7 +49,7 @@ function Presets({ filters, change }: { filters: Filters; change: (p: Partial<Fi
     setNote(write(KEYS.presets, next) ? '' : 'This browser would not save it; it lasts until you leave.');
   };
   return (
-    <details className="w-full rounded-2xl border border-line px-3 py-1">
+    <details className="w-full rounded-sm border border-line px-3 py-1">
       <summary className="disclosure flex cursor-pointer items-center gap-2 text-sm font-semibold">
         <Bookmark size={15} aria-hidden="true" /> Saved filters ({presets.length})
       </summary>
@@ -176,7 +176,7 @@ export function FilterBar({
         )}
 
         {view.rows.length === 0 && (
-          <div role="status" className="mt-3 rounded-2xl border border-line bg-solid p-4" data-testid="zero-result">
+          <div role="status" className="mt-3 rounded-sm border border-line bg-solid p-4" data-testid="zero-result">
             <p className="font-bold">No suburb matches these filters.</p>
             {worst ? (
               <>
@@ -198,7 +198,7 @@ export function FilterBar({
         <>
           <button
             type="button"
-            className="btn btn-primary no-print fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 shadow-xl"
+            className="btn btn-primary no-print fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40"
             aria-haspopup="dialog"
             onClick={() => setDraft(filters)}
           >

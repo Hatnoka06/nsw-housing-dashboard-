@@ -57,7 +57,7 @@ export function Tooltip({ text, children, label, hit = 'tip-inline' }: { text: s
         role="tooltip"
         className={
           at
-            ? 'fixed z-50 rounded-xl border border-control bg-solid p-3 text-left text-xs leading-relaxed font-normal whitespace-normal text-ink shadow-lg'
+            ? 'fixed z-50 rounded-sm border border-control bg-solid p-3 text-left text-xs leading-relaxed font-normal whitespace-normal text-ink'
             : 'sr-only'
         }
         style={at ? { left: at.left, top: at.top, width: WIDTH, transform: at.above ? 'translateY(-100%)' : undefined } : undefined}

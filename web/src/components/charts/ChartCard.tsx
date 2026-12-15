@@ -21,7 +21,7 @@ export function HowTo({ sentence, example }: { sentence: string; example: string
       <div
         id={id}
         hidden={!open}
-        className="absolute right-0 z-30 mt-2 w-72 max-w-[80vw] rounded-2xl border border-control bg-solid p-3 text-xs leading-relaxed shadow-xl"
+        className="absolute right-0 z-30 mt-2 w-72 max-w-[80vw] rounded-sm border border-control bg-solid p-3 text-xs leading-relaxed"
       >
         <p>{sentence}</p>
         <p className="mt-1.5 text-muted">Example: {example}</p>
@@ -104,7 +104,7 @@ export function ChartCard({ title, takeaway, how, rows, hidden, controls, table,
           {enough ? (
             <div ref={chart}>{width > 0 && children(width)}</div>
           ) : (
-            <div className="grid min-h-56 place-items-center rounded-2xl border border-dashed border-control p-4 text-center text-muted">
+            <div className="grid min-h-56 place-items-center rounded-sm border border-dashed border-control p-4 text-center text-muted">
               {TOO_FEW}
             </div>
           )}
