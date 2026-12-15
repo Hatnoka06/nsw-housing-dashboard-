@@ -7,9 +7,10 @@ import { useData } from '../../hooks/useData';
 import { useWidth } from '../../hooks/useSize';
 import { ATTRIBUTION, NOT_ADVICE, POSTCODE_NOTE } from '../../lib/constants';
 import { exportSvgAsPng } from '../../lib/exportPng';
-import { formatDate, formatInt } from '../../lib/format';
+import { formatDate, formatInt, formatMonth } from '../../lib/format';
 import { MIN_CHART_ROWS, TOO_FEW } from '../../lib/insights';
 import { Card } from '../Card';
+import { Peel } from '../Peel';
 
 export function HowTo({ sentence, example }: { sentence: string; example: string }) {
   const [open, setOpen] = useState(false);
@@ -94,7 +95,22 @@ export function ChartCard({ title, takeaway, how, rows, hidden, controls, table,
     typeof hidden === 'string' ? hidden : hidden !== undefined ? `${formatInt(hidden)} hidden: low sample or flagged.` : null;
 
   return (
-    <Card labelledBy={id} className={`flex flex-col ${className ?? ''}`}>
+    <Card labelledBy={id} className={`peel-host flex flex-col ${className ?? ''}`}>
+      <Peel
+        label={title}
+        note={{
+          source: 'NSW Valuer General sales and NSW Fair Trading rental bonds, by suburb and dwelling type.',
+          basis: POSTCODE_NOTE,
+          window: `Sales ${formatDate(meta.sales_window.start)} to ${formatDate(meta.sales_window.end)}; bonds ${formatMonth(meta.rent_window.start)} to ${formatMonth(meta.rent_window.end)}.`,
+          n: `${formatInt(rows)} suburbs in this chart; a figure needs at least ${meta.thresholds.min_n} sales or bonds.`,
+          formula: derived,
+        }}
+        extra={
+          <p className="mt-2">
+            {how.sentence} <span className="text-muted">For example, {how.example}</span>
+          </p>
+        }
+      />
       <div data-testid="chart-card" className="contents">
         <div className="chart-head">
           <h2 id={id} className="min-w-0">

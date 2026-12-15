@@ -151,7 +151,7 @@ function Sidebar({ meta, to }: { meta: Meta | null; to: (path: string) => object
               <ul className="grid">
                 {group.items.map((item) => (
                   <li key={item.path}>
-                    <NavLink to={to(item.path)} end={item.path === '/'} title={item.label} className="nav-item">
+                    <NavLink to={to(item.path)} end={item.path === '/'} title={item.label} className="nav-item" viewTransition>
                       {({ isActive }) => (
                         <>
                           {isActive && <m.span layoutId="nav-bar" className="nav-bar" transition={SPRING} />}

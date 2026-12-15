@@ -5,7 +5,7 @@ Branch `redesign/lotline`. Commit after each phase. Never push. Never touch the 
 
 ## Phases
 
-NEXT: P10c signature craft: 1 Paper-cut Sydney (Case study hero + first-visit backdrop), 5 Peel the corner, 7 ink preloader, 9 plate turn, then 3 Explore behind the flag (src/lib/features.ts). Done in P10c: 2 kinetic width, 4 zoom story, 6 trace over (P7), 8 404.
+NEXT: P10c 3 Explore wall behind the flag (src/lib/features.ts), then README/Case study screenshots, tick P10c. Done in P10c: 1 Paper-cut (Case study hero, D58), 2 kinetic width, 4 zoom story, 5 peel, 6 trace over (P7), 7 ink preloader, 8 404, 9 plate turn.
 
 Addendums 1–4 (REDESIGN_BRIEF.md) were added after P4. Later wins: Addendum 3 replaces every colour rule (two quiet + one loud).
 The owner's scope note keeps the 12-phase plan, data rules, tests, device matrix and DoD; new work slots into it.
@@ -267,3 +267,13 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
   links to it only when on. Kinetic width type is applied to suburb names in the results table, the contact sheet, the
   view tables and the Atlas readout (widen on hover/focus, or when current on touch), and the suburb h1 narrows from
   125% to 100% as it scrolls up to the running head; nowhere else.
+- D56 Ink preloader is the route Suspense fallback, hidden by CSS for the first 300 ms (no timer, no fake delay) and
+  drawn once (static with motion off). It keeps the "Loading page" status text that screen readers and the e2e
+  open() helper rely on. Plate turn uses React Router's viewTransition on the sidebar links only (tablet/desktop
+  navigation); phones and reduced motion get no animation, and html.plotting keeps the theme-switch transition.
+- D57 Peel the corner is on every ChartCard and the Insights key-figures plate. Note content is rendered only while
+  open (no duplicate text when closed), the toggle keeps one name ("Method note for …") with aria-expanded, and
+  closing returns focus to the corner. The hint shows on the first plate a visitor meets until they peel once.
+- D58 Paper-cut Sydney ships as the Case study hero only (landscape and portrait compositions; scroll opens the planes
+  by translate/scale; static with motion off). The first-visit backdrop on the Finder is moved to the v2 backlog:
+  the Finder's first screen is the results, and a backdrop would compete with them.

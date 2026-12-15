@@ -3,6 +3,7 @@
 // runtime or from measured results (content/caseStudyResults.ts); nothing is estimated.
 import { Link } from 'react-router';
 import { MethodArticle, Section } from '../components/MethodIntro';
+import { PaperCutSydney } from '../components/PaperCutSydney';
 import { NotebookRail, PipelineDiagram } from '../components/method/Notebook';
 import { RESULTS } from '../content/caseStudyResults';
 import { useData } from '../hooks/useData';
@@ -55,10 +56,12 @@ export default function CaseStudy() {
   const minN = meta.thresholds.min_n;
   return (
     <MethodArticle rail={<NotebookRail />}>
-      <div className="px-1 pb-6">
+      <PaperCutSydney>
         <p className="sheet-mark">Case study</p>
         <h1 className="cs-title">Lotline: screening NSW suburbs with the evidence in view</h1>
-        <p className="mt-3 text-muted measure">
+      </PaperCutSydney>
+      <div className="px-1 pb-6 pt-6">
+        <p className="text-muted measure">
           A static site that turns public NSW sales and rental bond records into one row per suburb and dwelling type, and helps a
           buyer or investor decide which suburbs deserve a closer look, and whether to rent or buy. This page explains the
           decisions behind it.

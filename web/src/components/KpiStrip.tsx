@@ -1,6 +1,7 @@
 import { formatDecimal, formatInt, formatPct, formatPrice } from '../lib/format';
 import type { Kpi, Kpis } from '../lib/insights';
 import { BigNumber } from './BigNumber';
+import { Peel } from './Peel';
 
 interface Tile {
   key: string;
@@ -71,7 +72,16 @@ export function KpiStrip({ kpis }: { kpis: Kpis }) {
     <p className={cls}>{t.value === null ? <span className="text-base text-muted">Not available</span> : <BigNumber value={t.value} format={t.show} />}</p>
   );
   return (
-    <section className="kpi-plate" aria-label="Key figures">
+    <section className="kpi-plate peel-host" aria-label="Key figures">
+      <Peel
+        label="the key figures"
+        note={{
+          source: 'NSW Valuer General sales and NSW Fair Trading rental bonds, by suburb and dwelling type.',
+          basis: 'Each figure is the median of the suburb medians in view, compared with the same median over every eligible NSW suburb.',
+          n: `${formatInt(kpis.count)} suburbs in view; a suburb figure needs at least 20 sales or bonds.`,
+          formula: 'Gross yield = 52 × weekly rent ÷ price, before costs.',
+        }}
+      />
       <ul className="kpi-plate-grid">
         <li className="kpi-lead" data-kpi={lead.key}>
           <p className="mono-label">{lead.label}</p>

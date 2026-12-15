@@ -2,6 +2,7 @@ import { LazyMotion, MotionConfig } from 'framer-motion';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import { Layout } from './components/Layout';
+import { InkPreloader } from './components/InkPreloader';
 import { TitleBlock } from './components/TitleBlock';
 import { DataProvider } from './hooks/useData';
 import { buildDataset, DataError, loadDataset, type Dataset } from './lib/loadData';
@@ -112,7 +113,7 @@ export default function App({ initial }: { initial?: Initial }) {
           <LoadError error={error} />
         ) : view ? (
           <DataProvider value={view}>
-            <Suspense fallback={<Loading text="Loading page…" meta={meta} />}>
+            <Suspense fallback={<InkPreloader pathname={pathname} />}>
               <Routes>
                 <Route path="/" element={<Finder />} />
                 <Route path="/insights" element={<Insights />} />

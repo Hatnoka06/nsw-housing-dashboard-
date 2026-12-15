@@ -101,3 +101,29 @@ test('insights: the map zoom story runs from NSW to the current suburb', async (
     .toBe('suburb');
   await expect(map).toHaveAttribute('aria-label', /typical price \$[\d.,]+[MK]?, from [\d,]+ sales/);
 });
+
+test('peel the corner: Enter lifts the method note, Escape folds it back', async ({ page }) => {
+  await open(page, '/insights?budget=any');
+  const plate = page.getByRole('region', { name: 'Key figures' });
+  const corner = plate.getByRole('button', { name: 'Method note for the key figures' });
+  await corner.focus();
+  await page.keyboard.press('Enter');
+  await expect(corner).toHaveAttribute('aria-expanded', 'true');
+  const note = plate.locator('.peel-note');
+  await expect(note).toBeVisible();
+  await expect(note).toContainText('Gross yield = 52 × weekly rent ÷ price, before costs.');
+  await note.getByRole('button', { name: 'Fold it back' }).focus();
+  await page.keyboard.press('Escape');
+  await expect(note).toBeHidden();
+  await expect(corner).toBeFocused();
+});
+
+test('case study: paper-cut hero, analysis shots and the 404 survey', async ({ page }) => {
+  await open(page, '/case-study');
+  await expect(page.getByRole('heading', { level: 1, name: /Lotline: screening NSW suburbs/ })).toBeVisible();
+  await expect(page.locator('.pc-plane')).not.toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Analysis', level: 2 })).toBeAttached();
+  await open(page, '/no-such-parcel');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText("This parcel hasn't been surveyed.");
+  await expect(page.getByRole('link', { name: 'Go to the Finder', exact: true })).toBeVisible();
+});
