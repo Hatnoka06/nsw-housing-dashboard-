@@ -12,6 +12,8 @@ test('explore: the wall draws, and a card at the current suburb opens it', async
   await open(page, '/explore?explore=1');
   const wall = page.getByTestId('explore-wall');
   await expect(wall).toHaveAttribute('data-level', 'map');
+  // Let this page's requests finish: WebKit logs a request cut off by the next goto as an error.
+  await page.waitForLoadState('networkidle');
   await open(page, '/explore?s=castle-hill-2154-house_urban');
   await expect(wall).toHaveAttribute('data-level', 'cards');
   const card = page.locator('.explore-card.is-current');

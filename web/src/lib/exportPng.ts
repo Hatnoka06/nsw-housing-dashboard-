@@ -58,7 +58,16 @@ export async function exportSvgAsPng(svg: SVGSVGElement, info: ExportText, filen
   const image = new Image();
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`;
   await image.decode();
+  await exportImageAsPng(image, width, height, info, filename);
+}
 
+/** A canvas chart (the Atlas) exported with the same title, takeaway and footer as the SVG charts. */
+export async function exportCanvasAsPng(source: HTMLCanvasElement, info: ExportText, filename: string): Promise<void> {
+  const box = source.getBoundingClientRect();
+  await exportImageAsPng(source, Math.ceil(box.width), Math.ceil(box.height), info, filename);
+}
+
+async function exportImageAsPng(image: CanvasImageSource, width: number, height: number, info: ExportText, filename: string): Promise<void> {
   const theme = getComputedStyle(document.documentElement);
   const colour = (name: string) => theme.getPropertyValue(name).trim();
   const canvas = document.createElement('canvas');

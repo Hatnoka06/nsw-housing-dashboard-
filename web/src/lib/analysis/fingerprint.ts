@@ -93,10 +93,12 @@ export function fingerprintVerdict(row: Suburb, fp: readonly FpRow[]): string {
   const price = get('price');
   if (price.above !== null) parts.push(`Cheaper than ${pct(price.above)} of NSW ${KIND[row.segment]} suburbs (n=${formatInt(price.values.length)})`);
   const y = get('yield');
-  if (y.below !== null) parts.push(`yield higher than ${pct(y.below)}`);
+  if (y.below !== null) parts.push(`yield higher than ${pct(y.below)} of them`);
   const g = get('gain');
-  if (g.below !== null) parts.push(`resale gain higher than ${pct(g.below)}`);
+  if (g.below !== null) parts.push(`resale gain higher than ${pct(g.below)} of them`);
   if (parts.length === 0) return `Too few sales to place this suburb among NSW ${KIND[row.segment]} suburbs.`;
+  // "of them" needs the price clause to name the pool; without it, the first clause names it.
+  if (price.above === null) parts[0] = parts[0]!.replace(' of them', ` of NSW ${KIND[row.segment]} suburbs`);
   const [first, ...rest] = parts;
   const head = first!.startsWith('Cheaper') ? first! : `${first![0]!.toUpperCase()}${first!.slice(1)}`;
   return `${[head, ...rest].join('; ')}.`;

@@ -5,7 +5,7 @@ Branch `redesign/lotline`. Commit after each phase. Never push. Never touch the 
 
 ## Phases
 
-NEXT: Fresh-subagent independent critique and audit (read-only report), fix its findings, then P12 harden/optimize/Lighthouse/full device matrix, fill content/caseStudyResults.ts, then FINAL_REPORT.md.
+NEXT: P12 harden/optimize: full e2e matrix, Lighthouse (compare with lighthouse/summary-default.json), device matrix, fill content/caseStudyResults.ts, then FINAL_REPORT.md and stop.
 
 Addendums 1–4 (REDESIGN_BRIEF.md) were added after P4. Later wins: Addendum 3 replaces every colour rule (two quiet + one loud).
 The owner's scope note keeps the 12-phase plan, data rules, tests, device matrix and DoD; new work slots into it.
@@ -299,3 +299,24 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
   them at once. Not built: (e) the map boundary drawing in wattle, because the data contract has no suburb geometry
   and must not change. The ripple's loud peg and rings mark the selection instead. Also fixed: the selected Finder
   row's 4px bar covered the first letters of its cells in the stacked layout.
+- D61 Independent audit (fresh subagent, read-only; scores and findings go in FINAL_REPORT). Fixed: C1 Compare's
+  highest/lowest cells use an ink rule plus badge, not loud. C2 the masthead price rounded with toFixed ($2.52M)
+  where every other figure says $2.53M; it now rounds like formatPrice. M1 area and house-vs-unit counts said "n="
+  for a count of suburbs; now "N suburbs" (the n≥20 sales rule is per suburb and unchanged). M2 the score maths is
+  unchanged; the top-list sentence now says when the top is a tie and when the leaders are missing a part (Partial
+  data). M3 the donut is a full ChartCard (takeaway, how to read, table, PNG, too-few, hidden count). M4 the Atlas
+  gets "How to read this" (per layout) and PNG (canvas export with the same title, takeaway and footer). M5 the phone
+  Filters button sits at the end of the filter section while it is on screen and floats only after; a fixed slot
+  keeps the page from shifting. M6 wide master-pane result cards lay figures four across. M8 mini-map amenities are
+  ink (shape tells them apart); the suburb itself is loud. M9 Explore photos are duotone; the current one blooms.
+  M10 decay ticks are short ($500k, $1M); narrow frontier labels flip left near the edge; the ruler's end labels
+  respect their anchors; the waterfall rent label moves inside its bar near the buy line; the ruler readout stays
+  inside at $5M. M11 "yield higher than 2%" now says "of them" (a percentile). m1 map zoom is 44px on touch. m2 the
+  Shortlist's primary is Compare; the paper-cut cliffs are quiet ink. m7 the notebook rail picks the section by
+  position (it could mark the last one at the top). M7 partly: the Finder hero's minimum height is 64svh (was 80vh)
+  so results show on a laptop. Declined: collapsing filters by default on Insights, Map and Compare. The original
+  acceptance criteria (and their e2e tests) use those filters directly on desktop. Kept as decided: the Tornado's
+  loud flipping label (D-earlier, the decision's key fact); the repeated "not financial advice" line in the footer
+  credit (licence attribution text). Left for v2: Method title block (m9), unlike-for-like note in Compare (m5),
+  on-the-spot basis note for postcode prices (m6), off-scale chart font sizes (m8), inline term/n buttons under 44px
+  (inline text is exempt under WCAG 2.5.8).

@@ -41,10 +41,10 @@ export default function Shortlist() {
         subtitle={`${rows.length} of ${MAX_SHORTLIST} places used. Saved on this device only.`}
         actions={
           <>
-            <button type="button" className="btn" onClick={compareThem} disabled={rows.length < 2}>
+            <button type="button" className="btn btn-primary" onClick={compareThem} disabled={rows.length < 2}>
               <GitCompareArrows size={16} aria-hidden="true" /> Compare {rows.length > MAX_COMPARE ? `first ${MAX_COMPARE}` : ''}
             </button>
-            <button type="button" className="btn btn-primary" onClick={() => window.print()} disabled={rows.length === 0}>
+            <button type="button" className="btn" onClick={() => window.print()} disabled={rows.length === 0}>
               <Printer size={16} aria-hidden="true" /> Print or save as PDF
             </button>
           </>

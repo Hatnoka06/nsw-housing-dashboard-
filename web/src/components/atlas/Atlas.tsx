@@ -15,6 +15,10 @@ import { easeOut, useMotionOK } from '../../lib/motion';
 import { rowName } from '../../lib/insights';
 import type { Meta, Suburb } from '../../types/data';
 import { VirtualTable } from '../Virtual';
+import { Download } from 'lucide-react';
+import { HowTo } from '../charts/ChartCard';
+import { exportCanvasAsPng } from '../../lib/exportPng';
+import { ATTRIBUTION, NOT_ADVICE } from '../../lib/constants';
 
 interface Props {
   rows: readonly Suburb[];
@@ -43,12 +47,32 @@ function frame(width: number, height: number, l: AtlasLayout, phone: boolean) {
   return { plot, tray, trayH };
 }
 
+const LAYOUT_HOW: Record<Layout, string> = {
+  geo: 'Geography places each dot at its suburb, so the dots form NSW.',
+  ladder: 'The price ladder places each dot by its typical price (log scale, cheapest on the left), one lane per dwelling type.',
+  yg: 'Yield × gain puts gross yield (before costs) across and the typical annual resale gain up.',
+  reliability: 'Evidence places each dot by the sales behind its typical price (log scale), one lane per reliability level.',
+};
+
 export function Atlas({ rows, meta, layout, lit, currentId, aspect = 0.72 }: Props) {
   const navigate = useNavigate();
   const phone = usePhone();
   const motion = useMotionOK();
   const [box, width] = useWidth();
   const canvas = useRef<HTMLCanvasElement>(null);
+  const savePng = () => {
+    if (!canvas.current) return;
+    const shown = rows.filter((r) => lit.has(r.id)).length;
+    void exportCanvasAsPng(
+      canvas.current,
+      {
+        title: `Atlas: ${LAYOUT_LABEL[layout].toLowerCase()}`,
+        takeaway: `${shown.toLocaleString('en-AU')} of ${rows.length.toLocaleString('en-AU')} suburb rows match your filters.`,
+        footer: `${ATTRIBUTION}. Gross yield is before costs. ${NOT_ADVICE}.`,
+      },
+      `atlas-${layout}.png`,
+    ).catch((e) => console.warn(e));
+  };
   const uid = useId();
   const height = Math.round(phone ? Math.max(260, width * 0.78) : Math.max(360, width * aspect));
   const layouts = useMemo(() => new Map<Layout, AtlasLayout>(), [rows, meta]);
@@ -435,9 +459,18 @@ export function Atlas({ rows, meta, layout, lit, currentId, aspect = 0.72 }: Pro
           </li>
           <li className="text-muted">Faint: outside your filters</li>
         </ul>
-        <button type="button" className="btn btn-ghost text-sm" aria-expanded={list} onClick={() => setList(!list)}>
-          {list ? 'Hide list' : 'View as list'}
-        </button>
+        <div className="flex flex-wrap items-center gap-1">
+          <HowTo
+            sentence={`Every dot is one suburb and dwelling type: filled for houses, a ring for units. ${LAYOUT_HOW[layout]} Faint dots are outside your filters; the loud dot is the current suburb. Rows without the figure for this layout sit in the "Not enough data" tray, never at zero.`}
+            example="hover or tap a dot to read its name, value and n; Enter opens it."
+          />
+          <button type="button" className="btn btn-ghost text-sm" onClick={savePng}>
+            <Download size={16} aria-hidden="true" /> PNG
+          </button>
+          <button type="button" className="btn btn-ghost text-sm" aria-expanded={list} onClick={() => setList(!list)}>
+            {list ? 'Hide list' : 'View as list'}
+          </button>
+        </div>
       </div>
       {list && (
         <div className="atlas-list mt-3">

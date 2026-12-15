@@ -18,7 +18,7 @@ import { clip } from './colours';
 
 const PER_PAGE = 15;
 
-const cell = (s: Spread, show: (v: number) => string) => (s.median === null ? `n=${s.n}, too few` : `${show(s.median)} (n=${s.n})`);
+const cell = (s: Spread, show: (v: number) => string) => (s.median === null ? `${s.n} suburbs, too few` : `${show(s.median)} (${s.n} suburbs)`);
 
 export default function AreaCard({
   view,
@@ -152,7 +152,7 @@ export default function AreaCard({
                           <g key={s}>
                             <rect x={label + at * column + 2} y={y + 2} width={column - 4} height={row - 4} rx={2} fill="var(--ink-data)" fillOpacity={strength} stroke="var(--line)" />
                             <text x={label + (at + 0.5) * column} y={y + row / 2} textAnchor="middle" dominantBaseline="middle" fontSize={11} fill="var(--text)">
-                              {v.median === null ? `– n=${v.n}` : `${formatPct(v.median)} n=${v.n}`}
+                              {v.median === null ? `– ${v.n} sub.` : `${formatPct(v.median)} · ${v.n} sub.`}
                             </text>
                           </g>
                         );
@@ -209,7 +209,7 @@ export default function AreaCard({
                     <circle cx={x(s.median!)} cy={y} r={5.5} fill="var(--ink-data)" stroke="var(--sheet)" strokeWidth={1.5} />
                     <text x={width} y={y} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--text)">
                       <tspan fontWeight={700}>{show(s.median!)}</tspan>
-                      <tspan fill="var(--muted)"> n={s.n}</tspan>
+                      <tspan fill="var(--muted)"> {s.n} suburbs</tspan>
                     </text>
                   </g>
                 );

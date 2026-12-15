@@ -90,7 +90,7 @@ test.describe('desktop', () => {
     await drawEverything(page);
     for (const title of CHARTS) await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await expect(page.locator('[data-kpi]')).toHaveCount(5);
-    await expect(page.locator('svg[data-chart]')).toHaveCount(14);
+    await expect(page.locator('svg[data-chart]')).toHaveCount(15);
     await page.evaluate(() => ((window as unknown as { stayed: boolean }).stayed = true));
     const before = await takeaways(page);
     const kpiBefore = await page.locator('[data-kpi="price"]').innerText();
@@ -173,7 +173,7 @@ test.describe('desktop', () => {
   test('a donut slice filters the page and a chart exports as PNG', async ({ page }) => {
     await open(page, '/insights');
     await drawEverything(page);
-    await page.locator('#donut-title').scrollIntoViewIfNeeded();
+    await page.getByRole('heading', { name: 'What is in view' }).scrollIntoViewIfNeeded();
     await page.getByRole('button', { name: /^Unit \d/ }).click();
     await expect(page).toHaveURL(/type=unit/);
     await expect

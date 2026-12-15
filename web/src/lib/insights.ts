@@ -350,9 +350,9 @@ export function areaComparison(view: FilteredView, sort: AreaSort, meta: Meta): 
     spanning: rows.filter(spansAreas).length,
     takeaway:
       top && bottom && top !== bottom
-        ? `By median ${what}, ${top.lga} is ${sort === 'price' ? 'cheapest' : 'highest'} at ${show(top[sort].median!)} (n=${top[sort].n}) and ${bottom.lga} ${sort === 'price' ? 'dearest' : 'lowest'} at ${show(bottom[sort].median!)} (n=${bottom[sort].n}), across ${plural(shown.length, 'council area')}.`
+        ? `By median ${what}, ${top.lga} is ${sort === 'price' ? 'cheapest' : 'highest'} at ${show(top[sort].median!)} (median of ${top[sort].n} suburbs) and ${bottom.lga} ${sort === 'price' ? 'dearest' : 'lowest'} at ${show(bottom[sort].median!)} (${bottom[sort].n} suburbs), across ${plural(shown.length, 'council area')}.`
         : top
-          ? `Only ${top.lga} has enough suburbs to compare: median ${what} ${show(top[sort].median!)} (n=${top[sort].n}).`
+          ? `Only ${top.lga} has enough suburbs to compare: median ${what} ${show(top[sort].median!)} (median of ${top[sort].n} suburbs).`
           : `No council area has ${MIN_AREA_ROWS} or more suburbs with this figure.`,
   };
 }
@@ -510,6 +510,21 @@ export function topLists(view: FilteredView, filters: Filters, meta: Meta): TopL
     return [{ row, value: budget === null ? -price : budget - price, n: priceN(row)! }];
   });
   const scored: ScoredRow[] = scoreRows(rows, activeWeights(filters), meta).ranked;
+  // The score maths is unchanged; the sentence says when the top is a tie, and when the leaders are
+  // missing a part of the score (their score is the weighted mean of the parts they have).
+  const topScore = scored.length ? Math.round(Math.max(...scored.map((s) => s.score))) : null;
+  const leaders = topScore === null ? [] : scored.filter((s) => Math.round(s.score) === topScore);
+  const partialLeaders = leaders.filter((s) => s.partial).length;
+  const scoreSay = (a: string, v: string, n: number) => {
+    const partNote =
+      partialLeaders === 0
+        ? ''
+        : partialLeaders === leaders.length
+          ? ` ${leaders.length === 1 ? 'It is' : 'All are'} missing a part of the score (Partial data), so ${leaders.length === 1 ? 'its score uses' : 'theirs use'} only the parts with data.`
+          : ` ${formatInt(partialLeaders)} of them ${partialLeaders === 1 ? 'is' : 'are'} missing a part of the score (Partial data).`;
+    if (leaders.length > 1) return `${formatInt(leaders.length)} suburbs tie for the top combined score, ${v} out of 100, including ${a}.${partNote}`;
+    return `${a} ranks first on the combined Finder score, ${v} out of 100 (price n=${n}).${partNote}`;
+  };
   return [
     build('yield', 'Highest gross yield (before costs)', from(readYield, (r) => yieldStat(r, meta).n!), (v) => formatPct(v), (a, v, n) => `${a} has the highest gross yield before costs, ${v} (n=${n}).`),
     build('gain', 'Highest resale gain', from(readGain, (r) => gainStat(r, meta).n!), (v) => formatPct(v), (a, v, n) => `${a} has the highest typical resale gain, ${v} a year (n=${n}).`),
@@ -525,7 +540,7 @@ export function topLists(view: FilteredView, filters: Filters, meta: Meta): TopL
       'Highest combined score',
       scored.map((s) => ({ row: s.row, value: s.score, n: priceN(s.row)! })),
       (v) => String(Math.round(v)),
-      (a, v, n) => `${a} ranks first on the combined Finder score, ${v} out of 100 (price n=${n}).`,
+      scoreSay,
     ),
   ];
 }

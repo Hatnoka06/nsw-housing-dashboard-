@@ -20,7 +20,7 @@ describe('fingerprint', () => {
     expect(price.values.length).toBeGreaterThan(100);
     expect(price.above! + price.below!).toBeLessThanOrEqual(1);
     const pct = Math.round(price.above! * 100);
-    expect(fingerprintVerdict(dubbo, fp)).toMatch(new RegExp(`^Cheaper than ${pct}% of NSW house suburbs \\(n=[\\d,]+\\); yield higher than \\d+%`));
+    expect(fingerprintVerdict(dubbo, fp)).toMatch(new RegExp(`^Cheaper than ${pct}% of NSW house suburbs \\(n=[\\d,]+\\); yield higher than \\d+% of them`));
   });
 
   it('low n: the weak suburb gets no place and says so', () => {

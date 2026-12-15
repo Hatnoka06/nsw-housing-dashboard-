@@ -40,7 +40,13 @@ export function RulerBudget({
   return (
     <div ref={box} className={`ruler ${onField ? 'ruler-on-field' : ''}`}>
       {width > 0 && count !== undefined && (
-        <output className="ruler-count code" style={{ left: Math.min(width - 4, Math.max(4, x)) }} aria-live="polite">
+        <output
+          className="ruler-count code"
+          // Anchored by how far along the ruler it is (left-aligned at the start, right-aligned at the
+          // end), so the readout never runs off either edge.
+          style={{ left: x, transform: `translateX(${(-100 * Math.min(1, Math.max(0, x / Math.max(1, width)))).toFixed(1)}%)` }}
+          aria-live="polite"
+        >
           {formatPrice(price)} · {formatInt(count)} {countLabel}
         </output>
       )}
@@ -66,7 +72,9 @@ export function RulerBudget({
             // A label too close to the one before it keeps only its tick.
             const prev = i > 0 ? INSET + t(MAJORS[i - 1]!) * track : -Infinity;
             const next = i < MAJORS.length - 1 ? INSET + t(MAJORS[i + 1]!) * track : Infinity;
-            const keep = i === 0 || i === MAJORS.length - 1 || (mx - prev > 44 && next - mx > 34);
+            // The end labels are anchored at their outer edge, so they reach further in (~40px).
+            const room = { before: i === 1 ? 66 : 44, after: i === MAJORS.length - 2 ? 48 : 34 };
+            const keep = i === 0 || i === MAJORS.length - 1 || (mx - prev > room.before && next - mx > room.after);
             return (
               <g key={p}>
                 <line x1={mx} x2={mx} y1={0} y2={18} />

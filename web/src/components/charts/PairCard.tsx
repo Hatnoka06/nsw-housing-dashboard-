@@ -14,7 +14,7 @@ import { ChartTip, useChartTip } from './ChartTip';
 import { clip } from './colours';
 
 const PER_PAGE = 12;
-const cell = (s: Spread) => (s.median === null ? `n=${s.n}, too few` : `${formatPct(s.median)} (n=${s.n})`);
+const cell = (s: Spread) => (s.median === null ? `${s.n} suburbs, too few` : `${formatPct(s.median)} (${s.n} suburbs)`);
 
 export default function PairCard({ view, filters }: { view: FilteredView; filters: Filters }) {
   const { meta } = useData();
@@ -109,7 +109,7 @@ export default function PairCard({ view, filters }: { view: FilteredView; filter
                       <circle cx={cx} cy={y} r={5} fill="var(--sheet)" stroke={i.colour} strokeWidth={1.5} />
                     )}
                     <text x={cx + (before ? -9 : 9)} y={y - (twoUp ? 0 : 10)} textAnchor={before ? 'end' : 'start'} dominantBaseline="middle" fontSize={10} fill="var(--text)">
-                      {formatPct(i.s.median)} n={i.s.n}
+                      {formatPct(i.s.median)} · {i.s.n} sub.
                     </text>
                   </g>
                 );

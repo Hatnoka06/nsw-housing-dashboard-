@@ -85,7 +85,8 @@ export default function DecayCard({ view }: { view: FilteredView }) {
                     <g key={t}>
                       <line x1={m.left} x2={fw - m.right} y1={y(t)} y2={y(t)} stroke="var(--line)" />
                       <text x={m.left - 6} y={y(t)} textAnchor="end" dominantBaseline="middle" className="tick">
-                        {formatPrice(t)}
+                        {/* Short tick labels ($500k, $1M) fit the facet's margin; the table has full figures. */}
+                        {t >= 1_000_000 ? `$${t / 1_000_000}M` : `$${t / 1000}k`}
                       </text>
                     </g>
                   ))}

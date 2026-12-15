@@ -105,12 +105,14 @@ export default function FrontierCard({ view, filters }: { view: FilteredView; fi
               return named.map((p, i) => {
                 const px = x(p.yield);
                 const py = y(p.gain);
-                const tx = lx ?? px + 6;
+                // On a narrow chart a label near the right edge sits to the left of its dot, so it is never cut.
+                const flip = lx === null && px > width * 0.6;
+                const tx = lx ?? (flip ? px - 6 : px + 6);
                 const ty = lx === null ? py - 6 : ys[i]!;
                 return (
                   <g key={p.row.id}>
                     {lx !== null && <line x1={px + 3} y1={py} x2={tx - 2} y2={ty} stroke="var(--line-strong)" />}
-                    <text x={tx} y={ty} dominantBaseline="middle" fontSize={11} fill="var(--text)" stroke="var(--sheet)" strokeWidth={3} style={{ paintOrder: 'stroke' }}>
+                    <text x={tx} y={ty} textAnchor={flip ? 'end' : 'start'} dominantBaseline="middle" fontSize={11} fill="var(--text)" stroke="var(--sheet)" strokeWidth={3} style={{ paintOrder: 'stroke' }}>
                       {titleCase(p.row.suburb)}
                     </text>
                   </g>

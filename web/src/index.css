@@ -3623,7 +3623,8 @@ html.motion-off .sketch-flip-page {
   /* B: one field chapter; the question across the width, the atlas faint behind it. */
   .fh-b {
     overflow: hidden;
-    min-height: min(80vh, 46rem);
+    /* Audit M7: tall enough for the question and the ruler, short enough that results show on a laptop. */
+    min-height: min(64svh, 38rem);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -5112,7 +5113,7 @@ html.motion-off .sketch-flip-page {
     fill: color-mix(in srgb, var(--sheet) 82%, var(--text));
   }
   .pc-cliffs {
-    fill: color-mix(in srgb, var(--sheet) 90%, var(--loud));
+    fill: color-mix(in srgb, var(--sheet) 72%, var(--ink-data-soft));
   }
   .pc-water {
     fill: var(--ink-data);
@@ -5398,5 +5399,98 @@ html.motion-off .sketch-flip-page {
   .row-selected > :is(td, th):first-child,
   .table-stack .row-selected > :is(td, th) {
     padding-left: max(0.75rem, 12px);
+  }
+}
+
+/* Audit C1: the highest/lowest cell in Compare is marked in ink (a rule plus its text badge), never
+   in the loud colour, which is reserved for the current suburb and the primary action. */
+@layer components {
+  .cell-best {
+    box-shadow: inset 3px 0 0 var(--text);
+    background: var(--tint);
+  }
+}
+
+/* Audit M5: while the filter section is on screen the Filters button sits at its end, in the flow,
+   so it never covers the section's own links; once the section scrolls away it floats. */
+@layer components {
+  .filter-fab-slot {
+    min-height: 2.75rem;
+    margin-top: 0.75rem;
+  }
+  .filter-fab.is-parked {
+    position: static;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Audit M6: in the wide master pane (600–760px, desktop and iPad landscape with the peek open) a
+   result card lays its figures out four across, so a suburb takes about half the height, and the
+   name reads at body-large size. */
+@layer components {
+  @container results (min-width: 600px) and (max-width: 760px) {
+    .table-stack tr {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      row-gap: 0.25rem;
+    }
+    .table-stack td[data-label] {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      text-align: left;
+    }
+    .table-stack td[data-label]::before {
+      flex: none;
+    }
+  }
+  @container results (max-width: 760px) {
+    .table-stack tbody th a.kw {
+      font-size: 1.125rem;
+    }
+  }
+}
+
+/* Audit M9: Explore photos in the site's duotone; only the current suburb's photo blooms. */
+@layer components {
+  .explore-photo {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    isolation: isolate;
+  }
+  .explore-photo img {
+    filter: grayscale(1) contrast(1.08);
+  }
+  .explore-photo::before,
+  .explore-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .explore-photo::before {
+    background: #f1ece0;
+    mix-blend-mode: multiply;
+  }
+  .explore-photo::after {
+    background: #0e2f33;
+    mix-blend-mode: lighten;
+  }
+  .explore-tile.is-current .explore-photo img {
+    filter: none;
+  }
+  .explore-tile.is-current .explore-photo::before,
+  .explore-tile.is-current .explore-photo::after {
+    display: none;
+  }
+}
+
+/* Audit m1: map zoom buttons reach 44px on touch screens. */
+@media (pointer: coarse) {
+  .maplibregl-ctrl-group button {
+    width: 44px;
+    height: 44px;
   }
 }

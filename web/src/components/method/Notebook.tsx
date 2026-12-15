@@ -13,13 +13,15 @@ export function NotebookRail() {
   useEffect(() => {
     const nodes = [...document.querySelectorAll<HTMLElement>('.nb-body > section[id]')];
     setSections(nodes.map((n) => ({ id: n.id, title: n.querySelector('h2')?.textContent ?? n.id })));
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive((e.target as HTMLElement).id);
-      },
-      { rootMargin: '-30% 0px -60% 0px' },
-    );
-    nodes.forEach((n) => io.observe(n));
+    // The section being read is the last whose top has passed a line 35% down the screen; before
+    // the first one reaches it, the first is current (audit: an observer's first report could mark
+    // the last section while the page sat at the top).
+    const pickActive = () => {
+      const line = window.innerHeight * 0.35;
+      let id = nodes[0]?.id ?? '';
+      for (const n of nodes) if (n.getBoundingClientRect().top <= line) id = n.id;
+      setActive(id);
+    };
     let raf = 0;
     const onScroll = () => {
       cancelAnimationFrame(raf);
@@ -27,12 +29,12 @@ export function NotebookRail() {
         const max = document.documentElement.scrollHeight - window.innerHeight;
         const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
         if (fill.current) fill.current.style.transform = `scaleY(${p})`;
+        pickActive();
       });
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      io.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
     };

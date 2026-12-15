@@ -71,12 +71,13 @@ function draw(icon: Icon): ImageData {
     circle(15);
     c.stroke();
   } else if (icon === 'ring') {
-    c.strokeStyle = '#1f2937';
+    c.strokeStyle = '#12211f';
     c.setLineDash([5, 4]);
     circle(13);
     c.stroke();
   } else if (icon === 'station') {
-    c.fillStyle = '#0b1526';
+    // Amenities are ink, told apart by shape (circle, square, triangle), never by hue (D21).
+    c.fillStyle = '#12211f';
     circle(11);
     c.fill();
     c.stroke();
@@ -84,14 +85,14 @@ function draw(icon: Icon): ImageData {
     circle(4);
     c.fill();
   } else if (icon === 'hospital') {
-    c.fillStyle = '#b91c1c';
+    c.fillStyle = '#12211f';
     c.fillRect(5, 5, 22, 22);
     c.strokeRect(5, 5, 22, 22);
     c.fillStyle = '#ffffff';
     c.fillRect(14, 9, 4, 14);
     c.fillRect(9, 14, 14, 4);
   } else if (icon === 'school') {
-    c.fillStyle = '#a16207';
+    c.fillStyle = '#12211f';
     c.beginPath();
     c.moveTo(16, 4);
     c.lineTo(29, 27);
@@ -100,7 +101,8 @@ function draw(icon: Icon): ImageData {
     c.fill();
     c.stroke();
   } else {
-    c.fillStyle = '#1d4ed8';
+    // The suburb itself is the current suburb: the one loud mark.
+    c.fillStyle = '#e8501a';
     circle(12);
     c.fill();
     c.stroke();

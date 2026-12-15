@@ -53,6 +53,10 @@ export default function WaterfallCard({ inputs, title = 'Where does the money go
         const height = buyTop + w.buy.length * (stepH + 18) + 24 + 56;
         let acc = 0;
         const rentY = buyTop + w.buy.length * (stepH + 18) + 18;
+        // The rent label goes inside its bar near the right edge, or when it would cross the
+        // buy-total line just to its right (about 80px of label).
+        const gapToBuy = x(w.buyTotal) - x(w.rentTotal);
+        const rentInside = x(w.rentTotal) > width * 0.6 || (gapToBuy > 0 && gapToBuy < 86 && x(w.rentTotal) - x0 > 86);
         return (
           <svg data-chart width={width} height={height} role="img" aria-label={`Waterfall of year one costs, buying against renting. ${takeaway}`}>
             <Hatch id={hatch} />
@@ -85,9 +89,9 @@ export default function WaterfallCard({ inputs, title = 'Where does the money go
             <line x1={x(w.buyTotal)} x2={x(w.buyTotal)} y1={buyTop} y2={rentY + stepH + 8} stroke="var(--text)" strokeWidth={1} />
             <rect x={x(0)} y={rentY} width={Math.max(1.5, x(w.rentTotal) - x(0))} height={stepH} fill={`url(#${hatch})`} stroke="var(--ink-data)" strokeWidth={1.5} />
             <text
-              x={x(w.rentTotal) > width * 0.6 ? x(w.rentTotal) - 6 : x(w.rentTotal) + 6}
+              x={rentInside ? x(w.rentTotal) - 6 : x(w.rentTotal) + 6}
               y={rentY + stepH / 2}
-              textAnchor={x(w.rentTotal) > width * 0.6 ? 'end' : 'start'}
+              textAnchor={rentInside ? 'end' : 'start'}
               dominantBaseline="middle"
               fontSize={11}
               fill="var(--text)"

@@ -113,6 +113,17 @@ export function FilterBar({
 }) {
   const { meta, suburbs } = useData();
   const phone = usePhone();
+  // Audit M5: the floating Filters button would cover this section's own links, so it shows only
+  // once the section has scrolled away (the filters are on screen while it is in view).
+  const section = useRef<HTMLElement>(null);
+  const [sectionInView, setSectionInView] = useState(true);
+  useEffect(() => {
+    const el = section.current;
+    if (!phone || !el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => setSectionInView(Boolean(e?.isIntersecting)));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [phone]);
   const roomy = useMedia('(min-width: 1024px)');
   const [mode, setMode] = useMode();
   const [expanded, setExpanded] = useState<boolean | null>(null);
@@ -147,7 +158,7 @@ export function FilterBar({
 
   return (
     <>
-      <section aria-label="Filters" className="filter-bar sheet no-print">
+      <section ref={section} aria-label="Filters" className="filter-bar sheet no-print">
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
           <p data-testid="live-count">
             <span className="figure text-2xl">
@@ -221,13 +232,23 @@ export function FilterBar({
             )}
           </div>
         )}
+        {phone && (
+          // A slot of fixed height, so the page never shifts when the button starts floating.
+          <div className="filter-fab-slot">
+            <button
+              type="button"
+              className={`btn btn-ink filter-fab no-print ${sectionInView ? 'is-parked' : ''}`}
+              aria-haspopup="dialog"
+              onClick={() => setDraft(filters)}
+            >
+              <Icon icon={SlidersHorizontal} size={18} /> Filters ({chips.length})
+            </button>
+          </div>
+        )}
       </section>
 
       {phone && (
         <>
-          <button type="button" className="btn btn-ink filter-fab no-print" aria-haspopup="dialog" onClick={() => setDraft(filters)}>
-            <Icon icon={SlidersHorizontal} size={18} /> Filters ({chips.length})
-          </button>
           <Sheet
             open={draft !== null}
             onClose={() => setDraft(null)}

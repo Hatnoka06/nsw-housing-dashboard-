@@ -399,12 +399,12 @@ describe('acceptance 7 and 9: the seven chart groups', () => {
     ]) {
       expect(page).toContain(takeaway);
     }
-    expect((html.match(/<svg data-chart/g) ?? []).length).toBe(10);
+    expect((html.match(/<svg data-chart/g) ?? []).length).toBe(11);
     expect(page).toContain('How to read this');
   });
 
   it('says how many rows each chart hides and draws no trend line', () => {
-    expect((html.match(/data-testid="chart-hidden"/g) ?? []).length).toBe(10);
+    expect((html.match(/data-testid="chart-hidden"/g) ?? []).length).toBe(11);
     expect(page).toMatch(/Hidden: [\d,]+ not enough sales/);
     // Only median guides are drawn: no fitted line, and nothing described as a trend.
     expect(html).not.toMatch(/<polyline|recharts-line/);

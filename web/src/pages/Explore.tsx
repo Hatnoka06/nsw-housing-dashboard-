@@ -482,8 +482,9 @@ const WallCard = memo(function WallCard({
     transform: `translate(${t.col * view.cell - view.x}px, ${t.row * view.cell - view.y}px)`,
   };
   const px = Math.round(view.cell);
+  // Photos sit in the same duotone as everywhere else (Addendum 3); the current suburb's blooms.
   const thumb = !image ? null : photo ? (
-    <picture>
+    <picture className="explore-photo">
       <source type="image/avif" srcSet={`${base}photos/${t.slug}/3x2-400.avif`} />
       <img src={`${base}photos/${t.slug}/3x2-800.webp`} alt="" width={px} height={px} decoding="async" draggable={false} />
     </picture>

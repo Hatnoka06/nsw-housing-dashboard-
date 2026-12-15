@@ -188,7 +188,7 @@ export default function Compare() {
                           return (
                             <td
                               key={r.id}
-                              className={marked ? (directional ? 'row-selected' : 'outline-2 -outline-offset-4 outline-control outline-dashed') : undefined}
+                              className={marked ? (directional ? 'cell-best' : 'outline-2 -outline-offset-4 outline-control outline-dashed') : undefined}
                             >
                               {line.cell(r)}
                               {marked && (

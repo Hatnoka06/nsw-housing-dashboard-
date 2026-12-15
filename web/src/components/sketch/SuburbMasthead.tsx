@@ -8,7 +8,9 @@ import { SuburbHero } from './SuburbHero';
 
 /** "$610,000" → "$610" + "k" style split, so the unit can sit small and light. */
 function bigPrice(v: number): [string, string] {
-  if (v >= 1_000_000) return [`$${(v / 1_000_000).toFixed(v >= 10_000_000 ? 1 : 2).replace(/\.?0+$/, '')}`, 'M'];
+  // Rounded the same way as formatPrice (half up on the integer), so the masthead never disagrees
+  // with the running head or the figures: $2,525,000 is $2.53M everywhere, not $2.52M (toFixed).
+  if (v >= 1_000_000) return [`$${Math.round(v / 10_000) / 100}`, 'M'];
   return [`$${Math.round(v / 1000)}`, 'k'];
 }
 
