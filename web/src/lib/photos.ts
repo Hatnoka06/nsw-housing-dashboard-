@@ -19,16 +19,19 @@ export type PhotoCredit = {
 };
 
 let promise: Promise<Record<string, PhotoCredit>> | null = null;
+// Kept once loaded, so a later mount (the next suburb) renders its placeholder on the first frame.
+let loaded: Record<string, PhotoCredit> | null = null;
 
 export function loadCredits(): Promise<Record<string, PhotoCredit>> {
   promise ??= fetch(`${import.meta.env.BASE_URL}photos/credits.json`)
     .then((r) => (r.ok ? r.json() : {}))
-    .catch(() => ({}));
+    .catch(() => ({}))
+    .then((c: Record<string, PhotoCredit>) => (loaded = c));
   return promise;
 }
 
 export function useCredits(): Record<string, PhotoCredit> | null {
-  const [credits, setCredits] = useState<Record<string, PhotoCredit> | null>(null);
+  const [credits, setCredits] = useState<Record<string, PhotoCredit> | null>(loaded);
   useEffect(() => {
     let live = true;
     void loadCredits().then((c) => live && setCredits(c));

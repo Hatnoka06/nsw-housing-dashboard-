@@ -58,7 +58,7 @@ test('small comparison groups show a rank and flagged price changes show low rel
   // A large sample, so only the warning can explain the low level.
   const flagged = rows.find((r) => (r.unstable_growth === true || r.mix_shift === true) && (r.n_growth ?? 0) >= 100)!;
   await open(page, `/suburb/${flagged.id}`);
-  const change = page.locator('section', { has: page.getByRole('heading', { name: /^Median price change/ }) });
+  const change = page.locator('section:not(.chapter)', { has: page.getByRole('heading', { name: /^Median price change/ }) });
   await expect(change).toContainText('Low reliability');
   await expect(change).toContainText(flagged.unstable_growth ? 'Unstable growth' : 'Mix shift');
   await change.screenshot({ path: `e2e/screenshots/change-low-${page.viewportSize()!.width}.png` });

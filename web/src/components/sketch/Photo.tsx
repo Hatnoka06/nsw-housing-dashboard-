@@ -3,6 +3,7 @@
 // may bloom to full colour (Addendum 3). Without a licensed photo the suburb's sketch plate shows.
 import { slugOf } from '../../lib/photoSlug';
 import { creditLine, photoFor, useCredits } from '../../lib/photos';
+import type { DrawingName } from '../../lib/illustrations';
 import { Plate } from './Plate';
 
 type Props = {
@@ -14,16 +15,18 @@ type Props = {
   /** The suburb hero: eager, high fetch priority, allowed to bloom. */
   hero?: boolean;
   className?: string;
+  /** Drawing for a suburb with neither a photo nor a plate. */
+  fallback?: DrawingName;
 };
 
-export function Photo({ suburb, postcode, crop = '3x2', sizes = '(min-width: 1200px) 40vw, 100vw', hero = false, className = '' }: Props) {
+export function Photo({ suburb, postcode, crop = '3x2', sizes = '(min-width: 1200px) 40vw, 100vw', hero = false, className = '', fallback }: Props) {
   const credits = useCredits();
   const credit = photoFor(credits, suburb, postcode);
   const name = suburb.toUpperCase();
   if (credits && !credit) {
     return (
       <figure className={`photo photo-plate ${className}`}>
-        <Plate suburb={suburb} postcode={postcode} />
+        <Plate suburb={suburb} postcode={postcode} fallback={fallback} />
       </figure>
     );
   }

@@ -112,3 +112,18 @@ caps, miter joins). Pixel snapping: straight edges sit on 0.75 + 1.5n, which at 
 ## Section 6 tells: none allowed
 Checked each phase by `node scripts/tells.mjs` (greps for blur, gradients, shadows, pills, rounded-2xl/3xl, emoji, Inter, filler copy)
 and by eye on screenshots.
+
+## Design escalation (owner review: "too ordinary")
+Bar: a sketchbook that is also a serious analytics tool. Lab variants and scores: PLAN.md D33, screenshots in docs/design-lab/.
+- **Scale.** One dominant element per screen: `--fs-mega` (64–160px, Archivo 125% / 800) for the Finder question and the suburb
+  price; `--fs-name` for the suburb name, sized to its longest word. Mono labels 11px, body 15px.
+- **Chapters, not cards.** `<Chapter>`: full-bleed spreads alternating paper and harbour field, a sheet mark, the title and a
+  margin note in a 3-column margin with a leader into the 9-column body. `.sheet.card` is a ruled plate (1.5px ink rule on top,
+  no box). Title blocks open each tab as a chapter plate: "Sheet N / 8", the question in display type, an ink drawing.
+- **Ink layer.** `lib/illustrations.ts` draws harbour + bridge, terraces, bungalow, units, eucalypt and the coast (from real
+  headland coordinates) as two pen layers that draw in once. Headings ≥64px take a static feTurbulence ink bleed (off in
+  forced colours and print). Paper grain ≤4% on every paper surface.
+- **Drafting tools.** Budget is a scale ruler (ticks every $100k, survey-peg handle, live count above). Segmented controls are
+  index-card tabs with a folded corner. Inputs are underline-only; focus draws the line in loud. Checkboxes are pegs.
+  Primary button: solid with a 2px offset ink line; secondary: square ink outline.
+- **Photos mounted.** Ink photo corners, 1px frame, mono credit; at most a ±0.5° tilt on a few contact-sheet frames, never on charts.

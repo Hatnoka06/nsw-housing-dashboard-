@@ -25,6 +25,8 @@ export function gainLabel(meta: Meta): string {
 interface Column {
   key: SortKey;
   label: string;
+  /** Shown on a tablet, where the full label would wrap to three lines; an asterisk points to the footnote. */
+  short?: string;
   numeric?: boolean;
   tip?: string;
 }
@@ -34,12 +36,12 @@ function columns(meta: Meta): Column[] {
     { key: 'score', label: 'Score', tip: 'Weighted percentile rank within these results, from 0 to 100.' },
     { key: 'suburb', label: 'Suburb' },
     { key: 'lga', label: 'LGA' },
-    { key: 'price', label: 'Typical price', numeric: true, tip: `Median sale price. ${POSTCODE_NOTE} Each value shows its sample size and whether it covers 12 or 24 months.` },
-    { key: 'rent', label: 'Weekly rent', numeric: true, tip: 'Median weekly rent on new rental bonds in the postcode.' },
-    { key: 'yield', label: 'Gross yield (before costs)', numeric: true, tip: `${YIELD_NOTE} ${POSTCODE_NOTE}` },
-    { key: 'ptr', label: 'Price to rent', numeric: true, tip: 'Median price divided by a year of median rent.' },
-    { key: 'gain', label: 'Annual gain on resales', numeric: true, tip: `${gainLabel(meta)}.` },
-    { key: 'n', label: 'Sales (n)', numeric: true, tip: 'Number of sales behind the typical price.' },
+    { key: 'price', label: 'Typical price', short: 'Price', numeric: true, tip: `Median sale price. ${POSTCODE_NOTE} Each value shows its sample size and whether it covers 12 or 24 months.` },
+    { key: 'rent', label: 'Weekly rent', short: 'Rent', numeric: true, tip: 'Median weekly rent on new rental bonds in the postcode.' },
+    { key: 'yield', label: 'Gross yield (before costs)', short: 'Yield*', numeric: true, tip: `${YIELD_NOTE} ${POSTCODE_NOTE}` },
+    { key: 'ptr', label: 'Price to rent', short: 'P/R', numeric: true, tip: 'Median price divided by a year of median rent.' },
+    { key: 'gain', label: 'Annual gain on resales', short: 'Gain†', numeric: true, tip: `${gainLabel(meta)}.` },
+    { key: 'n', label: 'Sales (n)', short: 'n', numeric: true, tip: 'Number of sales behind the typical price.' },
   ];
 }
 
@@ -107,7 +109,16 @@ export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, 
                 aria-sort={sort === c.key ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
               >
                 <button type="button" className="tap font-semibold hover:underline" onClick={() => onSort(c.key)}>
-                  {c.label}
+                  {c.short ? (
+                    <>
+                      <span className="th-full">{c.label}</span>
+                      <span className="th-short" aria-hidden="true">
+                        {c.short}
+                      </span>
+                    </>
+                  ) : (
+                    c.label
+                  )}
                   <span aria-hidden="true">{sort === c.key ? (dir === 'asc' ? ' ▲' : ' ▼') : ''}</span>
                 </button>
                 {c.tip && (
@@ -200,6 +211,9 @@ export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, 
           })}
         </tbody>
       </table>
+      <p className="th-footnote text-xs text-muted">
+        * Gross yield, before costs. † Typical annual gain on resales. P/R: price to rent. n: sales behind the price.
+      </p>
     </div>
   );
 }

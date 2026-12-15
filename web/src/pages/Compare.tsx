@@ -2,6 +2,7 @@ import { AnimatePresence, m } from 'framer-motion';
 import { lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Card } from '../components/Card';
+import { Chapter } from '../components/Chapter';
 import { CopyLink } from '../components/CopyLink';
 import { FilterBar } from '../components/filters/FilterBar';
 import { RowBadges } from '../components/Flags';
@@ -107,11 +108,14 @@ export default function Compare() {
         <>
           <SuburbPages rows={rows} />
 
-          <LazyMount height={420}>
-            <CompareDotsCard rows={rows} />
-          </LazyMount>
+          <Chapter id="dots" mark="Chapter 1" title="Side by side" note="A is the loud mark, the suburb chosen first. Each row has its own scale, shared by every suburb.">
+            <LazyMount height={420}>
+              <CompareDotsCard rows={rows} />
+            </LazyMount>
+          </Chapter>
 
           {rows.length >= 2 && (
+            <Chapter id="trace" mark="Chapter 2" title="Laid over A" field note="Lay another suburb over A on tracing vellum: same scales, open squares.">
             <section className="grid gap-2" aria-label="Trace over">
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" className="btn" aria-pressed={traceOn} onClick={() => setTraceOn(!traceOn)}>
@@ -135,8 +139,10 @@ export default function Compare() {
                 />
               </LazyMount>
             </section>
+            </Chapter>
           )}
 
+          <Chapter id="table" mark="The table" title="Every figure" note="Marked cells hold the highest or lowest value in their row; best is only marked where one end is better.">
           <Card label="Side by side comparison">
             <p className="mb-2 text-xs text-muted sm:hidden">Swipe sideways to see every suburb.</p>
             <div className="swipe" data-testid="compare-swipe">
@@ -200,8 +206,10 @@ export default function Compare() {
               </table>
             </div>
           </Card>
+          </Chapter>
 
           {rows.length >= 2 && costRow && (
+            <Chapter id="costs" mark="Costs" title="The first year" note="Illustrative: the calculator's placeholder rates, before any change in the home's value.">
             <LazyMount height={320}>
               <div className="grid gap-2">
                 <div className="seg self-start" role="group" aria-label="Suburb for the year one costs">
@@ -218,6 +226,7 @@ export default function Compare() {
                 />
               </div>
             </LazyMount>
+            </Chapter>
           )}
         </>
       )}

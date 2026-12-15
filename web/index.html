@@ -37,6 +37,8 @@
         };
         if (/\/map$/.test(path)) add('preconnect', 'https://tiles.openfreemap.org');
         else if (!/\/method$/.test(path)) add('preload', '%BASE_URL%data/suburbs.json', 'fetch');
+        // The suburb hero's blurred placeholder lives in the photo credits: fetch them with the data.
+        if (/\/(suburb\/|compare)/.test(path) || /\/$/.test(path)) add('preload', '%BASE_URL%photos/credits.json', 'fetch');
       })();
     </script>
     <script>

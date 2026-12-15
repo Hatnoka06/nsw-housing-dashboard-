@@ -1952,11 +1952,11 @@ so data and loud always take their dark-theme values here. */
    Off under forced colours and in print (see those blocks). The tile's own alpha sets the
    strength, so no overlay sits above content. */
 :root {
-  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .35' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .13 0 0 0 0 .12 0 0 0 .06 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .5' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .13 0 0 0 0 .12 0 0 0 .12 -.08'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
 }
 
 .dark {
-  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .35' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .91 0 0 0 0 .93 0 0 0 0 .92 0 0 0 .06 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .5' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .91 0 0 0 0 .93 0 0 0 0 .92 0 0 0 .12 -.08'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
 }
 
 body,
@@ -2383,6 +2383,12 @@ body,
   aspect-ratio: 3 / 2;
   max-height: 62vh;
   border: 1px solid var(--line);
+  background: var(--sheet);
+}
+
+/* Under the hero's placeholder: paper, never a dark block, while the photo arrives. */
+.suburb-hero .photo-media {
+  background-color: var(--line);
 }
 
 .suburb-hero .photo-media {
@@ -2956,4 +2962,1046 @@ html.motion-off .sketch-flip-page {
 .sketch-flip-dots .btn[aria-current='true'] {
   box-shadow: inset 0 -2px 0 var(--text);
   font-weight: 700;
+}
+
+/* ══ Design escalation (owner review, 2026-12-16) ═══════════════════════════════════════════════
+   A field sketchbook, not a stack of cards: editorial scale contrast (10:1 on key screens),
+   ruled plates instead of boxes, full-bleed chapters that alternate paper and harbour field,
+   drafting-tool controls, mounted photographs and an ink illustration layer. Palette, data rules,
+   focus visibility and reduced motion are unchanged. */
+:root {
+  /* Hero figures and page questions. Phone 44–72px, desktop 108–160px. */
+  --fs-mega: clamp(4rem, 1.6rem + 7.4vw, 10rem);
+  --fs-display: clamp(2.75rem, 0.5rem + 7vw, 7.5rem);
+  --fs-name: clamp(4rem, 1.2rem + 6.4vw, 7.5rem);
+  /* The main column's side padding, so chapters can bleed to its edges. */
+  --pad-x: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --pad-x: 1.5rem;
+  }
+}
+
+@media (min-width: 75rem) {
+  :root {
+    --pad-x: 2rem;
+  }
+}
+
+@layer components {
+  body {
+    font-size: 0.9375rem;
+    background-color: var(--sheet);
+  }
+
+  .code {
+    font-size: 0.6875rem;
+  }
+
+  /* ---- Ruled plates: the default container is a rule, not a box ---------------------- */
+  .sheet.card {
+    background-color: transparent;
+    border: 0;
+    border-top: 1.5px solid var(--text);
+    border-radius: 0;
+    padding: 1rem 0 0.5rem;
+  }
+
+  @media (max-width: 639px) {
+    .sheet.card {
+      padding: 0.875rem 0 0.5rem;
+    }
+  }
+
+  .sheet.card > h2:first-child,
+  .sheet.card > div:first-child > h2:first-child {
+    font-size: 1.375rem;
+    font-weight: 720;
+    letter-spacing: -0.015em;
+  }
+
+  /* ---- Chapters: full-bleed spreads of the sketchbook -------------------------------- */
+  .chapter {
+    position: relative;
+    margin-inline: calc(-1 * var(--pad-x));
+    padding: clamp(1.75rem, 1rem + 3vw, 4rem) var(--pad-x);
+    border-top: 1.5px solid var(--text);
+  }
+
+  .chapter.on-field {
+    background-color: var(--field);
+    color: var(--on-field);
+    border-top-color: var(--field);
+  }
+
+  .chapter + .chapter {
+    margin-top: 0;
+  }
+
+  .sheet-mark {
+    display: inline-flex;
+    gap: 0.75rem;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-stretch: 87.5%;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .sheet-mark::before {
+    content: '';
+    width: 1.5rem;
+    height: 0;
+    border-top: 1.5px solid currentColor;
+  }
+
+  .chapter-q,
+  .mega {
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+  }
+
+  .chapter-q {
+    font-size: var(--fs-display);
+    max-width: 14ch;
+    text-wrap: balance;
+  }
+
+  .mega {
+    font-size: var(--fs-mega);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mega .unit {
+    font-size: 0.32em;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .mono-label {
+    font-family: var(--font-mono);
+    font-stretch: 87.5%;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .on-field .mono-label {
+    color: var(--on-field-muted);
+  }
+
+  /* Asymmetric spread: a margin column for notes, content offset by one column. */
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem 1.5rem;
+  }
+
+  @media (min-width: 75rem) {
+    .spread {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .spread-margin {
+      grid-column: 1 / span 3;
+      align-self: start;
+      position: sticky;
+      top: 5rem;
+    }
+
+    .spread-body {
+      grid-column: 4 / -1;
+      min-width: 0;
+    }
+
+    .spread-wide {
+      grid-column: 2 / -1;
+      min-width: 0;
+    }
+  }
+
+  /* A note in the margin column, with an ink leader running into the content. */
+  .margin-col-note {
+    position: relative;
+    font-family: var(--font-mono);
+    font-stretch: 87.5%;
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  @media (min-width: 75rem) {
+    .margin-col-note::after {
+      content: '';
+      position: absolute;
+      top: 0.55rem;
+      right: -1.5rem;
+      width: 1.25rem;
+      border-top: 1px solid currentColor;
+    }
+  }
+
+  /* ---- Drafting buttons ------------------------------------------------------------ */
+  .btn {
+    border-radius: 0;
+    border-color: var(--text);
+  }
+
+  .on-field .btn {
+    border-color: var(--on-field-muted);
+  }
+
+  /* Primary and ink actions: a solid block with a drawn offset line behind it. */
+  .btn-primary,
+  .btn-ink {
+    position: relative;
+    isolation: isolate;
+    margin-right: 3px;
+    margin-bottom: 3px;
+  }
+
+  .btn-primary::after,
+  .btn-ink::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border: 1.5px solid var(--text);
+    transform: translate(4px, 4px);
+    transition: transform 120ms var(--ease-out);
+    pointer-events: none;
+  }
+
+  .btn-primary:active:not(:disabled),
+  .btn-ink:active:not(:disabled) {
+    transform: translate(2px, 2px);
+  }
+
+  .btn-primary:active:not(:disabled)::after,
+  .btn-ink:active:not(:disabled)::after {
+    transform: translate(1px, 1px);
+  }
+
+  .btn-ink {
+    background: var(--ink-data);
+    border-color: var(--ink-data);
+    color: var(--on-loud);
+  }
+
+  .on-field .btn-primary::after,
+  .on-field .btn-ink::after {
+    border-color: var(--on-field);
+  }
+
+  /* ---- Index-card tabs ------------------------------------------------------------- */
+  .seg {
+    border: 0;
+    border-bottom: 1.5px solid var(--text);
+    border-radius: 0;
+    gap: 3px;
+    align-items: flex-end;
+  }
+
+  .seg > .btn,
+  .pills > .btn {
+    border: 1px solid var(--line-strong);
+    border-bottom: 0;
+    background: color-mix(in srgb, var(--text) 5%, var(--sheet));
+    color: var(--muted);
+    min-height: 2.75rem;
+  }
+
+  .seg > .btn + .btn,
+  .pills > .btn + .btn {
+    border-left: 1px solid var(--line-strong);
+  }
+
+  .seg > .btn[aria-pressed='true'],
+  .seg > .btn[aria-current='page'],
+  .pills > .btn[aria-pressed='true'] {
+    background: var(--sheet);
+    color: var(--text);
+    border-color: var(--text);
+    box-shadow: none;
+    padding-top: 0.75rem;
+    clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 0 100%);
+  }
+
+  /* The folded corner of the chosen card. */
+  .seg > .btn[aria-pressed='true']::before,
+  .seg > .btn[aria-current='page']::before,
+  .pills > .btn[aria-pressed='true']::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 11px;
+    height: 11px;
+    background: linear-gradient(225deg, transparent 49%, var(--text) 49%, var(--text) 58%, color-mix(in srgb, var(--text) 14%, var(--sheet)) 58%);
+  }
+
+  .on-field .seg {
+    border-bottom-color: var(--on-field);
+  }
+
+  .on-field .seg > .btn {
+    background: color-mix(in srgb, var(--on-field) 8%, var(--field));
+    border-color: var(--on-field-muted);
+    color: var(--on-field-muted);
+  }
+
+  .on-field .seg > .btn[aria-pressed='true'],
+  .on-field .seg > .btn[aria-current='page'] {
+    background: var(--on-field);
+    color: var(--field);
+  }
+
+  /* ---- Drafting-line inputs ---------------------------------------------------------- */
+  .field {
+    border: 0;
+    border-bottom: 1.5px solid var(--text);
+    border-radius: 0;
+    background: transparent;
+    padding-inline: 0.125rem;
+  }
+
+  select.field {
+    padding-right: 1.5rem;
+  }
+
+  .field:focus-visible {
+    outline: none;
+    border-bottom-color: var(--loud);
+    box-shadow: 0 2px 0 var(--loud);
+  }
+
+  /* ---- Pegs for checkboxes: driven in with a short spring ------------------------------ */
+  input[type='checkbox'] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1.5px solid var(--text);
+    border-radius: 50%;
+    background: var(--sheet);
+    cursor: pointer;
+  }
+
+  input[type='checkbox']::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--loud);
+    transform: scale(0);
+  }
+
+  input[type='checkbox']:checked::before {
+    transform: scale(1);
+  }
+
+  input[type='checkbox']:focus-visible {
+    outline: 2px solid var(--loud);
+    outline-offset: 2px;
+  }
+
+  /* ---- Mounted photographs -------------------------------------------------------- */
+  .mounted {
+    position: relative;
+  }
+
+  .mounted .photo-media {
+    border: 1px solid var(--text);
+  }
+
+  .mounted::after {
+    content: '';
+    position: absolute;
+    inset: -5px -5px auto -5px;
+    aspect-ratio: auto;
+    height: calc(100% - 1.4rem);
+    pointer-events: none;
+    --m: color-mix(in srgb, var(--text) 88%, transparent);
+    background:
+      linear-gradient(135deg, var(--m) 0 50%, transparent 50%) top left / 26px 26px no-repeat,
+      linear-gradient(225deg, var(--m) 0 50%, transparent 50%) top right / 26px 26px no-repeat,
+      linear-gradient(45deg, var(--m) 0 50%, transparent 50%) bottom left / 26px 26px no-repeat,
+      linear-gradient(315deg, var(--m) 0 50%, transparent 50%) bottom right / 26px 26px no-repeat;
+  }
+
+  .tilt-l {
+    rotate: -0.6deg;
+  }
+
+  .tilt-r {
+    rotate: 0.45deg;
+  }
+
+  /* ---- Ink drawings that draw themselves in, once -------------------------------- */
+  .ink-drawing {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    color: currentColor;
+  }
+
+  .ink-drawing path {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ink-d1 {
+    stroke-width: 1.5;
+  }
+
+  .ink-d2 {
+    stroke-width: 0.9;
+    opacity: 0.85;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) .ink-drawing:not(.is-drawn) path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+
+    html:not(.motion-off) .ink-drawing.is-drawn path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1.6s cubic-bezier(0.45, 0, 0.2, 1);
+    }
+
+    html:not(.motion-off) .ink-drawing.is-drawn .ink-d2 {
+      transition-duration: 2.2s;
+      transition-delay: 0.5s;
+    }
+  }
+
+  /* ---- Scale-ruler budget -------------------------------------------------------- */
+  .ruler {
+    position: relative;
+    padding-top: 1.75rem;
+    color: var(--text);
+  }
+
+  .ruler-on-field {
+    color: var(--on-field);
+  }
+
+  .ruler-count {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 0.75rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  .ruler-input {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    background: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+
+  .ruler-input::-webkit-slider-runnable-track {
+    height: 2.75rem;
+    background: transparent;
+  }
+
+  .ruler-input::-moz-range-track {
+    height: 2.75rem;
+    background: transparent;
+  }
+
+  /* The handle: a survey peg, head over a post. */
+  .ruler-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 2.75rem;
+    border: 0;
+    background:
+      radial-gradient(circle at 50% 9px, var(--loud) 0 7.5px, currentColor 7.5px 9px, transparent 9px) top / 24px 20px no-repeat,
+      linear-gradient(currentColor, currentColor) 50% 18px / 2px calc(100% - 18px) no-repeat;
+  }
+
+  .ruler-input::-moz-range-thumb {
+    width: 24px;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 0;
+    background:
+      radial-gradient(circle at 50% 9px, var(--loud) 0 7.5px, currentColor 7.5px 9px, transparent 9px) top / 24px 20px no-repeat,
+      linear-gradient(currentColor, currentColor) 50% 18px / 2px calc(100% - 18px) no-repeat;
+  }
+
+  .ruler-input:focus-visible {
+    outline: 2px solid var(--loud);
+    outline-offset: 2px;
+  }
+
+  .ruler-scale {
+    display: block;
+    margin-top: -0.5rem;
+    overflow: visible;
+  }
+
+  .ruler-scale line,
+  .ruler-scale path {
+    stroke: currentColor;
+    stroke-width: 1;
+    fill: none;
+  }
+
+  .ruler-scale .ruler-fill {
+    stroke: var(--loud);
+    stroke-width: 3;
+  }
+
+  .ruler-scale text {
+    fill: currentColor;
+    font-family: var(--font-mono);
+    font-stretch: 87.5%;
+    font-size: 11px;
+  }
+
+  /* ---- NSW dot atlas --------------------------------------------------------------- */
+  .nsw-dots {
+    margin: 0;
+  }
+
+  .nsw-dots canvas {
+    display: block;
+  }
+
+  .nsw-dots-caption {
+    margin-top: 0.5rem;
+    color: var(--muted);
+  }
+
+  .on-field .nsw-dots-caption {
+    color: var(--on-field-muted);
+  }
+}
+
+/* Ink bleed on headings of 64px and up: static, and never in forced colours or print. */
+.ink-bleed {
+  filter: url(#ink-bleed);
+}
+
+@media (forced-colors: active) {
+  .ink-bleed {
+    filter: none;
+  }
+
+  input[type='checkbox'] {
+    appearance: auto;
+  }
+
+  .mounted::after,
+  .btn-primary::after,
+  .btn-ink::after {
+    display: none;
+  }
+}
+
+@media print {
+  .ink-bleed {
+    filter: none;
+  }
+}
+
+/* Title block as a chapter plate: full bleed on the field, a sheet mark, the page question in
+   display type and the tab's ink drawing. */
+@layer components {
+  .title-block {
+    margin-inline: calc(-1 * var(--pad-x));
+    margin-top: calc(-0.25 * var(--pad-x));
+    border: 0;
+    border-bottom: 1.5px solid var(--text);
+    border-radius: 0;
+    overflow: hidden;
+  }
+
+  .tb-main {
+    position: relative;
+    z-index: 1;
+    padding-inline: var(--pad-x);
+  }
+
+  .tb-title {
+    margin-top: 0.75rem;
+  }
+
+  .tb-art {
+    position: absolute;
+    right: var(--pad-x);
+    bottom: 0;
+    width: min(46%, 34rem);
+    color: var(--on-field);
+    opacity: 0.42;
+    pointer-events: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    .tb-art {
+      position: relative;
+      right: auto;
+      width: 100%;
+      padding-inline: var(--pad-x);
+      opacity: 0.32;
+      max-height: 7rem;
+    }
+
+    .tb-art .ink-drawing {
+      max-height: 7rem;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .title-block {
+      grid-template-columns: minmax(0, 1fr) minmax(12rem, auto);
+    }
+
+    .tb-art {
+      right: calc(12rem + var(--pad-x));
+    }
+  }
+
+  .tb-rule {
+    display: none;
+  }
+}
+
+@layer components {
+  /* The filter bar is a ruled band across the page, not a box. */
+  .filter-bar.sheet {
+    border-inline: 0;
+    border-bottom: 0;
+    border-radius: 0;
+    background-color: transparent;
+    padding-inline: 0;
+  }
+}
+
+/* ── Finder hero compositions (design lab) ─────────────────────────────────────────────── */
+@layer components {
+  .fh {
+    border-top: 0;
+  }
+
+  .fh-sentence {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .fh-lede {
+    margin-top: 1.25rem;
+    max-width: 44ch;
+    color: var(--muted);
+  }
+
+  /* B: one field chapter; the question across the width, the atlas faint behind it. */
+  .fh-b {
+    overflow: hidden;
+    min-height: min(80vh, 46rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+
+  .fh-b-map {
+    position: absolute;
+    top: 1rem;
+    right: var(--pad-x);
+    width: min(48%, 34rem);
+    opacity: 0.9;
+  }
+
+  .fh-b-q {
+    position: relative;
+    max-width: 12ch;
+    font-size: var(--fs-mega);
+  }
+
+  .fh-b-ruler {
+    position: relative;
+    margin-top: 1rem;
+    max-width: 72rem;
+  }
+
+  .fh-b-map .nsw-dots-caption {
+    display: none;
+  }
+
+  .fh-actions {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  @media (max-width: 639px) {
+    .fh-b-map {
+      opacity: 0.4;
+      width: 70%;
+    }
+  }
+
+  /* ---- Contact sheet ----------------------------------------------------------------- */
+  .contact-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--text);
+  }
+
+  .contact-strip {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(10.5rem, 13rem);
+    gap: 1.25rem;
+    margin: 0;
+    padding: 1rem 0 0.75rem;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+
+  .contact-frame {
+    position: relative;
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+
+  .contact-frame:nth-child(3n + 1) .photo {
+    rotate: -0.5deg;
+  }
+
+  .contact-frame:nth-child(4n + 2) .photo {
+    rotate: 0.4deg;
+  }
+
+  .contact-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .contact-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .contact-link:focus-visible {
+    outline: none;
+  }
+
+  .contact-frame:has(.contact-link:focus-visible) {
+    outline: 2px solid var(--loud);
+    outline-offset: 3px;
+  }
+
+  /* Every photo keeps its credit; the credit link sits above the frame's link. */
+  .contact-frame .photo-caption {
+    position: relative;
+    z-index: 2;
+    font-size: 0.6875rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .contact-no {
+    position: absolute;
+    z-index: 2;
+    top: 0.35rem;
+    left: 0.35rem;
+    padding: 0.05rem 0.3rem;
+    background: var(--sheet);
+    border: 1px solid var(--text);
+  }
+
+  .contact-name {
+    margin-top: 0.5rem;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+  }
+
+  /* Bloom on hover or focus: the duotone lifts off this frame only. */
+  .contact-frame:is(:hover, :focus-within) .photo-media img {
+    filter: none;
+  }
+
+  .contact-frame:is(:hover, :focus-within) .photo-media::before,
+  .contact-frame:is(:hover, :focus-within) .photo-media::after {
+    opacity: 0;
+  }
+
+  /* ---- Suburb masthead compositions ----------------------------------------------- */
+  .mast {
+    container-type: inline-size;
+  }
+
+  /* As large as the brief asks, but never wider than the column: --chars is the longest word. */
+  .mast-name {
+    font-size: min(var(--fs-name), calc(100cqi / (var(--chars, 10) * 0.74)));
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.86;
+    text-wrap: balance;
+  }
+
+  .mast-meta {
+    margin-top: 0.75rem;
+    color: var(--muted);
+  }
+
+  .on-field .mast-meta {
+    color: var(--on-field-muted);
+  }
+
+  .mast-figure {
+    margin-top: 1.25rem;
+  }
+
+  .mast-missing {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* A: the photo across the column, the name crossing its bottom edge. */
+  .mast-a-photo .photo-media {
+    max-height: 66vh;
+  }
+
+  /* The credit moves inside the photo's top edge, clear of the name crossing its bottom. */
+  .mast-a-photo .photo-caption {
+    position: absolute;
+    z-index: 2;
+    top: 0.5rem;
+    right: 0.5rem;
+    margin: 0;
+    padding: 0 0.4rem;
+    background: var(--sheet);
+    border: 1px solid var(--text);
+  }
+
+  .mast-a-photo .suburb-hero {
+    position: relative;
+  }
+
+  .mast-a-name {
+    position: relative;
+    z-index: 3;
+    margin-top: calc(-0.55 * var(--fs-name) - 1.6rem);
+    padding-left: clamp(0.5rem, 2vw, 2rem);
+    color: var(--text);
+    text-shadow:
+      0 0 1px var(--sheet),
+      0.04em 0.04em 0 var(--sheet);
+  }
+
+  .mast-a-row {
+    display: grid;
+    gap: 1rem 2rem;
+    padding-left: clamp(0.5rem, 2vw, 2rem);
+  }
+
+  @media (min-width: 64rem) {
+    .mast-a-row {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+    }
+  }
+
+}
+
+@layer components {
+  .mast-a-photo .photo {
+    position: relative;
+  }
+
+  /* With the credit inside the photo, the mounts sit on the photo's own corners. */
+  .mast-a-photo.mounted::after {
+    height: auto;
+    bottom: -5px;
+  }
+}
+
+@layer components {
+  :root {
+    --pad-top: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    :root {
+      --pad-top: 1.25rem;
+    }
+  }
+
+  @media (min-width: 75rem) {
+    :root {
+      --pad-top: 1.75rem;
+    }
+  }
+
+  /* An opening chapter or title block meets the top bar with no paper band above it. */
+  .fh.chapter,
+  .title-block {
+    margin-top: calc(-1 * var(--pad-top));
+  }
+
+  .fh-note {
+    position: relative;
+    margin-top: 1rem;
+    max-width: 60ch;
+    color: var(--on-field-muted);
+    font-size: 0.875rem;
+  }
+
+  .chapter-h {
+    margin-top: 0.75rem;
+    font-size: clamp(1.75rem, 1rem + 2.4vw, 3.25rem);
+    font-stretch: 112%;
+    font-weight: 780;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    max-width: 24ch;
+    text-wrap: balance;
+  }
+
+  .explore {
+    margin-top: 1.5rem;
+  }
+}
+
+@layer components {
+  .plate-fallback {
+    display: grid;
+    place-items: end center;
+    aspect-ratio: 3 / 2;
+    padding: 0.75rem 0.75rem 0.25rem;
+    border: 1px solid var(--text);
+    color: var(--text);
+    background: var(--sheet);
+  }
+
+  .plate-fallback .ink-drawing {
+    max-height: 100%;
+  }
+}
+
+@layer components {
+  .chapter-h-sm {
+    font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+  }
+
+  /* Chapters butt against each other like the spreads of a book. */
+  .suburb-page {
+    row-gap: 0;
+  }
+
+  .suburb-page > .mast {
+    margin-bottom: 2rem;
+  }
+
+  .suburb-page > .running-head {
+    margin-bottom: 1rem;
+  }
+
+  /* The figures as one ruled plate: survey rules between the columns, not boxes. */
+  .figures-plate {
+    border-top: 1.5px solid var(--text);
+  }
+
+  .figures-plate > .sheet.card {
+    border-top: 0;
+    border-bottom: 1px solid var(--line-strong);
+    padding: 1.25rem 0;
+  }
+
+  @media (min-width: 48rem) {
+    .figures-plate > .sheet.card:nth-child(odd):not(.md\:col-span-2) {
+      padding-right: 2rem;
+      border-right: 1px solid var(--line-strong);
+    }
+  }
+
+  .on-field .sheet.card {
+    border-top-color: var(--on-field);
+  }
+}
+
+@layer components {
+  .th-short,
+  .th-footnote {
+    display: none;
+  }
+
+  /* Tablet: short headers with a footnote and a tighter table face, so seven columns fit. */
+  @media (min-width: 48rem) and (max-width: 74.99rem) {
+    .results-wrap .table {
+      font-stretch: 87.5%;
+    }
+
+    .results-wrap .th-full {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .results-wrap .th-short {
+      display: inline;
+    }
+
+    .results-wrap .th-footnote {
+      display: block;
+      margin-top: 0.5rem;
+    }
+  }
+
+  /* Off the phone the shortlist peg is icon-only; its name is in aria-label and its state in the tooltip. */
+  @media (min-width: 40rem) {
+    .results-wrap .shortlist-button > span {
+      display: none;
+    }
+
+    .results-wrap .shortlist-button {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      justify-content: center;
+      padding-inline: 0;
+    }
+  }
 }

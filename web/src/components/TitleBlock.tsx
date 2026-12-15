@@ -1,6 +1,8 @@
 // Every page header is a survey-plan title block: a ruled box on the harbour field, the title on
 // the left and the plan's reference cells on the right (data window, count, segment).
 import type { ReactNode } from 'react';
+import type { DrawingName } from '../lib/illustrations';
+import { Drawing } from './ink/Drawing';
 import { formatMonth } from '../lib/format';
 import type { Meta } from '../types/data';
 
@@ -39,6 +41,8 @@ export function TitleBlock({
   children,
   name,
   className = '',
+  sheet,
+  art,
 }: {
   title: ReactNode;
   /** A short code above the title, such as the page's place in the journey. */
@@ -52,6 +56,10 @@ export function TitleBlock({
   /** view-transition-name for the shared-element morph into this block. */
   name?: string;
   className?: string;
+  /** The survey-sheet mark, e.g. "Sheet 1 / 8". */
+  sheet?: string;
+  /** The chapter plate's ink drawing. */
+  art?: DrawingName;
 }) {
   const all = [...cells, ...(meta ? windowCells(meta) : [])];
   return (
@@ -59,12 +67,18 @@ export function TitleBlock({
       <span className="tb-rule tb-rule-x" aria-hidden="true" />
       <span className="tb-rule tb-rule-y" aria-hidden="true" />
       <div className="tb-main">
+        {sheet && <p className="sheet-mark text-on-field-muted">{sheet}</p>}
         {kicker && <p className="label text-on-field-muted">{kicker}</p>}
-        <h1 className="tb-title">{title}</h1>
+        <h1 className="tb-title chapter-q ink-bleed">{title}</h1>
         {subtitle && <div className="tb-sub measure">{subtitle}</div>}
         {children}
         {actions && <div className="no-print mt-5 flex flex-wrap gap-2">{actions}</div>}
       </div>
+      {art && (
+        <div className="tb-art" aria-hidden="true">
+          <Drawing name={art} />
+        </div>
+      )}
       {all.length > 0 && (
         <dl className="tb-cells" aria-label="Plan reference">
           {all.map((c) => (

@@ -364,6 +364,13 @@ export function Layout({
             <Trays byId={byId} />
             <ThemeToggle className="hidden sm:inline-flex" />
           </header>
+          {/* Ink bleed for headings of 64px and up (.ink-bleed): a static, faint displacement. */}
+          <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: 'absolute' }}>
+            <filter id="ink-bleed" x="-2%" y="-5%" width="104%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="n" />
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </svg>
           <main id="main" tabIndex={-1} className="app-content">
             {children}
           </main>

@@ -5,9 +5,9 @@ import { Link, useParams } from 'react-router';
 import { BigNumber } from '../components/BigNumber';
 import { LazyMount } from '../components/LazyMount';
 import { NarratorPanel } from '../components/NarratorPanel';
-import { Annotation } from '../components/ink/Ink';
 import { RunningHead } from '../components/RunningHead';
-import { SuburbHero } from '../components/sketch/SuburbHero';
+import { SuburbMasthead } from '../components/sketch/SuburbMasthead';
+import { Chapter } from '../components/Chapter';
 import { defaultsFor } from '../lib/rvbParams';
 import { RowBadges } from '../components/Flags';
 import { NearbyCard } from '../components/NearbyCard';
@@ -298,21 +298,22 @@ export default function SuburbDetail() {
   const search = searchPriceRange(row, meta);
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
-      <SuburbHero key={`hero-${row.id}`} suburb={row.suburb} postcode={row.postcode} />
-      <header className="sheet card flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1>{name}</h1>
-          <p className="mt-1 text-muted">
-            {row.lga} · Postcode {row.postcode} · {meta.segments[row.segment] ?? SEGMENT_SHORT[row.segment]}
-          </p>
+    <div className="suburb-page grid grid-cols-[minmax(0,1fr)] gap-5">
+      <SuburbMasthead
+        key={`mast-${row.id}`}
+        suburb={row.suburb}
+        postcode={row.postcode}
+        name={name}
+        meta={`${row.lga} · Postcode ${row.postcode} · ${meta.segments[row.segment] ?? SEGMENT_SHORT[row.segment]}`}
+        price={price}
+        priceNote={`${priceWindow(row)} basis`}
+      >
           <RowBadges row={row} meta={meta} />
           {spansLgas(row) && (
             <p className="mt-2 text-sm" data-testid="spans-note">
               This suburb spans several LGAs: only {formatPct(row.lga_share, 0)} of its area is in {row.lga}.
             </p>
           )}
-        </div>
         <div className="flex flex-wrap gap-2">
           {siblings.length > 1 && (
             <nav aria-label="Dwelling type" className="seg">
@@ -342,14 +343,15 @@ export default function SuburbDetail() {
             no listings.
           </p>
         </div>
-      </header>
+      </SuburbMasthead>
 
       <RunningHead name={name} kind={SEGMENT_SHORT[row.segment]} price={price} sections={sections} />
 
+      <Chapter id="overview" mark="Chapter 1" title="The figures" note="Every figure shows the sales or bonds behind it as n. Below the minimum, a figure is not shown.">
       <NarratorPanel tab="suburb" />
 
       {/* Keyed by id so the count up restarts when the segment changes. */}
-      <div key={row.id} id="overview" className="suburb-section grid gap-5 md:grid-cols-2">
+      <div key={row.id} className="figures-plate mt-6 grid gap-x-8 md:grid-cols-2">
         <Card title="Typical price" n={price.n} meta={meta}>
           <Headline stat={price} format={formatPrice} suffix={`${priceWindow(row)} basis`} tip={priceBasisText(row)} />
           <PostcodeNote className="mt-1" />
@@ -471,47 +473,41 @@ export default function SuburbDetail() {
         </Card>
       </div>
 
-      <div id="fingerprint" className="suburb-section">
-        <Annotation toward="down" length={22} className="margin-note">
-          The shaded band is {row.lga}'s middle half
-        </Annotation>
+      </Chapter>
+
+      <Chapter id="fingerprint" mark="Chapter 2" title="In NSW" note={`The peg is ${name}; the shaded band is ${row.lga}'s middle half; the faint ticks are every comparable suburb.`}>
         <LazyMount height={300}>
           <FingerprintCard row={row} />
         </LazyMount>
-      </div>
+      </Chapter>
 
       {siblings.length > 1 && (
-        <div id="types" className="suburb-section">
+        <Chapter id="types" mark="Chapter 3" title="House or unit" field note="The same suburb by dwelling type, each figure with its own sample.">
           <TypesPlate rows={siblings} current={row.id} />
-        </div>
+        </Chapter>
       )}
 
-      <div id="neighbours" className="suburb-section">
-        <Annotation toward="down" length={22} className="margin-note">
-          Straight-line distance, not travel time
-        </Annotation>
+      <Chapter id="neighbours" mark={`Chapter ${siblings.length > 1 ? 4 : 3}`} title="Nearby suburbs" note="Straight-line distance between suburb points, not travel time.">
         <LazyMount height={300}>
           <NeighboursCard row={row} />
         </LazyMount>
-      </div>
+        {hasLocations && (
+          <div id="places" className="suburb-section mt-8">
+            <NearbyCard key={`near-${row.id}`} row={row} />
+          </div>
+        )}
+      </Chapter>
 
-      {hasLocations && (
-        <div id="places" className="suburb-section">
-          <NearbyCard key={`near-${row.id}`} row={row} />
-        </div>
-      )}
-
-      <div id="ranks" className="suburb-section">
+      <Chapter id="ranks" mark="Ranks" title="How it ranks" note="Weak figures are never ranked; a small pool shows a rank instead of a percentile.">
         <Comparison row={row} />
-      </div>
+      </Chapter>
 
-      <div id="costs" className="suburb-section">
+      <Chapter id="costs" mark="Costs" title="The first year" field note="Illustrative: the calculator's placeholder rates, before any change in the home's value.">
         <LazyMount height={300}>
           <WaterfallCard inputs={defaultsFor(row, meta).inputs} id={`wf-${row.id}`} />
         </LazyMount>
-      </div>
 
-      <section className="sheet card flex flex-wrap items-center justify-between gap-3" aria-labelledby="rvb-title">
+      <section className="sheet card mt-8 flex flex-wrap items-center justify-between gap-3" aria-labelledby="rvb-title">
         <div>
           <h2 id="rvb-title">Rent or buy here?</h2>
           <p className="mt-1 text-sm text-muted">
@@ -524,6 +520,7 @@ export default function SuburbDetail() {
           Open rent vs buy
         </Link>
       </section>
+      </Chapter>
     </div>
   );
 }

@@ -9,7 +9,8 @@ import { CopyLink } from '../components/CopyLink';
 import { FilterBar } from '../components/filters/FilterBar';
 import { LazyMount } from '../components/LazyMount';
 import { Onboarding } from '../components/Onboarding';
-import { PageHeader } from '../components/PageHeader';
+import { FinderHero } from '../components/finder/FinderHero';
+import { useFinderLists } from '../hooks/useFinderLists';
 import { PostcodeNote } from '../components/PostcodeNote';
 import { Pager } from '../components/Pager';
 import { ResultsTable, suburbName } from '../components/ResultsTable';
@@ -21,10 +22,10 @@ import { useMedia, usePhone } from '../hooks/useMedia';
 import { useTitle } from '../hooks/useTitle';
 import { PAGE_SIZE, SEGMENT_SHORT, YIELD_NOTE } from '../lib/constants';
 import { describeFilters, type Brush } from '../lib/filters';
-import { activeWeights, parseTableState, writeTableState, type TableState } from '../lib/finderParams';
+import { parseTableState, writeTableState, type TableState } from '../lib/finderParams';
 import { formatInt, formatPrice } from '../lib/format';
 import { priceN, priceStat, rentStat, yieldStat } from '../lib/metrics';
-import { DEFAULT_DIR, finderLists, paginate, scoreRows, SORT_KEYS, sortRanked, type ScoredRow, type SortKey } from '../lib/score';
+import { DEFAULT_DIR, paginate, SORT_KEYS, sortRanked, type ScoredRow, type SortKey } from '../lib/score';
 import type { Meta, Suburb } from '../types/data';
 
 const EcdfCard = lazy(() => import('../components/charts/EcdfCard'));
@@ -113,17 +114,7 @@ export default function Finder() {
     [setParams],
   );
 
-  const weights = useMemo(() => activeWeights(applied), [applied]);
-  const lists = useMemo(() => {
-    const matches = finderLists(view, applied.budget, meta);
-    const within = scoreRows(matches.within, weights, meta);
-    const stretch = scoreRows(matches.stretch, weights, meta);
-    const unranked = [...matches.unranked, ...within.unscored].sort(
-      (a, b) => a.suburb.localeCompare(b.suburb) || a.segment.localeCompare(b.segment),
-    );
-    // The ladder's own counts (before scoring), so the narrator quotes what the ladder shows.
-    return { within: within.ranked, stretch: stretch.ranked, unranked, fit: matches.within, reach: matches.stretch };
-  }, [view, applied.budget, meta, weights]);
+  const { weights, lists } = useFinderLists(view, applied, meta);
 
   const sorted = useMemo(() => sortRanked(lists.within, table.sort, table.dir, meta), [lists.within, table.sort, table.dir, meta]);
   const sortedStretch = useMemo(
@@ -194,9 +185,13 @@ export default function Finder() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">
-      <PageHeader
-        title="Which NSW suburbs deserve a closer look?"
-        subtitle={`${describeFilters(filters, meta)}. ${YIELD_NOTE}`}
+      <FinderHero
+        filters={filters}
+        change={change}
+        fit={lists.fit}
+        stretch={lists.reach.length}
+        top={sorted}
+        note={`${describeFilters(filters, meta)}. ${YIELD_NOTE}`}
         actions={
           <>
             <CopyLink label="Copy link to this search" />
@@ -209,23 +204,6 @@ export default function Finder() {
 
       <Onboarding filters={filters} change={change} />
       <FilterBar filters={filters} change={change} reset={reset} shared={shared} />
-
-      <NarratorPanel tab="finder" lead={applied.budget === null ? undefined : narrateBudget(applied.budget, lists.fit, lists.reach, suburbs, meta)} />
-
-      <LazyMount height={340}>
-        <EcdfCard budget={applied.budget} />
-      </LazyMount>
-
-      <LazyMount height={420}>
-        <ScatterCard
-          title="Gross yield against annual gain on resales"
-          view={view}
-          filters={applied}
-          onBrush={onBrush}
-          selectedId={selectedId}
-          onSelect={select}
-        />
-      </LazyMount>
 
       <div ref={results} className={detail ? 'master-detail' : undefined}>
         <Card labelledBy="within-title">
@@ -310,6 +288,28 @@ export default function Finder() {
         </LazyMount>
       )}
 
+      <section className="chapter explore" aria-labelledby="explore-title">
+        <p className="sheet-mark">Explore the numbers</p>
+        <h2 id="explore-title" className="chapter-h">What the whole market looks like at this budget</h2>
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6">
+        <NarratorPanel tab="finder" lead={applied.budget === null ? undefined : narrateBudget(applied.budget, lists.fit, lists.reach, suburbs, meta)} />
+
+        <LazyMount height={340}>
+          <EcdfCard budget={applied.budget} />
+        </LazyMount>
+
+        <LazyMount height={420}>
+          <ScatterCard
+            title="Gross yield against annual gain on resales"
+            view={view}
+            filters={applied}
+            onBrush={onBrush}
+            selectedId={selectedId}
+            onSelect={select}
+          />
+        </LazyMount>
+        </div>
+      </section>
     </div>
   );
 }

@@ -24,6 +24,7 @@ import type { Segment, Suburb } from '../../types/data';
 import { LgaPicker } from '../LgaPicker';
 import { InfoTip } from '../Tooltip';
 import { BudgetLadder } from './BudgetLadder';
+import { RulerBudget } from './RulerBudget';
 import { Check, DraftNumber, RangeFields, Segmented } from './Inputs';
 
 const COMPONENT_LABEL: Record<Component, string> = { affordability: 'Affordability', yield: 'Gross yield', growth: 'Resale gain' };
@@ -207,17 +208,7 @@ export function FilterControls({
             onCommit={(v) => change({ budget: v === null ? null : clampBudget(v) })}
           />
           <BudgetLadder filters={filters} />
-          <PriceSlider
-            label="Budget slider, logarithmic scale"
-            value={filters.budget ?? BUDGET_MAX}
-            from={BUDGET_MIN}
-            to={BUDGET_MAX}
-            onChange={(budget) => change({ budget })}
-          />
-          <div className="flex justify-between text-xs text-muted">
-            <span>{formatAud(BUDGET_MIN)}</span>
-            <span>{formatPrice(BUDGET_MAX)}</span>
-          </div>
+          <RulerBudget label="Budget slider, logarithmic scale" value={filters.budget} onChange={(budget) => change({ budget })} />
         </div>
 
         {advanced ? (

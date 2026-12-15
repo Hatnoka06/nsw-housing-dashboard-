@@ -5,7 +5,7 @@ Branch `redesign/lotline`. Commit after each phase. Never push. Never touch the 
 
 ## Phases
 
-NEXT: design escalation (owner request): lab variants for Finder and Suburb heroes, then apply the language to the shell, Finder, Suburb and Compare; then P8.
+NEXT: P8 Rent vs buy (cumulative lines, break-even peg, tornado, scrub the years), in the escalation language (chapters, ruled plates, drafting controls). Between phases: resume photo fetch, then plate builder.
 
 Addendums 1–4 (REDESIGN_BRIEF.md) were added after P4. Later wins: Addendum 3 replaces every colour rule (two quiet + one loud).
 The owner's scope note keeps the 12-phase plan, data rules, tests, device matrix and DoD; new work slots into it.
@@ -180,3 +180,24 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
   hatched so direction never rests on colour. The old recharts percentile chart is removed (the dots replace it).
 - D32 Trace over is a toggle button (press-and-hold is not discoverable on touch); traced marks are open squares on a
   55% vellum strip. ChartCard gained `minRows` for charts of a chosen few (Compare ≥2, waterfall ≥1).
+- D33 Design escalation lab (owner: "too ordinary"). impeccable `bolder`/`overdrive`/`critique` and frontend-design are not
+  installed; scored by hand with the unslop rubric instead. Scores out of 5 (hierarchy / distinctiveness / sketchbook feel /
+  data clarity, at 1440 and 390; screenshots in docs/design-lab/):
+  finder-a paper split + atlas panel 4/3/4/4 = 15 (question broke one word per line in its column);
+  finder-b one harbour-field chapter, mega question, atlas behind, full-width ruler 5/5/4/4 = 18 (chosen);
+  finder-c contact sheet first 3/4/4/3 = 14 (results pushed down, budget below the fold on phone);
+  suburb-a mounted full-bleed photo, name crossing its edge, dominant price 5/5/5/4 = 19 (chosen);
+  suburb-b field panel + tilted photo 4/4/3/4 = 15 (name split mid-word on desktop);
+  suburb-c plate first + title block 3/4/5/3 = 15 (price below the fold, name split mid-word).
+  Losing variants and the /lab route deleted.
+- D34 The masthead name is sized to its longest word (container query, `--chars`) so a suburb name never breaks inside a
+  word; the photo credit moves into the photo's top edge so the crossing name never covers it.
+- D35 Contact sheet: suburbs with neither photo nor plate show the ink drawing of their dwelling type (bungalow, units,
+  eucalypt), never an empty frame. One link per frame stretched over it; the photo credit sits above (no nested links).
+- D36 Finder order: hero chapter (question, ruler, count, filters in words + yield caveat, share actions) → contact sheet →
+  filters and results → "Explore the numbers" chapter (narrator, ECDF, scatter). Suburb: masthead → running head →
+  chapters (figures, In NSW, House or unit, Nearby, Ranks, Costs) with margin notes. Compare: pages → chapters.
+- D37 Results table 768–1199px: short headers (Price, Rent, Yield*, P/R, Gain†, n) with the full label kept as the
+  accessible name and a footnote; Archivo 87.5%; shortlist peg icon-only off the phone (aria-label + tooltip).
+- D38 Phone hero dark block: credits.json (holds the LQIPs) is preloaded from index.html on Finder/Suburb/Compare, kept in a
+  module cache so later mounts paint the LQIP on the first frame, and the hero's backing is paper, not field.
