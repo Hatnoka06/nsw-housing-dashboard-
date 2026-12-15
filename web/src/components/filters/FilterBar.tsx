@@ -117,12 +117,47 @@ export function FilterBar({
   // once the section has scrolled away (the filters are on screen while it is in view).
   const section = useRef<HTMLElement>(null);
   const [sectionInView, setSectionInView] = useState(true);
+  // While the button is pressed it must not move (park or float), or the release lands on whatever
+  // took its place and the tap is lost (seen on WebKit when a tap follows a scroll). So the observer's
+  // answer settles for a moment first, and waits while a press on the button is in progress.
+  const pressing = useRef(false);
   useEffect(() => {
     const el = section.current;
     if (!phone || !el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([e]) => setSectionInView(Boolean(e?.isIntersecting)));
+    let pending: boolean | null = null;
+    let timer = 0;
+    const apply = () => {
+      if (pressing.current || pending === null) return;
+      setSectionInView(pending);
+      pending = null;
+    };
+    const io = new IntersectionObserver(([e]) => {
+      pending = Boolean(e?.isIntersecting);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(apply, 120);
+    });
     io.observe(el);
-    return () => io.disconnect();
+    const press = (e: PointerEvent) => {
+      if ((e.target as Element | null)?.closest?.('.filter-fab')) pressing.current = true;
+    };
+    const release = () => {
+      if (!pressing.current) return;
+      // After the click event has been dispatched.
+      window.setTimeout(() => {
+        pressing.current = false;
+        apply();
+      }, 0);
+    };
+    window.addEventListener('pointerdown', press, true);
+    window.addEventListener('pointerup', release, true);
+    window.addEventListener('pointercancel', release, true);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(timer);
+      window.removeEventListener('pointerdown', press, true);
+      window.removeEventListener('pointerup', release, true);
+      window.removeEventListener('pointercancel', release, true);
+    };
   }, [phone]);
   const roomy = useMedia('(min-width: 1024px)');
   const [mode, setMode] = useMode();
