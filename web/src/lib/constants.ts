@@ -50,3 +50,6 @@ export const NO_STATION = 'No listed station within 50 km';
 
 /** Shown beside prices and yields. */
 export const POSTCODE_NOTE = "Price and yield are based on the suburb's main postcode.";
+
+/** The Finder's question: the hero, the loading screen and the static placeholder in index.html. */
+export const FINDER_QUESTION = 'Which NSW suburbs deserve a closer look?';

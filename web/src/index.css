@@ -4170,7 +4170,8 @@ html.motion-off .sketch-flip-page {
   .atlas-step {
     border-top: 1.5px solid var(--on-field-muted);
     padding-top: 0.75rem;
-    opacity: 0.55;
+    /* 0.8 keeps the dimmed step labels above 4.5:1 on the field (Lighthouse P12). */
+    opacity: 0.8;
     transition: opacity var(--dur-base, 200ms) var(--ease-out, ease-out);
   }
 
@@ -5493,4 +5494,10 @@ html.motion-off .sketch-flip-page {
     width: 44px;
     height: 44px;
   }
+}
+
+/* P12 (Lighthouse CLS): the page body is at least a screen tall, so while data or a page loads the
+   footer waits below the fold instead of sitting on screen and being pushed down. */
+.app-content {
+  min-height: 100svh;
 }

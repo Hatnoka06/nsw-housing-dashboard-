@@ -1,6 +1,6 @@
 // Lighthouse on the built site, mobile and desktop, using the installed Chrome.
 // Usage: node scripts/lighthouse.mjs [--mobile] [--runs=3] [--url=https://site] [path ...]   (reports go to lighthouse/)
-// With --url a deployed site is measured instead of the local build.
+// With --url a deployed site is measured instead of the local build. --all adds best practices and SEO.
 // With more than one run, the median of each measure is reported too.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +14,7 @@ const out = fileURLToPath(new URL('../lighthouse/', import.meta.url));
 mkdirSync(out, { recursive: true });
 const args = process.argv.slice(2);
 const runs = Number(args.find((a) => a.startsWith('--runs='))?.slice(7) ?? 1);
+const categories = args.includes('--all') ? ['performance', 'accessibility', 'best-practices', 'seo'] : ['performance', 'accessibility'];
 const forms = args.includes('--mobile') ? ['mobile'] : ['mobile', 'desktop'];
 const wanted = args.filter((a) => !a.startsWith('--'));
 const paths = wanted.length ? wanted : ['/', '/insights', '/map', '/shortlist'];
@@ -35,7 +36,7 @@ for (const path of paths) {
     try {
       const result = await lighthouse(
         base + path,
-        { port: chrome.port, output: 'html', onlyCategories: ['performance', 'accessibility'], logLevel: 'error' },
+        { port: chrome.port, output: 'html', onlyCategories: categories, logLevel: 'error' },
         form === 'desktop' ? desktopConfig : undefined,
       );
       const { lhr, report } = result;
@@ -54,6 +55,7 @@ for (const path of paths) {
         tbtMs: Math.round(raw('total-blocking-time')),
         performance: score('performance'),
         accessibility: score('accessibility'),
+        ...(categories.length > 2 ? { bestPractices: score('best-practices'), seo: score('seo') } : {}),
         FCP: metric('first-contentful-paint'),
         LCP: metric('largest-contentful-paint'),
         TBT: metric('total-blocking-time'),

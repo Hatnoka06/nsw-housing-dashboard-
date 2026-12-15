@@ -5,7 +5,7 @@ Branch `redesign/lotline`. Commit after each phase. Never push. Never touch the 
 
 ## Phases
 
-NEXT: P12 harden/optimize: full e2e matrix, Lighthouse (compare with lighthouse/summary-default.json), device matrix, fill content/caseStudyResults.ts, then FINAL_REPORT.md and stop.
+NEXT: Release (owner-approved): push branch, Vercel preview smoke test, PR, merge commit, production smoke test, README and repo settings, tag v2.0.0 and release. gh needs `gh auth login` first.
 
 Addendums 1–4 (REDESIGN_BRIEF.md) were added after P4. Later wins: Addendum 3 replaces every colour rule (two quiet + one loud).
 The owner's scope note keeps the 12-phase plan, data rules, tests, device matrix and DoD; new work slots into it.
@@ -28,7 +28,7 @@ The owner's scope note keeps the 12-phase plan, data rules, tests, device matrix
 - [x] P10b Method field notebook + Data coverage chart; Case study page (/case-study) with Analysis section
 - [x] P10c Signature craft: Paper-cut Sydney, kinetic width type, peel the corner, ink preloader, 404, plate turn; Explore wall last
 - [x] P11 Remaining signature motion
-- [ ] P12 Harden, optimize, audit, polish, full device matrix (after an independent subagent critique)
+- [x] P12 Harden, optimize, audit, polish, full device matrix (after an independent subagent critique)
 
 ## Baseline (before any change, commit 42b1a58)
 
@@ -320,3 +320,21 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
   credit (licence attribution text). Left for v2: Method title block (m9), unlike-for-like note in Compare (m5),
   on-the-spot basis note for postcode prices (m6), off-scale chart font sizes (m8), inline term/n buttons under 44px
   (inline text is exempt under WCAG 2.5.8).
+- D62 Phone Filters button (full e2e, iPhone): a tap right after a scroll could be lost on WebKit. The observer's "park"
+  update, queued by the scroll, committed between pointerdown and click, so the click landed on the section. The
+  park/float answer now settles for 120 ms and waits while a press on the button is in progress. 16/16 repeats pass.
+- D63 Lighthouse (P12): desktop layout shift was 0.29 on every page (the footer sat on screen while data loaded, then
+  moved); the page body is now at least a screen tall (CLS 0 to 0.005, desktop 95–98). On "/" the loading screen is the
+  hero's own field and question, so nothing moves when data arrives. The Atlas's dimmed steps go from 0.55 to 0.8
+  opacity (4.92:1). Mobile performance (61–79) stays below the baseline (71–98): the largest paint now waits for the
+  408 KB suburb file, which the local preview sends uncompressed; production is measured after deploy and its numbers go
+  in the Case study. The Lighthouse script gains `--all` (best practices and SEO) for that table.
+- D64 Screenshots: the pre-redesign images move to docs/images/before/; docs/images/ holds the new desktop, iPad and phone
+  shots. README "GIFs" are stills: ffmpeg is not installed.
+- D65 Release: the owner approved pushing once the Definition of Done passes and FINAL_REPORT.md is committed (normal
+  push, PR, merge commit, tag v2.0.0, release). `gh` is not logged in on this machine, so the steps that need it wait for
+  `gh auth login`.
+
+- D66 `check:build` was stale: its file list predated the photos, plates and case-study images, and it looked for the
+  Inter font replaced in P2. The list now names those asset folders by pattern and the check looks for Archivo. The
+  property-data checks and size budgets are unchanged (first-load JS 239.8 KB of 250 KB).

@@ -26,6 +26,12 @@ const expected = [
   /^(favicon\.svg|apple-touch-icon\.png|icon-(192|512)\.png|og\.png|manifest\.webmanifest)$/,
   /^assets\/[\w.-]+\.(js|css|woff2)$/,
   /^data\/(suburbs|meta|amenities)\.json$/,
+  // Assets added in P4b and P10b (no sale data): licence-checked photos with their credits, drawn plates, and the
+  // Case study's screenshots.
+  /^photos\/credits\.json$/,
+  /^photos\/[a-z0-9-]+\/[\w-]+\.(avif|webp|jpg)$/,
+  /^plates\/([a-z0-9-]+\.svg|index\.json)$/,
+  /^case-study\/[\w-]+\.(webp|jpg|png|svg)$/,
 ];
 for (const file of files) if (!expected.some((re) => re.test(file))) failures.push(`unexpected file: ${file}`);
 
@@ -75,7 +81,7 @@ for (const name of ['Finder', 'ScatterCard']) {
 const worker = files.find((f) => /^assets\/suburbs\.worker-[\w-]+\.js$/.test(f));
 if (worker) visit(worker);
 else failures.push('data worker not found, first load size is incomplete');
-const font = files.find((f) => /^assets\/inter-latin-wght-normal-[\w-]+\.woff2$/.test(f));
+const font = files.find((f) => /^assets\/archivo-latin-wdth-normal-[\w-]+\.woff2$/.test(f));
 if (font) first.add(font);
 
 let total = 0;
@@ -102,7 +108,7 @@ for (const words of ['<h1>Method and data quality</h1>', 'Location data: NSW gov
   if (!methodPage.includes(words)) failures.push(`method.html is missing "${words}"`);
 }
 if (methodPage.includes('%BASE_URL%') || html.includes('%BASE_URL%')) failures.push('a base path placeholder was not filled in');
-if (!/rel="preload"[^>]*inter-latin[^>]*as="font"/.test(methodPage) || !methodPage.includes('font-display:block')) {
+if (!/rel="preload"[^>]*archivo-latin[^>]*as="font"/.test(methodPage) || !methodPage.includes('font-display:block')) {
   failures.push('method.html does not load its font before drawing text');
 }
 const entryScript = html.match(/<script type="module" crossorigin src="([^"]+)">/)?.[1];

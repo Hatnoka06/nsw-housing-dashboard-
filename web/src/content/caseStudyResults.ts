@@ -10,8 +10,11 @@ export interface Results {
 
 export const RESULTS: Results = {
   lighthouse: null,
-  unitTests: null,
-  e2eTests: null,
-  devices: null,
-  firstLoadKb: null,
+  // Final gate before release (P12): vitest, and Playwright across five device projects (tests that do not apply to
+  // a device skip there).
+  unitTests: 311,
+  e2eTests: 245,
+  devices: ['an Android phone', 'an iPhone (WebKit)', 'an iPad in both orientations', 'a desktop browser'],
+  // First-load JavaScript on the Finder route, gzipped (scripts/check-build.mjs).
+  firstLoadKb: 240,
 };
