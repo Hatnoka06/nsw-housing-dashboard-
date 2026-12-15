@@ -306,6 +306,43 @@ export default function Method() {
               value is assumed.
             </dd>
           </div>
+          <div className="mt-3">
+            <dt className="font-semibold">Yield lines on price against rent</dt>
+            <dd className="text-muted">
+              Gross yield before costs is 52 × weekly rent ÷ price, so every yield is a straight line on a chart of price against
+              rent. A suburb above the 4% line earns more than 4% before costs. Only a price and a rent that are both shown (each
+              with enough sales or bonds) are plotted; a yield flagged as suspect or prestige is drawn faint.
+            </dd>
+          </div>
+          <div className="mt-3">
+            <dt className="font-semibold">Funnel bands ("small samples swing wildly")</dt>
+            <dd className="text-muted">
+              The band at sample size n is the NSW centre (weighted by n) ± z × √(τ² + k/n), with z = 1.96 (95%) and 3.09 (99.8%).
+              For resale gain, k comes from the spread inside each suburb: σ = (p75 − p25) ÷ 1.349, pooled as the median over
+              suburbs, and k = (1.2533 σ)², the variance of a median of n draws. For yield there is no per-sale spread, so k and τ²
+              are fitted by least squares of squared distances from the centre on 1/n. τ² is the real spread between suburbs.
+              Limits: sales are not independent draws, and the bands start at the minimum sample because smaller figures are not
+              shown.
+            </dd>
+          </div>
+          <div className="mt-3">
+            <dt className="font-semibold">Distance from the Sydney CBD and the price line</dt>
+            <dd className="text-muted">
+              Straight-line distance from Town Hall to the suburb point. The line is a LOESS (local linear, tricube weights, span
+              0.4) on log price: it describes these suburbs and is not a forecast. "Halves every N km" comes from a log-linear fit
+              within 80 km and is only stated when that fit explains at least 30% of the variation (R² ≥ 0.3) and slopes down.
+              Rural homes and rural-centroid points are left out.
+            </dd>
+          </div>
+          <div className="mt-3">
+            <dt className="font-semibold">The yield and growth frontier</dt>
+            <dd className="text-muted">
+              The suburbs that no other eligible suburb beats on both gross yield before costs and annual resale gain. Eligible
+              means a rankable yield and a rank-eligible resale gain of high reliability (100 or more resale pairs, no unstable
+              flag), with a price within the budget when one is set. Being on the frontier is a description of past figures, not a
+              recommendation.
+            </dd>
+          </div>
         </dl>
       </Section>
 

@@ -1,3 +1,16 @@
+- D42 Atlas nearest-dot search is a linear scan over ~3,000 points (< 0.1 ms a pointer move) instead of a quadtree: no new
+  dependency, same behaviour. Atlas layouts: geography, price ladder (lanes by type), yield × gain, evidence (sales behind the
+  price, lanes by reliability). Missing or below-minimum figures go to a labelled tray, never to 0. Phone: shorter sticky
+  Atlas on top; the step trigger line sits below it (72% down) so a step never changes behind the Atlas.
+- D43 Funnel bands: centre ± z·√(τ² + k/n). Resale gain takes k from the pooled within-suburb IQR (σ = IQR/1.349, k =
+  (1.2533σ)²) because a regression on 1/n gave k = 0 (flat bands that teach nothing); yield has no per-sale spread, so k and
+  τ² are fitted on 1/n. Only shown figures (n ≥ 20) are used. Distance decay claims "halves every N km" only when R² ≥ 0.3
+  within 80 km (houses yes, about 40 km statewide; units no). Frontier eligibility = rankable yield + rank-eligible gain of
+  high reliability (n ≥ 100, not unstable). Hover on the new charts is a native title per mark plus the data table (v2:
+  shared tap readout).
+- D44 The Insights Map zoom story (Addendum 2 §4) moves to P10: it needs the MapLibre view P10 rebuilds.
+- D45 KPIs are one ruled plate: the median typical price dominates (sized to its column by container query), the other four
+  run beside it as a ruled ledger with n and the NSW comparison. Icons dropped (decoration).
 # Lotline redesign: plan
 
 Resume with: "read web/PLAN.md and continue". The brief is `web/REDESIGN_BRIEF.md` (re-read it after any compaction).
@@ -5,7 +18,7 @@ Branch `redesign/lotline`. Commit after each phase. Never push. Never touch the 
 
 ## Phases
 
-NEXT: P8 Rent vs buy (cumulative lines, break-even peg, tornado, scrub the years), in the escalation language (chapters, ruled plates, drafting controls). Between phases: resume photo fetch, then plate builder.
+NEXT: plate builder (assets, between phases) → P10 Map (harbour ramp, size-by-n, bivariate, Pond ripple, Value hotspots) + the Insights Map zoom story moved from P9 → full e2e matrix.
 
 Addendums 1–4 (REDESIGN_BRIEF.md) were added after P4. Later wins: Addendum 3 replaces every colour rule (two quiet + one loud).
 The owner's scope note keeps the 12-phase plan, data rules, tests, device matrix and DoD; new work slots into it.
@@ -22,8 +35,8 @@ The owner's scope note keeps the 12-phase plan, data rules, tests, device matrix
 - [x] P5 Finder: budget ladder + ECDF "Share of NSW you can afford", results, iPad master–detail, POUR, narrator panel
 - [x] P6 Suburb: fingerprint, Sunset scroll + Ink reveal, Follow text, "Against its neighbours", "Where the money goes"
 - [x] P7 Compare: aligned dot plots (shapes ●○■□ + A–D), diverging diff, Spread + Flip, Trace over, waterfall
-- [ ] P8 Rent vs buy: cumulative lines, break-even peg, tornado, Scrub the years
-- [ ] P9 Insights: Atlas scrollytelling, Map zoom story, price vs rent isolines, funnel plot, distance decay, frontier
+- [x] P8 Rent vs buy: cumulative lines, break-even peg, tornado, Scrub the years
+- [x] P9 Insights: Atlas scrollytelling, price vs rent isolines, funnel plot, distance decay, frontier (Map zoom story → P10, D44)
 - [ ] P10 Map: harbour ramp, size-by-n, bivariate (lightness × size), Pond ripple, Value hotspots
 - [ ] P10b Method field notebook + Data coverage chart; Case study page (/case-study) with Analysis section
 - [ ] P10c Signature craft: Paper-cut Sydney, kinetic width type, peel the corner, ink preloader, 404, plate turn; Explore wall last
@@ -201,3 +214,13 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
   accessible name and a footnote; Archivo 87.5%; shortlist peg icon-only off the phone (aria-label + tooltip).
 - D38 Phone hero dark block: credits.json (holds the LQIPs) is preloaded from index.html on Finder/Suburb/Compare, kept in a
   module cache so later mounts paint the LQIP on the first frame, and the hero's backing is paper, not field.
+- D39 Rent vs buy (P8): answer first as a field chapter with the gap as the one mega figure; assumptions beside the lines
+  (5/7 tablet, 4/8 desktop, the chart sticky while the long inputs scroll; a disclosure on phone); tornado chapter; market
+  context and caveats last. The recharts line chart is replaced by a d3/SVG chart (recharts now unused in the app).
+- D40 Gap fill diverging pair: solid ink-data tint where buying is ahead, ink-data-soft hatch where renting is ahead, so
+  direction never rests on colour. Break-even = the loud peg on the year axis with a loud-text hairline. Scrub: the fill is
+  clipped to the scrubbed year and a label rides it; a "Scrub the years" range gives the same to keyboards (aria-valuetext),
+  and the text under it is not a live region (it would chatter on mouse move).
+- D41 Tornado steps (one each way, others held): price and rent ±10%; mortgage rate ±0.5 pt; price growth, rent growth,
+  return, purchase costs ±1 pt; deposit ±5 pt; ownership costs ±0.25 pt. A step "flips it" when the winner changes (ties
+  under $1 are not flips). The flipping bar's label is loud-text: it is the decision's signature fact.

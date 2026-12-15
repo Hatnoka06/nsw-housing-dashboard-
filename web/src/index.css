@@ -4005,3 +4005,368 @@ html.motion-off .sketch-flip-page {
     }
   }
 }
+
+@layer components {
+  .rvb-page > .chapter {
+    border-top: 1px solid var(--text);
+  }
+
+  .rvb-answer {
+    container-type: inline-size;
+  }
+
+  /* "$106,539" is about six ems wide: as large as the scale allows, never wider than the column. */
+  .rvb-mega {
+    font-size: min(var(--fs-mega), 15cqi);
+  }
+
+  .rvb-figure {
+    font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+    font-stretch: 112%;
+    font-weight: 780;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rvb-ledger > div {
+    border-top: 1.5px solid currentColor;
+    padding-top: 0.75rem;
+  }
+
+  .on-field .rvb-muted,
+  .on-field .rvb-ledger ul {
+    color: var(--on-field-muted);
+  }
+
+  /* Assumptions beside the lines on a tablet and up: 5/7, then 4/8 on desktop. */
+  .rvb-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 40rem) {
+    .rvb-spread {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .rvb-spread {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    }
+
+    /* The inputs run long; the chart stays in view while they are edited. */
+    .rvb-spread > .min-w-0 {
+      position: sticky;
+      top: 5rem;
+      align-self: start;
+    }
+  }
+
+  .rvb-details > summary {
+    list-style: none;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .rvb-details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* This chapter needs the full width for inputs 4 / chart 8: its heading and note run above. */
+  #lines .spread-margin {
+    position: static;
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.5rem;
+  }
+
+  #lines .spread-margin .margin-col-note {
+    max-width: 48ch;
+  }
+
+  #lines .spread-body {
+    grid-column: 1 / -1;
+  }
+
+  .scrub {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .scrub-input {
+    width: 100%;
+    min-height: 2.75rem;
+    accent-color: var(--loud);
+  }
+
+  .rvb-chart {
+    cursor: crosshair;
+  }
+}
+
+@layer components {
+  /* ---- The Atlas ------------------------------------------------------------------------ */
+  :root {
+    --atlas-dot: #8fb8b4;
+  }
+
+  .atlas-story-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  /* Phone: the Atlas sits on top while the steps scroll under it. */
+  .atlas-sticky {
+    position: sticky;
+    top: 3.5rem;
+    z-index: 2;
+    background: var(--field);
+    padding-bottom: 0.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .atlas-story-grid {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: 2rem;
+    }
+
+    .atlas-sticky {
+      top: 5rem;
+      align-self: start;
+    }
+  }
+
+  .atlas-steps {
+    display: grid;
+    gap: 40svh;
+    padding-block: 10svh 30svh;
+  }
+
+  @media (max-width: 63.99rem) {
+    .atlas-sticky .atlas-foot {
+      margin-top: 0.25rem;
+      font-size: 0.8125rem;
+    }
+
+    .atlas-sticky .atlas-legend .text-muted {
+      display: none;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .atlas-steps {
+      gap: 55svh;
+      padding-block: 20svh 40svh;
+    }
+  }
+
+  .atlas-step {
+    border-top: 1.5px solid var(--on-field-muted);
+    padding-top: 0.75rem;
+    opacity: 0.55;
+    transition: opacity var(--dur-base, 200ms) var(--ease-out, ease-out);
+  }
+
+  .atlas-step.is-active {
+    opacity: 1;
+    border-top-color: var(--on-field);
+  }
+
+  .atlas-step-title {
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    font-stretch: 112%;
+    font-weight: 760;
+    line-height: 1.1;
+  }
+
+  .atlas-here {
+    border-left: 3px solid var(--loud);
+    padding-left: 0.75rem;
+    font-weight: 600;
+  }
+
+  .atlas-canvas {
+    display: block;
+    cursor: crosshair;
+  }
+
+  .atlas-canvas:focus-visible {
+    outline: 2px solid var(--loud);
+    outline-offset: 2px;
+  }
+
+  .atlas-readout {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    gap: 0.15rem;
+    max-width: 280px;
+    padding: 0.4rem 0.6rem;
+    background: var(--sheet);
+    color: var(--text);
+    border: 1px solid var(--text);
+    font-size: 0.6875rem;
+    pointer-events: none;
+  }
+
+  .atlas-readout-dock {
+    position: static;
+    max-width: none;
+    margin-top: 0.5rem;
+  }
+
+  .atlas-readout-name {
+    font-family: var(--font-sans, inherit);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    font-stretch: 112%;
+  }
+
+  .atlas-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .on-field .atlas-legend,
+  .on-field .atlas-foot .text-muted {
+    color: var(--on-field-muted);
+  }
+
+  .atlas-list {
+    background: var(--sheet);
+    color: var(--text);
+    padding: 0.5rem;
+  }
+
+  /* ---- Analysis: asymmetric 8/4 rhythm on desktop --------------------------------------- */
+  .analysis-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  /* A chart drawn at a wider width must not hold its track open when the screen narrows. */
+  .analysis-grid > * {
+    min-width: 0;
+  }
+
+  @media (min-width: 75rem) {
+    .analysis-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .analysis-grid > .span-8 {
+      grid-column: span 8;
+    }
+
+    .analysis-grid > .span-4 {
+      grid-column: span 4;
+    }
+  }
+
+  #analysis .spread-margin {
+    position: static;
+    grid-column: 1 / -1;
+  }
+
+  #analysis .spread-body {
+    grid-column: 1 / -1;
+  }
+}
+
+@layer components {
+  .kpi-plate {
+    border-top: 1.5px solid var(--text);
+    border-bottom: 1px solid var(--text);
+    padding-block: 1rem;
+  }
+
+  .kpi-plate-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .kpi-lead {
+    container-type: inline-size;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  /* "$882,500" is about six ems wide at this width axis: never wider than its column. */
+  .kpi-lead-value {
+    font-size: min(6rem, 15.5cqi);
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0 1rem;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .kpi-row:last-child {
+    border-bottom: 0;
+  }
+
+  .kpi-row-label {
+    font-weight: 600;
+  }
+
+  .kpi-row-value {
+    font-size: 1.5rem;
+    font-weight: 780;
+    font-stretch: 112%;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .kpi-row-context {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 64rem) {
+    .kpi-plate-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-auto-flow: dense;
+      column-gap: 2.5rem;
+    }
+
+    .kpi-lead {
+      grid-row: span 4;
+      border-bottom: 0;
+      border-right: 1px solid var(--line-strong);
+      padding-right: 2rem;
+    }
+
+    .kpi-row {
+      grid-column: 2;
+    }
+  }
+}
+
+@layer components {
+  /* Grid items that hold charts never widen their track to an old drawing width. */
+  .spread > *,
+  .atlas-story-grid > *,
+  .rvb-spread > * {
+    min-width: 0;
+  }
+}

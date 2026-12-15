@@ -47,3 +47,25 @@ test('compare: pages flip on narrow screens and spread on wide ones', async ({ p
     await expect(flip.getByRole('article')).toHaveAttribute('aria-label', 'D: Dubbo');
   }
 });
+
+test('rent vs buy: answer first, break-even peg, scrub the years and what would flip it', async ({ page }) => {
+  await page.goto('/rent-vs-buy?suburb=parramatta-2150-unit');
+  await expect(page.getByRole('heading', { level: 1, name: 'Rent or buy?' })).toBeVisible();
+  await expect(page.getByText(/comes out \$[\d,]+ ahead on/)).toBeVisible();
+  const lines = page.locator('#lines');
+  await expect(lines.getByTestId('takeaway')).toContainText(/After \d+ years (buying|renting) is \$[\d,]+ ahead/);
+  await expect(lines.locator('.rvb-peg')).toHaveCount(1);
+  const scrub = page.getByRole('slider', { name: 'Scrub the years' });
+  await scrub.focus();
+  await scrub.press('Home');
+  await scrub.press('ArrowRight');
+  await scrub.press('ArrowRight');
+  await expect(scrub).toHaveAttribute('aria-valuetext', /^Year 2: /);
+  await expect(page.getByTestId('scrub-text')).toHaveText(/^Year 2: /);
+  const flip = page.locator('#flip');
+  await expect(flip.getByTestId('takeaway')).toContainText('For Parramatta at $610,000 and $700 a week');
+  // At the break-even year the result is close to a tie, so one step must flip it and be named.
+  await page.goto('/rent-vs-buy?suburb=parramatta-2150-unit&h=4');
+  await expect(page.locator('#flip').getByTestId('takeaway')).toContainText(/would flip it/);
+  await expect(page.locator('#flip svg[data-chart]')).toContainText('flips it');
+});

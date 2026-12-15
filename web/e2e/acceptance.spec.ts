@@ -22,6 +22,11 @@ const CHARTS = [
   'Highest resale gain',
   'Most room under budget',
   'Highest combined score',
+  // Addendum 4, charts 1–4 (P9).
+  'Price against rent, with yield lines',
+  'Yield or growth? The best of both',
+  'Small samples swing wildly',
+  'How far you go for your budget',
 ];
 
 test('postcode label, price basis tooltip and share warning', async ({ page, isMobile }) => {
@@ -85,7 +90,7 @@ test.describe('desktop', () => {
     await drawEverything(page);
     for (const title of CHARTS) await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await expect(page.locator('[data-kpi]')).toHaveCount(5);
-    await expect(page.locator('svg[data-chart]')).toHaveCount(10);
+    await expect(page.locator('svg[data-chart]')).toHaveCount(14);
     await page.evaluate(() => ((window as unknown as { stayed: boolean }).stayed = true));
     const before = await takeaways(page);
     const kpiBefore = await page.locator('[data-kpi="price"]').innerText();

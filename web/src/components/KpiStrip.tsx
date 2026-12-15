@@ -1,13 +1,10 @@
-import { Building2, CircleDollarSign, Percent, Scale, TrendingUp, type LucideIcon } from 'lucide-react';
 import { formatDecimal, formatInt, formatPct, formatPrice } from '../lib/format';
 import type { Kpi, Kpis } from '../lib/insights';
 import { BigNumber } from './BigNumber';
-import { Card } from './Card';
 
 interface Tile {
   key: string;
   label: string;
-  icon: LucideIcon;
   value: number | null;
   show: (v: number) => string;
   context: string;
@@ -29,7 +26,6 @@ export function KpiStrip({ kpis }: { kpis: Kpis }) {
     {
       key: 'count',
       label: 'Suburbs in view',
-      icon: Building2,
       value: kpis.count,
       show: (v) => formatInt(v),
       context: `n=${formatInt(kpis.count)} of ${formatInt(kpis.total)}`,
@@ -38,7 +34,6 @@ export function KpiStrip({ kpis }: { kpis: Kpis }) {
     {
       key: 'price',
       label: 'Median typical price',
-      icon: CircleDollarSign,
       value: kpis.price.value,
       show: formatPrice,
       context: from(kpis.price.n),
@@ -47,7 +42,6 @@ export function KpiStrip({ kpis }: { kpis: Kpis }) {
     {
       key: 'yield',
       label: 'Median gross yield (before costs)',
-      icon: Percent,
       value: kpis.yield.value,
       show: (v) => formatPct(v),
       context: from(kpis.yield.n),
@@ -56,7 +50,6 @@ export function KpiStrip({ kpis }: { kpis: Kpis }) {
     {
       key: 'gain',
       label: 'Median annual resale gain',
-      icon: TrendingUp,
       value: kpis.gain.value,
       show: (v) => formatPct(v),
       context: from(kpis.gain.n),
@@ -65,32 +58,38 @@ export function KpiStrip({ kpis }: { kpis: Kpis }) {
     {
       key: 'ptr',
       label: 'Median price to rent',
-      icon: Scale,
       value: kpis.ptr.value,
       show: (v) => formatDecimal(v),
       context: from(kpis.ptr.n),
       delta: delta(kpis.ptr, (d) => d.toFixed(1)),
     },
   ];
+  // One ruled plate: the typical price dominates; the rest run beside it as a ledger.
+  const lead = tiles.find((t) => t.key === 'price')!;
+  const rest = tiles.filter((t) => t.key !== 'price');
+  const value = (t: Tile, cls: string) => (
+    <p className={cls}>{t.value === null ? <span className="text-base text-muted">Not available</span> : <BigNumber value={t.value} format={t.show} />}</p>
+  );
   return (
-    <ul className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:gap-5 xl:grid-cols-[repeat(5,minmax(0,1fr))]" aria-label="Key figures">
-      {tiles.map((t) => (
-        <li key={t.key} className="grid" data-kpi={t.key}>
-          <Card label={t.label} className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-start justify-between gap-1">
-              <span className="grid size-9 place-items-center rounded-full bg-tint text-ink">
-                <t.icon size={18} aria-hidden="true" />
-              </span>
-              {t.delta && <span className="badge">{t.delta}</span>}
-            </div>
-            <p className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              {t.value === null ? <span className="text-base text-muted">Not available</span> : <BigNumber value={t.value} format={t.show} />}
-            </p>
-            <p className="text-sm font-semibold">{t.label}</p>
-            <p className="text-xs text-muted">{t.context}</p>
-          </Card>
+    <section className="kpi-plate" aria-label="Key figures">
+      <ul className="kpi-plate-grid">
+        <li className="kpi-lead" data-kpi={lead.key}>
+          <p className="mono-label">{lead.label}</p>
+          {value(lead, 'kpi-lead-value')}
+          <p className="code">{lead.context}</p>
+          {lead.delta && <p className="code kpi-delta">{lead.delta}</p>}
         </li>
-      ))}
-    </ul>
+        {rest.map((t) => (
+          <li key={t.key} className="kpi-row" data-kpi={t.key}>
+            <p className="kpi-row-label">{t.label}</p>
+            {value(t, 'kpi-row-value')}
+            <p className="code text-muted kpi-row-context">
+              {t.context}
+              {t.delta && <span className="kpi-delta"> · {t.delta}</span>}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

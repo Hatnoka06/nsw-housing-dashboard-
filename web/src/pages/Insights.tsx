@@ -1,13 +1,15 @@
 import { LayoutList } from 'lucide-react';
-import { lazy, useCallback, useMemo } from 'react';
+import { lazy, Suspense, useCallback, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { CopyLink } from '../components/CopyLink';
 import { FilterBar } from '../components/filters/FilterBar';
 import { KpiStrip } from '../components/KpiStrip';
+import { Chapter } from '../components/Chapter';
 import { LazyMount } from '../components/LazyMount';
 import { PageHeader } from '../components/PageHeader';
 import { PostcodeNote } from '../components/PostcodeNote';
 import { ViewTable } from '../components/ViewTable';
+import { useCurrentSuburb } from '../hooks/useCurrentSuburb';
 import { useData } from '../hooks/useData';
 import { useFilteredView, useFilters } from '../hooks/useFilters';
 import { useTitle } from '../hooks/useTitle';
@@ -22,15 +24,23 @@ const AreaCard = lazy(() => import('../components/charts/AreaCard'));
 const PairCard = lazy(() => import('../components/charts/PairCard'));
 const ReliabilityCard = lazy(() => import('../components/charts/ReliabilityCard'));
 const TopListsCard = lazy(() => import('../components/charts/TopListsCard'));
+const AtlasStory = lazy(() => import('../components/atlas/AtlasStory'));
+const IsolinesCard = lazy(() => import('../components/charts/IsolinesCard'));
+const FunnelCard = lazy(() => import('../components/charts/FunnelCard'));
+const DecayCard = lazy(() => import('../components/charts/DecayCard'));
+const FrontierCard = lazy(() => import('../components/charts/FrontierCard'));
 
 export default function Insights() {
-  const { meta, suburbs } = useData();
+  const { meta, suburbs, byId } = useData();
+  const [currentId] = useCurrentSuburb();
+  const current = currentId ? (byId.get(currentId) ?? null) : null;
   const { filters, change, reset } = useFilters();
   const shared = useFilteredView(filters);
   const { view, applied } = shared;
   const [params] = useSearchParams();
   const figures = useMemo(() => kpis(view, suburbs, meta), [view, suburbs, meta]);
   const onBrush = useCallback((brush: Brush | null) => change({ brush }), [change]);
+  const lit = useMemo(() => new Set(view.rows.map((r) => r.id)), [view.rows]);
   useTitle('Insights');
 
   return (
@@ -48,6 +58,9 @@ export default function Insights() {
         }
       />
       <FilterBar filters={filters} change={change} reset={reset} shared={shared} />
+      <Suspense fallback={<div className="atlas-wait chapter on-field" style={{ minHeight: 560 }} aria-hidden="true" />}>
+        <AtlasStory rows={suburbs} lit={lit} meta={meta} current={current} />
+      </Suspense>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
         <KpiStrip kpis={figures} />
         <PostcodeNote className="px-1" />
@@ -76,6 +89,30 @@ export default function Insights() {
       <LazyMount height={420}>
         <ReliabilityCard view={view} />
       </LazyMount>
+      <Chapter id="analysis" mark="Analysis" title="Four ways to read the market" note="Derived charts are marked: each formula and its limits are on the Method page.">
+        <div className="analysis-grid">
+          <div className="span-8">
+            <LazyMount height={480}>
+              <IsolinesCard view={view} />
+            </LazyMount>
+          </div>
+          <div className="span-4">
+            <LazyMount height={480}>
+              <FrontierCard view={view} filters={applied} />
+            </LazyMount>
+          </div>
+          <div className="span-4">
+            <LazyMount height={480}>
+              <FunnelCard view={view} />
+            </LazyMount>
+          </div>
+          <div className="span-8">
+            <LazyMount height={420}>
+              <DecayCard view={view} />
+            </LazyMount>
+          </div>
+        </div>
+      </Chapter>
       <section aria-labelledby="tops-title" className="grid grid-cols-[minmax(0,1fr)] gap-3">
         <h2 id="tops-title" className="px-1">
           Top lists
