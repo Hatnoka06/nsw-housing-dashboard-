@@ -426,7 +426,8 @@ describe('method page prerender', () => {
     expect(html).toContain('<h1>Method and data quality</h1>');
     expect(text(html)).toContain('Location data: NSW government schools');
     expect(text(html)).toContain(meta.sources[0]!);
-    expect(html).toContain('role="combobox"');
+    // Search is a command palette opened from the top bar (Lotline P3).
+    expect(html).toContain('aria-label="Search suburbs"');
     // Nothing that depends on meta.json beyond the source names, so nothing can go stale.
     expect(text(html)).not.toContain('3,020');
     expect(text(html)).not.toContain('Time windows');

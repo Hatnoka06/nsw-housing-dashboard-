@@ -1,13 +1,27 @@
 import type { ReactNode } from 'react';
+import { useData } from '../hooks/useData';
+import { TitleBlock, type Cell } from './TitleBlock';
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+/** A page's title block, with the data window in it. */
+export function PageHeader({
+  title,
+  subtitle,
+  actions,
+  cells,
+  kicker,
+  children,
+}: {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  actions?: ReactNode;
+  cells?: Cell[];
+  kicker?: ReactNode;
+  children?: ReactNode;
+}) {
+  const { meta } = useData();
   return (
-    <header className="flex flex-wrap items-end justify-between gap-3 px-1">
-      <div className="min-w-0">
-        <h1>{title}</h1>
-        {subtitle && <p className="mt-1.5 max-w-3xl text-sm text-muted">{subtitle}</p>}
-      </div>
-      {actions && <div className="no-print flex flex-wrap gap-2">{actions}</div>}
-    </header>
+    <TitleBlock title={title} subtitle={subtitle} actions={actions} cells={cells} meta={meta} kicker={kicker}>
+      {children}
+    </TitleBlock>
   );
 }

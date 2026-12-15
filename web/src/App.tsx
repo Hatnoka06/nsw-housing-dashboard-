@@ -2,8 +2,10 @@ import { LazyMotion, MotionConfig } from 'framer-motion';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import { Layout } from './components/Layout';
+import { TitleBlock } from './components/TitleBlock';
 import { DataProvider } from './hooks/useData';
 import { buildDataset, DataError, loadDataset, type Dataset } from './lib/loadData';
+import { useMotionOffSetting } from './lib/motion';
 import type { Meta } from './types/data';
 
 const Finder = lazy(() => import('./pages/Finder'));
@@ -16,29 +18,34 @@ const RentVsBuy = lazy(() => import('./pages/RentVsBuy'));
 const Method = lazy(() => import('./pages/Method'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
-/** The same words as the placeholder in index.html, so the first paint does not jump. */
-const Loading = ({ text }: { text: string }) => (
-  <div className="sheet card min-h-[70vh]" role="status">
-    <h1>NSW Housing Dashboard</h1>
-    <p className="mt-2 max-w-2xl text-muted">
-      Screen New South Wales suburbs by budget and goal, with price, rent, gross yield, resale gains and the evidence behind
-      each number. Screening tool only, not financial advice.
-    </p>
-    <p className="mt-4 text-muted">{text}</p>
+/** The same words as the placeholder in index.html, with the real counts once meta.json is in. */
+const Loading = ({ text, meta }: { text: string; meta?: Meta | null }) => (
+  <div role="status" className="grid gap-4">
+    <TitleBlock
+      title="Which NSW suburbs fit your budget?"
+      meta={meta}
+      cells={meta ? [{ label: 'Suburbs', value: meta.counts.rows.toLocaleString('en-AU') }] : []}
+      subtitle={
+        <p>
+          Screen New South Wales suburbs by budget and goal, with price, rent, gross yield before costs, resale gains and the
+          number of sales behind each figure. Screening tool only, not financial advice.
+        </p>
+      }
+    />
+    <p className="code text-muted">{text}</p>
   </div>
 );
 
 export function LoadError({ error }: { error: DataError }) {
   return (
-    <div className="sheet card" role="alert">
-      <h1>The data could not be loaded</h1>
-      <p className="mt-2">{error.message}</p>
-      <ul className="mt-3 list-disc pl-5 font-mono text-sm">
+    <div role="alert" className="grid gap-4">
+      <TitleBlock title="The data could not be loaded" subtitle={<p>{error.message}</p>} />
+      <ul className="code grid gap-1">
         {error.details.map((d) => (
           <li key={d}>{d}</li>
         ))}
       </ul>
-      <p className="mt-3 text-sm text-muted">Nothing is shown rather than showing figures that may be wrong.</p>
+      <p className="text-sm text-muted">Nothing is shown rather than figures that may be wrong.</p>
     </div>
   );
 }
@@ -92,16 +99,17 @@ export default function App({ initial }: { initial?: Initial }) {
   // The same tree with or without suburbs, so the method page is never rebuilt.
   const view = data ?? (isMethod ? metaOnly : null);
   const MethodPage = initial?.Method ?? Method;
+  const motionOff = useMotionOffSetting();
 
   return (
     <LazyMotion features={motionFeatures} strict>
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={motionOff ? 'always' : 'user'}>
       <Layout meta={meta} suburbs={data?.suburbs} onNeedSuburbs={isMethod && !error ? want : undefined}>
         {error && !(isMethod && meta) ? (
           <LoadError error={error} />
         ) : view ? (
           <DataProvider value={view}>
-            <Suspense fallback={<Loading text="Loading page…" />}>
+            <Suspense fallback={<Loading text="Loading page…" meta={meta} />}>
               <Routes>
                 <Route path="/" element={<Finder />} />
                 <Route path="/insights" element={<Insights />} />
@@ -116,7 +124,7 @@ export default function App({ initial }: { initial?: Initial }) {
             </Suspense>
           </DataProvider>
         ) : (
-          <Loading text="Loading suburb data…" />
+          <Loading text="Loading suburb data…" meta={meta} />
         )}
       </Layout>
     </MotionConfig>

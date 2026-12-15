@@ -71,9 +71,10 @@ export function Tooltip({ text, children, label, hit = 'tip-inline' }: { text: s
 export function InfoTip({ text, label }: { text: string; label: string }) {
   return (
     <Tooltip text={text} label={label} hit="inline-flex min-h-6 min-w-6 items-center justify-center align-middle max-lg:min-h-11 max-lg:min-w-11 pointer-coarse:min-h-11 pointer-coarse:min-w-11">
-      <span aria-hidden="true" className="inline-grid size-4 place-items-center rounded-full border border-control text-[0.65rem]">
-        i
-      </span>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" className="text-muted">
+        <rect x="1.5" y="1.5" width="13" height="13" />
+        <path d="M8 7v5M8 4.25v1" strokeLinecap="square" />
+      </svg>
     </Tooltip>
   );
 }

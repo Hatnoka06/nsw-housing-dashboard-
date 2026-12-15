@@ -167,6 +167,7 @@ test.describe('desktop', () => {
 
   test('a donut slice filters the page and a chart exports as PNG', async ({ page }) => {
     await open(page, '/insights');
+    await drawEverything(page);
     await page.locator('#donut-title').scrollIntoViewIfNeeded();
     await page.getByRole('button', { name: /^Unit \d/ }).click();
     await expect(page).toHaveURL(/type=unit/);
@@ -203,7 +204,7 @@ test.describe('desktop', () => {
     await expect(card).toContainText('Typical price');
     await expect(card).toContainText('Annual resale gain');
     await card.getByRole('button', { name: 'Add to shortlist' }).click();
-    await expect(page.getByRole('link', { name: 'Shortlist, 1 suburbs' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Shortlist, 1 suburbs' })).toBeVisible();
     await page.screenshot({ path: 'e2e/screenshots/map-1440-popup.png' });
     await card.getByRole('link', { name: 'Open suburb' }).click();
     await expect(page.getByTestId('mini-map')).toBeAttached({ timeout: 20_000 }).catch(async () => {
@@ -269,13 +270,13 @@ test.describe('desktop', () => {
 });
 
 test.describe('phone', () => {
-  test.beforeEach(({}, info) => test.skip(info.project.name !== 'phone', 'phone layout'));
+  test.beforeEach(({ viewport }) => test.skip((viewport?.width ?? 0) >= 640, 'phone layout'));
 
   test('acceptance 10: bottom tab bar and filters as a bottom sheet', async ({ page }) => {
     await open(page, '/');
     const tabs = page.getByTestId('bottom-tabs');
     await expect(tabs).toBeVisible();
-    for (const name of ['Finder', 'Insights', 'Compare', 'Shortlist', 'More']) await expect(tabs.getByText(name)).toBeVisible();
+    for (const name of ['Finder', 'Insights', 'Map', 'Shortlist', 'More']) await expect(tabs.getByText(name)).toBeVisible();
     await expect(page.locator('aside nav')).toBeHidden();
     await expect(page.locator('#budget')).toHaveCount(0);
 
@@ -285,18 +286,19 @@ test.describe('phone', () => {
     const box = (await sheet.boundingBox())!;
     expect(Math.round(box.y + box.height)).toBeGreaterThanOrEqual(page.viewportSize()!.height - 1);
     await sheet.locator('#budget').fill('800000');
-    // Nothing changes until Apply.
+    await sheet.locator('#budget').blur();
+    // Nothing changes until the sheet's button, which says what the draft would show.
     await expect(page).not.toHaveURL(/budget=800000/);
-    await sheet.getByRole('button', { name: 'Apply' }).tap();
+    await sheet.getByRole('button', { name: /^Show [\d,]+ suburbs$/ }).tap();
     await expect(page).toHaveURL(/budget=800000/);
     await page.getByRole('button', { name: /^Filters/ }).tap();
     await sheet.getByRole('button', { name: 'Reset' }).tap();
-    await sheet.getByRole('button', { name: 'Apply' }).tap();
+    await sheet.getByRole('button', { name: /^Show [\d,]+ suburbs$/ }).tap();
     await expect(page).toHaveURL(/budget=1500000/);
 
     await tabs.getByRole('button', { name: 'More' }).tap();
-    await page.getByRole('dialog', { name: 'More' }).getByRole('link', { name: 'Map' }).tap();
-    await expect(page).toHaveURL(/\/map/);
+    await page.getByRole('dialog', { name: 'More' }).getByRole('link', { name: 'Compare' }).tap();
+    await expect(page).toHaveURL(/\/compare/);
   });
 
   test('acceptance 10: every chart can be used by touch', async ({ page }) => {

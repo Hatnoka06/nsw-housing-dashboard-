@@ -11,5 +11,5 @@ if (process.env.VERCEL) {
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const cli = fileURLToPath(new URL('../node_modules/@playwright/test/cli.js', import.meta.url));
-const result = spawnSync(process.execPath, [cli, 'test', 'overflow', '--project=phone'], { cwd: root, stdio: 'inherit' });
+const result = spawnSync(process.execPath, [cli, 'test', 'overflow', '--project=phone', '--project=desktop'], { cwd: root, stdio: 'inherit' });
 process.exit(result.status ?? 1);

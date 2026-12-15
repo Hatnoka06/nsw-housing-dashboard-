@@ -1,4 +1,5 @@
-// The build fails if any page can be scrolled sideways on a 375 px screen (@overflow).
+// The build fails if any page can be scrolled sideways on a 375 px screen (@overflow), or at
+// any width from a small phone to a wide desktop (@overflow sweep).
 import { drawEverything, expect, open, overflow, seedShortlist, test } from './helpers';
 
 const PAGES: [string, string][] = [
@@ -29,8 +30,8 @@ for (const [name, path] of PAGES) {
   });
 }
 
-test('@overflow filter sheet in Advanced mode has no horizontal overflow', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'The sheet only exists on a phone.');
+test('@overflow filter sheet in Advanced mode has no horizontal overflow', async ({ page, viewport }) => {
+  test.skip((viewport?.width ?? 0) >= 640, 'The sheet only exists on a phone.');
   await open(page, '/');
   await page.getByRole('button', { name: /^Filters \(\d+\)$/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Filters' });
@@ -40,3 +41,21 @@ test('@overflow filter sheet in Advanced mode has no horizontal overflow', async
   expect(await sheet.evaluate((el) => [...el.querySelectorAll('div')].map((d) => d.scrollWidth - d.clientWidth).filter((v) => v > 1))).toEqual([]);
   expect(await overflow(page)).toEqual({ extra: 0, offenders: [] });
 });
+
+const WIDTHS = [320, 375, 390, 430, 768, 820, 1024, 1180, 1366, 1440, 1920];
+
+for (const [name, path] of PAGES) {
+  test(`@overflow sweep ${name} at every width`, async ({ page }, info) => {
+    // A desktop browser, so the phone emulation's pinch zoom does not skew the larger widths.
+    test.skip(info.project.name !== 'desktop', 'one sweep is enough');
+    await seedShortlist(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, path);
+    await drawEverything(page);
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 900 });
+      // Charts measure their box after a resize, so give them a moment to settle.
+      await expect.poll(() => overflow(page), { message: `${name} at ${width}px`, timeout: 3000 }).toEqual({ extra: 0, offenders: [] });
+    }
+  });
+}

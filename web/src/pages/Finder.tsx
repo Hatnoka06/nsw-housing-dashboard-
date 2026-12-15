@@ -5,6 +5,7 @@ import { Card } from '../components/Card';
 import { CopyLink } from '../components/CopyLink';
 import { FilterBar } from '../components/filters/FilterBar';
 import { LazyMount } from '../components/LazyMount';
+import { Onboarding } from '../components/Onboarding';
 import { PageHeader } from '../components/PageHeader';
 import { PostcodeNote } from '../components/PostcodeNote';
 import { Pager } from '../components/Pager';
@@ -191,6 +192,7 @@ export default function Finder() {
         }
       />
 
+      <Onboarding filters={filters} change={change} />
       <FilterBar filters={filters} change={change} reset={reset} shared={shared} />
 
       <LazyMount height={420}>

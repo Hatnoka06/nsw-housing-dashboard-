@@ -12,7 +12,7 @@ export interface Preset {
 
 export type FilterMode = 'simple' | 'advanced';
 
-export const KEYS = { shortlist: 'shortlist', presets: 'filter-presets', mode: 'filter-mode' } as const;
+export const KEYS = { shortlist: 'shortlist', presets: 'filter-presets', mode: 'filter-mode', onboarded: 'onboarded' } as const;
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 

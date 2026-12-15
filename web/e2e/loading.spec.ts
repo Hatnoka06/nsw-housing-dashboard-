@@ -38,7 +38,10 @@ test('the app takes over the method page without moving or growing its top', asy
   expect(Math.abs(second.x - first.x)).toBeLessThan(2);
 });
 
-test('the largest paint on the method page happens before the app runs', async ({ page }) => {
+test('the largest paint on the method page happens before the app runs', async ({ page, browserName }) => {
+  // WebKit re-reports an unchanged paragraph as a new candidate once the app replaces it
+  // (same box, measured slightly larger), so this Chromium metric is checked in Chromium.
+  test.skip(browserName !== 'chromium', 'largest-contentful-paint is measured in Chromium');
   const SCRIPT_DELAY = 2500;
   // Hold the app back, so a paint made by it cannot be confused with the static one.
   await page.route(/\/assets\/.*\.js$/, async (route) => {
@@ -96,7 +99,7 @@ test('the method page still starts the app when opened in a background tab', asy
   await expect(page.getByRole('heading', { name: 'Time windows' })).toBeVisible();
 });
 
-test('the method page never fetches the suburbs or the map until asked', async ({ page, isMobile }) => {
+test('the method page never fetches the suburbs or the map until asked', async ({ page }) => {
   const seen = requests(page);
   await open(page, '/method');
   await expect(page.getByRole('heading', { name: 'Time windows' })).toBeVisible();
@@ -105,10 +108,9 @@ test('the method page never fetches the suburbs or the map until asked', async (
   expect(asked(seen, MAPLIBRE)).toBe(false);
   expect(asked(seen, /openfreemap/)).toBe(false);
 
-  // The search box is there, and fetches the data when used.
-  if (isMobile && page.viewportSize()!.width < 640) await page.getByRole('button', { name: 'Search suburbs' }).click();
-  const box = page.getByRole('combobox').filter({ visible: true }).first();
-  await box.click();
+  // The search palette is there, and fetches the data when used.
+  await page.getByRole('button', { name: 'Search suburbs' }).click();
+  const box = page.getByRole('combobox', { name: 'Search all suburbs by name or postcode' });
   await box.fill('castle hill');
   await page.getByRole('option', { name: /Castle Hill/ }).first().click();
   expect(asked(seen, SUBURBS)).toBe(true);

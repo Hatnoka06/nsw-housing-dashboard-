@@ -7,7 +7,7 @@ Branch `redesign/lotline`. Commit after each phase. Never push. Never touch the 
 
 - [x] P1 Critique and shape → PLAN.md, PRODUCT.md, DESIGN.md (device layouts per page)
 - [x] P2 Tokens, fonts, icons, motion primitives, contrast and validator tests
-- [ ] P3 Shell: sidebar, rail, bottom tabs, title blocks, command palette, trays, filter bar and phone sheet, onboarding strip
+- [x] P3 Shell: sidebar, rail, bottom tabs, title blocks, command palette, trays, filter bar and phone sheet, onboarding strip
 - [ ] P4 Shared components and chart kit (axes, tooltip/tap readout, legend, table view, export, takeaway, skeletons)
 - [ ] P5 Finder (budget ladder, results, iPad master–detail)
 - [ ] P6 Suburb page and fingerprint
@@ -96,3 +96,23 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
 - D8 The type scale is six steps (12/14/16/20/28/44); Tailwind's in-between sizes collapse onto them so no ad-hoc size can appear.
 - D9 The old glass `.glass` class becomes `.sheet` (drafting film) and the dialog's `.sheet` becomes `.drawer`; `lib/lowPower.ts`
   now answers "should the Atlas do less" (cores ≤4 or Save-Data) instead of turning blur off.
+- D10 Phone bottom tabs are Finder · Insights · Map · Shortlist · More (brief §5); Compare, Rent vs buy, Method and settings live
+  in the More sheet. Shortlist tray is hidden on phones because its tab already carries the count.
+- D11 Both navs (sidebar/rail and bottom tabs) are always rendered and switched by CSS at 640px, so the prerendered method page
+  matches the app at every width (rendering by `usePhone()` made the app replace the static top on phones).
+- D12 The LCP-before-app test runs in Chromium only: WebKit re-reports the unchanged paragraph (identical box) as a new, slightly
+  larger candidate after React replaces it. Lighthouse, the brief's metric, is Chromium.
+- D13 The width sweep (320–1920) runs in desktop Chromium; under phone emulation, resizing to 1440 leaves pinch-zoom state that
+  inflates scrollWidth with no element out of bounds. The 375 px phone gate still runs with phone emulation.
+- D14 Onboarding: two steps (budget presets, then goal with the real weights shown), on a bare `/` visit only, localStorage
+  `onboarded`; Skip or any change made through the filter bar ends it.
+- D15 The theme switch uses the plotter redraw (View Transition, clip-path scan with a wattle edge, 520 ms); without View
+  Transitions or with motion off the theme simply changes.
+
+## P3 notes
+- Verified: tsc, 235 unit tests, tells clean, build + overflow gate (phone 375 + width sweep 320–1920), e2e on phone, desktop,
+  WebKit iPhone 15, iPad Pro 11 portrait and landscape all pass. Screens checked at 390×844, 820×1180, 1180×820 (WebKit) and
+  1440×900 (Chrome), light and dark.
+- To do in P12: Method page still uses its prerendered plain header; convert to a title block with the prerender test.
+- e2e updated for brief-driven IA: tabs (Map replaces Compare), phone sheet button "Show N suburbs" (was "Apply"), search via the
+  palette trigger, shortlist tray is a button.

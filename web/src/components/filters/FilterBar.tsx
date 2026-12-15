@@ -1,9 +1,12 @@
-import { Bookmark, ChevronDown, RotateCcw, SlidersHorizontal, Trash2, X } from 'lucide-react';
-import { useState } from 'react';
+// One filter bar for Finder, Insights, Map and Compare (BUILD_SPEC 5.7). On a phone it becomes a
+// bottom sheet whose sticky button says how many suburbs the draft would show.
+import { ChevronDown, RotateCcw, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useData } from '../../hooks/useData';
 import type { SharedView } from '../../hooks/useFilters';
 import { useMedia, usePhone } from '../../hooks/useMedia';
 import {
+  applyFilters,
   chipsFor,
   DEFAULT_FILTERS,
   mostRestrictive,
@@ -16,7 +19,8 @@ import {
 } from '../../lib/filters';
 import { formatInt } from '../../lib/format';
 import { KEYS, parseMode, parsePresets, read, savePreset, write, type FilterMode, type Preset } from '../../lib/savedState';
-import { Card } from '../Card';
+import { Icon } from '../icons';
+import { Odometer } from '../Odometer';
 import { Sheet } from '../Sheet';
 import { FilterControls } from './FilterControls';
 import { Segmented } from './Inputs';
@@ -40,6 +44,21 @@ function useMode(): [FilterMode, (m: FilterMode) => void] {
   ];
 }
 
+/** Screen readers hear the count at most once a second while a slider moves. */
+function useThrottled(text: string, ms = 1000): string {
+  const [said, setSaid] = useState(text);
+  const last = useRef(0);
+  useEffect(() => {
+    const wait = Math.max(0, last.current + ms - Date.now());
+    const timer = window.setTimeout(() => {
+      last.current = Date.now();
+      setSaid(text);
+    }, wait);
+    return () => window.clearTimeout(timer);
+  }, [text, ms]);
+  return said;
+}
+
 function Presets({ filters, change }: { filters: Filters; change: (p: Partial<Filters>) => void }) {
   const [presets, setPresets] = useState<Preset[]>(() => parsePresets(read(KEYS.presets)));
   const [name, setName] = useState('');
@@ -49,10 +68,8 @@ function Presets({ filters, change }: { filters: Filters; change: (p: Partial<Fi
     setNote(write(KEYS.presets, next) ? '' : 'This browser would not save it; it lasts until you leave.');
   };
   return (
-    <details className="w-full rounded-sm border border-line px-3 py-1">
-      <summary className="disclosure flex cursor-pointer items-center gap-2 text-sm font-semibold">
-        <Bookmark size={15} aria-hidden="true" /> Saved filters ({presets.length})
-      </summary>
+    <details className="w-full border-t border-line pt-1">
+      <summary className="disclosure flex cursor-pointer items-center gap-2 text-sm font-semibold">Saved filters ({presets.length})</summary>
       <form
         className="flex flex-wrap gap-2 py-2"
         onSubmit={(e) => {
@@ -69,12 +86,12 @@ function Presets({ filters, change }: { filters: Filters; change: (p: Partial<Fi
       {note && <p className="pb-2 text-xs text-muted">{note}</p>}
       <ul className="flex flex-wrap gap-2 pb-2">
         {presets.map((p) => (
-          <li key={p.name} className="flex gap-1">
-            <button type="button" className="btn" onClick={() => change(parseFilters(new URLSearchParams(p.query)))}>
+          <li key={p.name} className="flex">
+            <button type="button" className="btn rounded-r-none" onClick={() => change(parseFilters(new URLSearchParams(p.query)))}>
               {p.name}
             </button>
-            <button type="button" className="btn !px-2" aria-label={`Delete saved filters ${p.name}`} onClick={() => store(presets.filter((x) => x.name !== p.name))}>
-              <Trash2 size={15} aria-hidden="true" />
+            <button type="button" className="btn -ml-px rounded-l-none" aria-label={`Delete saved filters ${p.name}`} onClick={() => store(presets.filter((x) => x.name !== p.name))}>
+              <Icon icon={Trash2} size={16} />
             </button>
           </li>
         ))}
@@ -94,23 +111,29 @@ export function FilterBar({
   reset: () => void;
   shared: SharedView;
 }) {
-  const { meta } = useData();
+  const { meta, suburbs } = useData();
   const phone = usePhone();
-  const desktop = useMedia('(min-width: 1024px)');
+  const roomy = useMedia('(min-width: 1024px)');
   const [mode, setMode] = useMode();
   const [expanded, setExpanded] = useState<boolean | null>(null);
   const [draft, setDraft] = useState<Filters | null>(null);
-  const { view, applied, amenities } = shared;
+  const { view, amenities } = shared;
   const chips = chipsFor(filters, meta, amenities?.stations);
   // The station chip should show while the station list is still loading.
   if (filters.nearStation && !amenities) {
     chips.push({ id: 'near', label: `Near ${filters.nearStation} station`, clear: { nearStation: null } });
   }
   const worst = view.rows.length === 0 ? mostRestrictive(view) : null;
-  // Open by default where there is room for it.
-  const open = expanded ?? desktop;
-  const count = `${formatInt(view.rows.length)} of ${formatInt(view.total)} suburbs`;
-  const modePills = (
+  const open = expanded ?? roomy;
+  const shown = view.rows.length;
+  const count = `${formatInt(shown)} of ${formatInt(view.total)} suburbs`;
+  const spoken = useThrottled(count);
+  // What the phone sheet would show if applied now.
+  const draftCount = useMemo(
+    () => (draft ? applyFilters(suburbs, draft, meta, amenities?.stations ?? undefined).rows.length : 0),
+    [draft, suburbs, meta, amenities],
+  );
+  const modeControl = (
     <Segmented<FilterMode>
       legend="Filter mode"
       options={[
@@ -124,38 +147,44 @@ export function FilterBar({
 
   return (
     <>
-      <Card lift={false} label="Filters" className="no-print relative z-20">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <p className="text-lg font-bold" aria-live="polite" data-testid="live-count">
-            {count}
+      <section aria-label="Filters" className="filter-bar sheet no-print">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+          <p data-testid="live-count">
+            <span className="figure text-2xl">
+              <Odometer value={shown} format={formatInt} />
+            </span>{' '}
+            <span className="text-sm text-muted">of {formatInt(view.total)} suburbs</span>
+          </p>
+          <p className="sr-only" aria-live="polite">
+            {spoken}
           </p>
           <div className="flex flex-wrap items-end gap-2">
-            {!phone && modePills}
+            {!phone && modeControl}
             {!phone && (
               <button type="button" className="btn" aria-expanded={open} onClick={() => setExpanded(!open)}>
-                <SlidersHorizontal size={16} aria-hidden="true" /> Filters
-                <ChevronDown size={16} aria-hidden="true" className={open ? 'rotate-180' : ''} />
+                <Icon icon={SlidersHorizontal} size={16} /> Filters
+                <Icon icon={ChevronDown} size={16} className={open ? 'rotate-180' : ''} />
               </button>
             )}
-            <button type="button" className="btn" onClick={reset}>
-              <RotateCcw size={15} aria-hidden="true" /> Reset
+            <button type="button" className="btn btn-ghost" onClick={reset}>
+              <Icon icon={RotateCcw} size={16} /> Reset
             </button>
           </div>
         </div>
 
         {!phone && open && (
-          <div className="mt-4 grid gap-4">
+          <div className="mt-5 grid gap-4 border-t border-line pt-5">
             <FilterControls filters={filters} change={change} mode={mode} />
             <Presets filters={filters} change={change} />
           </div>
         )}
 
         {chips.length > 0 && (
-          <ul className="mt-3 flex flex-wrap gap-2" aria-label="Active filters">
+          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Active filters">
             {chips.map((chip) => (
               <li key={chip.id}>
-                <button type="button" className="btn !text-xs" aria-label={`Remove filter: ${chip.label}`} onClick={() => change(chip.clear)}>
-                  {chip.label} <X size={14} aria-hidden="true" />
+                <button type="button" className="chip" aria-label={`Remove filter: ${chip.label}`} onClick={() => change(chip.clear)}>
+                  {chip.label} <Icon icon={X} size={14} />
                 </button>
               </li>
             ))}
@@ -165,7 +194,7 @@ export function FilterBar({
         {filters.nearStation && !amenities && <p className="mt-2 text-sm text-muted">Loading the station list…</p>}
 
         {view.hiddenTotal > 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted" data-testid="hidden-counts">
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 text-sm text-muted" data-testid="hidden-counts">
             <span>{formatInt(view.hiddenTotal)} more hidden to keep rankings reliable:</span>
             {QUALITY_IDS.filter((id) => view.hidden[id] > 0).map((id) => (
               <button key={id} type="button" className="link tap" onClick={() => change(INCLUDE[id])}>
@@ -176,14 +205,14 @@ export function FilterBar({
         )}
 
         {view.rows.length === 0 && (
-          <div role="status" className="mt-3 rounded-sm border border-line bg-solid p-4" data-testid="zero-result">
-            <p className="font-bold">No suburb matches these filters.</p>
+          <div role="status" className="mt-4 border-t-2 border-ink pt-3" data-testid="zero-result">
+            <p className="font-semibold">No suburb matches these filters.</p>
             {worst ? (
               <>
                 <p className="mt-1 text-sm">
                   The most restrictive filter is <strong>{worst.label}</strong>: without it, {formatInt(worst.gain)} would show.
                 </p>
-                <button type="button" className="btn btn-primary mt-2" onClick={() => change(worst.clear)}>
+                <button type="button" className="btn btn-primary mt-3" onClick={() => change(worst.clear)}>
                   Remove that filter
                 </button>
               </>
@@ -192,17 +221,12 @@ export function FilterBar({
             )}
           </div>
         )}
-      </Card>
+      </section>
 
       {phone && (
         <>
-          <button
-            type="button"
-            className="btn btn-primary no-print fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40"
-            aria-haspopup="dialog"
-            onClick={() => setDraft(filters)}
-          >
-            <SlidersHorizontal size={17} aria-hidden="true" /> Filters ({chips.length})
+          <button type="button" className="btn btn-primary filter-fab no-print" aria-haspopup="dialog" onClick={() => setDraft(filters)}>
+            <Icon icon={SlidersHorizontal} size={18} /> Filters ({chips.length})
           </button>
           <Sheet
             open={draft !== null}
@@ -210,7 +234,7 @@ export function FilterBar({
             title="Filters"
             footer={
               <>
-                <button type="button" className="btn flex-1" onClick={() => setDraft({ ...DEFAULT_FILTERS })}>
+                <button type="button" className="btn" onClick={() => setDraft({ ...DEFAULT_FILTERS })}>
                   Reset
                 </button>
                 <button
@@ -222,19 +246,16 @@ export function FilterBar({
                     setDraft(null);
                   }}
                 >
-                  Apply
+                  Show {formatInt(draftCount)} suburbs
                 </button>
               </>
             }
           >
             {draft && (
-              <div className="grid gap-4">
-                {modePills}
+              <div className="grid gap-5">
+                {modeControl}
                 <FilterControls filters={draft} change={(patch) => setDraft((d) => (d ? { ...d, ...patch } : d))} mode={mode} />
                 <Presets filters={draft} change={(patch) => setDraft((d) => (d ? { ...d, ...patch } : d))} />
-                <p className="text-sm text-muted">
-                  Showing {formatInt(view.rows.length)} suburbs now (applied filters: {chipsFor(applied, meta, amenities?.stations).length}).
-                </p>
               </div>
             )}
           </Sheet>
