@@ -1,7 +1,7 @@
 // The suburb's masthead (design escalation §6): the mounted hero photo (or its drawn plan) with the
 // sunset scroll, the giant name, and the typical price as the one dominant figure with its n.
 // Chosen in the design lab (docs/design-lab/, DECISIONS D33) over a field split and a plate-first block.
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { formatInt } from '../../lib/format';
 import type { Stat } from '../../lib/metrics';
 import { SuburbHero } from './SuburbHero';
@@ -22,7 +22,43 @@ interface Props {
   children?: ReactNode;
 }
 
+/**
+ * KINETIC WIDTH TYPE (Addendum 2 §2): the name narrows from 125% to 100% width as it scrolls up to
+ * dock into the running head. Written to one custom property, only while the name is on screen.
+ */
+function useDockWidth() {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || document.documentElement.classList.contains('motion-off') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let frame = 0;
+    let last = -1;
+    const update = () => {
+      frame = 0;
+      const box = el.getBoundingClientRect();
+      // 0 while the name sits low on the screen; 1 when its top reaches the running head.
+      const p = Math.min(1, Math.max(0, 1 - (box.top - 64) / (window.innerHeight * 0.5)));
+      const q = Math.round(p * 20) / 20;
+      if (q !== last && box.bottom > 0) {
+        last = q;
+        el.style.setProperty('--dock', String(q));
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+  return ref;
+}
+
 export function SuburbMasthead({ suburb, postcode, name, meta, price, priceNote, children }: Props) {
+  const nameRef = useDockWidth();
   const figure = (
     <div className="mast-figure">
       <p className="mono-label">Typical price</p>
@@ -46,7 +82,7 @@ export function SuburbMasthead({ suburb, postcode, name, meta, price, priceNote,
         <SuburbHero suburb={suburb} postcode={postcode} />
       </div>
       {/* Sized to its longest word, so a name never breaks inside a word. */}
-      <h1 className="mast-name mast-a-name ink-bleed" style={{ ['--chars' as string]: Math.max(5, ...name.split(/\s+/).map((w) => w.length)) }}>
+      <h1 ref={nameRef} className="mast-name mast-a-name ink-bleed" style={{ ['--chars' as string]: Math.max(5, ...name.split(/\s+/).map((w) => w.length)) }}>
         {name}
       </h1>
       <div className="mast-a-row">

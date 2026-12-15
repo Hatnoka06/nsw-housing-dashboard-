@@ -3,6 +3,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { StaticRouter } from 'react-router';
 import { Layout } from './components/Layout';
+import { NotebookRail } from './components/method/Notebook';
 import { MethodArticle, MethodIntro } from './components/MethodIntro';
 import { CompareProvider } from './hooks/useCompare';
 import { ShortlistProvider } from './hooks/useShortlist';
@@ -13,7 +14,7 @@ export function renderMethodShell(sources: string[], base: string): string {
       <CompareProvider>
         <ShortlistProvider>
           <Layout meta={null} onNeedSuburbs={() => undefined}>
-            <MethodArticle>
+            <MethodArticle rail={<NotebookRail />}>
               <MethodIntro sources={sources} />
             </MethodArticle>
           </Layout>

@@ -33,7 +33,7 @@ async function loadStyle(): Promise<{ style: StyleSpecification; basemap: boolea
   }
 }
 
-export type Icon = 'ring' | 'station' | 'hospital' | 'school' | 'home';
+export type Icon = 'ring' | 'hatch' | 'station' | 'hospital' | 'school' | 'home';
 
 /** The basemap ships its own "hospital" and "school" images, so ours are prefixed. */
 export const iconName = (icon: Icon): string => `nsw-${icon}`;
@@ -50,7 +50,27 @@ function draw(icon: Icon): ImageData {
     c.beginPath();
     c.arc(16, 16, r, 0, Math.PI * 2);
   };
-  if (icon === 'ring') {
+  if (icon === 'hatch') {
+    // Value hotspot: a hatched survey ring (ink), read together with its legend entry.
+    c.save();
+    c.beginPath();
+    c.arc(16, 16, 15, 0, Math.PI * 2);
+    c.arc(16, 16, 9, 0, Math.PI * 2, true);
+    c.clip('evenodd');
+    c.strokeStyle = '#12211f';
+    c.lineWidth = 1.5;
+    for (let x = -32; x < 64; x += 4) {
+      c.beginPath();
+      c.moveTo(x, 32);
+      c.lineTo(x + 32, 0);
+      c.stroke();
+    }
+    c.restore();
+    c.strokeStyle = '#12211f';
+    c.lineWidth = 1.5;
+    circle(15);
+    c.stroke();
+  } else if (icon === 'ring') {
     c.strokeStyle = '#1f2937';
     c.setLineDash([5, 4]);
     circle(13);
@@ -96,7 +116,7 @@ export interface BaseMap {
 /** Creates a map and resolves once its style is ready for layers. */
 export async function createMap(
   container: HTMLElement,
-  options: { interactive?: boolean; center?: [number, number]; zoom?: number },
+  options: { interactive?: boolean; center?: [number, number]; zoom?: number; compactAttribution?: boolean },
   cancelled: () => boolean,
 ): Promise<BaseMap | null> {
   const { style, basemap } = await loadStyle();
@@ -118,13 +138,13 @@ export async function createMap(
     ...(options.center ? { center: options.center, zoom: options.zoom ?? 11 } : { bounds: NSW_BOUNDS, fitBoundsOptions: { padding: 16 } }),
   });
   if (options.interactive !== false) map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
-  map.addControl(new AttributionControl({ compact: false, customAttribution: basemap ? ATTRIBUTION : undefined }));
+  map.addControl(new AttributionControl({ compact: options.compactAttribution ?? false, customAttribution: basemap ? ATTRIBUTION : undefined }));
   await new Promise<void>((resolve) => map.once('load', () => resolve()));
   if (cancelled()) {
     map.remove();
     return null;
   }
-  for (const icon of ['ring', 'station', 'hospital', 'school', 'home'] as const) {
+  for (const icon of ['ring', 'hatch', 'station', 'hospital', 'school', 'home'] as const) {
     map.addImage(iconName(icon), draw(icon), { pixelRatio: 2 });
   }
   return { map, basemap };

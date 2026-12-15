@@ -1,10 +1,13 @@
 import type { FeatureCollection, Point as GeoPoint } from 'geojson';
 import { Popup, type GeoJSONSource, type Map as MapLibre, type MapMouseEvent } from 'maplibre-gl';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Dot } from '../../lib/mapData';
 import type { AmenityKind, Point } from '../../types/data';
+import { distanceKm } from '../../lib/analysis/neighbours';
+import { useMotionOK } from '../../lib/motion';
 import { createMap, iconName, type Icon } from './base';
+import { Ripple } from './Ripple';
 
 const KIND_ICON: Record<AmenityKind, Icon> = { stations: 'station', hospitals: 'hospital', schools: 'school' };
 
@@ -50,14 +53,36 @@ function addDotLayers(map: MapLibre) {
     layout: { 'icon-image': iconName('ring'), 'icon-size': ['/', ['get', 'radius'], 6], 'icon-allow-overlap': true },
     paint: { 'icon-opacity': ['case', ['get', 'dim'], 0.15, 0.85] },
   });
+  // Value hotspots: hatched ink rings (Addendum 4, chart 8).
+  map.addLayer({
+    id: 'dots-hotspot',
+    type: 'symbol',
+    source: 'dots',
+    filter: ['in', ['get', 'id'], ['literal', []]],
+    layout: { 'icon-image': iconName('hatch'), 'icon-size': ['/', ['+', ['get', 'radius'], 4], 7.5], 'icon-allow-overlap': true },
+  });
+  // Pond ripple: suburbs the rings have passed, ringed in ink.
+  map.addLayer({
+    id: 'dots-lit',
+    type: 'circle',
+    source: 'dots',
+    filter: ['in', ['get', 'id'], ['literal', []]],
+    paint: { 'circle-radius': ['+', ['get', 'radius'], 2], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': ink(), 'circle-stroke-width': 1.75 },
+  });
+  // The current suburb is loud (Addendum 3).
   map.addLayer({
     id: 'dots-selected',
     type: 'circle',
     source: 'dots',
     filter: ['==', ['get', 'id'], ''],
-    paint: { 'circle-radius': ['+', ['get', 'radius'], 5], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#0b1526', 'circle-stroke-width': 3 },
+    paint: { 'circle-radius': ['+', ['get', 'radius'], 5], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': loud(), 'circle-stroke-width': 3 },
   });
 }
+
+const token = (name: string, fallback: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+const ink = () => token('--text', '#12211f');
+const loud = () => token('--loud', '#e8501a');
 
 export interface MapViewProps {
   dots: Dot[];
@@ -68,9 +93,12 @@ export interface MapViewProps {
   popup: ReactNode;
   /** Change to zoom to the current dots. */
   fitKey: number;
+  /** Ids drawn as value hotspots (hatched rings). */
+  hotspots?: readonly string[];
 }
 
-export default function MapView({ dots, selectedId, onSelect, layers, popup, fitKey }: MapViewProps) {
+export default function MapView({ dots, selectedId, onSelect, layers, popup, fitKey, hotspots = [] }: MapViewProps) {
+  const motion = useMotionOK();
   const holder = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibre | null>(null);
   const [basemap, setBasemap] = useState(true);
@@ -173,6 +201,28 @@ export default function MapView({ dots, selectedId, onSelect, layers, popup, fit
     }
   }, [map, layers]);
 
+  useEffect(() => {
+    map?.setFilter('dots-hotspot', ['in', ['get', 'id'], ['literal', [...hotspots]]]);
+  }, [map, hotspots]);
+
+  // Pond ripple: distances from the chosen suburb, computed once per choice.
+  // Keyed on the suburb, so a change of colour measure does not replay the ripple.
+  const found = dots.find((d) => d.id === selectedId) ?? null;
+  const chosenKey = found ? `${found.id}|${found.dim}` : '';
+  const chosen = useMemo(() => found, [chosenKey]);
+  const ring = useRef<{ id: string; km: number }[]>([]);
+  useEffect(() => {
+    ring.current = chosen
+      ? latest.current
+          .filter((d) => d.id !== chosen.id && !d.dim && !d.rural)
+          .map((d) => ({ id: d.id, km: distanceKm(chosen, d) }))
+          .filter((d) => d.km <= 20)
+      : [];
+    map?.setFilter('dots-lit', ['in', ['get', 'id'], ['literal', []]]);
+  }, [map, chosen]);
+  const onReach = (km: number) =>
+    map?.setFilter('dots-lit', ['in', ['get', 'id'], ['literal', ring.current.filter((d) => d.km <= km).map((d) => d.id)]]);
+
   const hasPopup = popup !== null;
   useEffect(() => {
     if (!map) return;
@@ -202,6 +252,7 @@ export default function MapView({ dots, selectedId, onSelect, layers, popup, fit
         role="region"
         aria-label="Map of suburbs. The data table below lists the same suburbs."
       />
+      {map && <Ripple map={map} at={chosen && !chosen.rural ? chosen : null} motion={motion} onReach={onReach} />}
       {!map && !failed && <p className="pointer-events-none absolute inset-0 grid place-items-center text-muted">Loading map…</p>}
       {failed && (
         <p role="alert" className="absolute inset-0 grid place-items-center p-4 text-center">

@@ -3,17 +3,30 @@
 import type { ReactNode } from 'react';
 import { ATTRIBUTION, NOT_ADVICE } from '../lib/constants';
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+const slug = (t: string) =>
+  t
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+
+/** A notebook page: the title sits in the margin on wide screens. */
+export function Section({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
   return (
-    <section className="sheet card prose">
+    <section id={id ?? slug(title)} className="nb-page prose">
       <h2>{title}</h2>
       {children}
     </section>
   );
 }
 
-export function MethodArticle({ children }: { children: ReactNode }) {
-  return <article className="mx-auto grid max-w-4xl grid-cols-[minmax(0,1fr)] gap-5">{children}</article>;
+/** The field notebook: a margin column (contents and reading rule, filled in by the app) and the text. */
+export function MethodArticle({ children, rail }: { children: ReactNode; rail?: ReactNode }) {
+  return (
+    <article className="nb">
+      <aside className="nb-margin">{rail}</aside>
+      <div className="nb-body">{children}</div>
+    </article>
+  );
 }
 
 export function MethodIntro({ sources }: { sources: string[] }) {

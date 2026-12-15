@@ -403,7 +403,9 @@ export function Atlas({ rows, meta, layout, lit, currentId, aspect = 0.72 }: Pro
             style={phone ? undefined : { left: Math.min(width - 280, Math.max(0, hx + 12)), top: Math.max(0, hy - 52) }}
             aria-hidden="true"
           >
-            <span className="atlas-readout-name">{rowName(readoutRow)}</span>
+            <span key={readoutRow.id} className="atlas-readout-name kw kw-in">
+              {rowName(readoutRow)}
+            </span>
             <span>{current.readout(readoutRow).split(' · ').slice(1).join(' · ')}</span>
           </div>
         )}

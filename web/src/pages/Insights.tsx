@@ -25,13 +25,14 @@ const PairCard = lazy(() => import('../components/charts/PairCard'));
 const ReliabilityCard = lazy(() => import('../components/charts/ReliabilityCard'));
 const TopListsCard = lazy(() => import('../components/charts/TopListsCard'));
 const AtlasStory = lazy(() => import('../components/atlas/AtlasStory'));
+const ZoomStory = lazy(() => import('../components/map/ZoomStory'));
 const IsolinesCard = lazy(() => import('../components/charts/IsolinesCard'));
 const FunnelCard = lazy(() => import('../components/charts/FunnelCard'));
 const DecayCard = lazy(() => import('../components/charts/DecayCard'));
 const FrontierCard = lazy(() => import('../components/charts/FrontierCard'));
 
 export default function Insights() {
-  const { meta, suburbs, byId } = useData();
+  const { meta, suburbs, byId, hasLocations } = useData();
   const [currentId] = useCurrentSuburb();
   const current = currentId ? (byId.get(currentId) ?? null) : null;
   const { filters, change, reset } = useFilters();
@@ -61,6 +62,11 @@ export default function Insights() {
       <Suspense fallback={<div className="atlas-wait chapter on-field" style={{ minHeight: 560 }} aria-hidden="true" />}>
         <AtlasStory rows={suburbs} lit={lit} meta={meta} current={current} />
       </Suspense>
+      {hasLocations && (
+        <Suspense fallback={<div className="chapter" style={{ minHeight: 560 }} aria-hidden="true" />}>
+          <ZoomStory all={suburbs} lit={lit} meta={meta} current={current} />
+        </Suspense>
+      )}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
         <KpiStrip kpis={figures} />
         <PostcodeNote className="px-1" />

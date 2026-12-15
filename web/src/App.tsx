@@ -6,6 +6,7 @@ import { TitleBlock } from './components/TitleBlock';
 import { DataProvider } from './hooks/useData';
 import { buildDataset, DataError, loadDataset, type Dataset } from './lib/loadData';
 import { useMotionOffSetting } from './lib/motion';
+import { onNeedSuburbs } from './lib/needSuburbs';
 import type { Meta } from './types/data';
 
 const Finder = lazy(() => import('./pages/Finder'));
@@ -17,6 +18,7 @@ const Shortlist = lazy(() => import('./pages/Shortlist'));
 const RentVsBuy = lazy(() => import('./pages/RentVsBuy'));
 const Method = lazy(() => import('./pages/Method'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const CaseStudy = lazy(() => import('./pages/CaseStudy'));
 
 /** The same words as the placeholder in index.html, with the real counts once meta.json is in. */
 const Loading = ({ text, meta }: { text: string; meta?: Meta | null }) => (
@@ -74,6 +76,7 @@ export default function App({ initial }: { initial?: Initial }) {
   useEffect(() => {
     if (!isMethod) want();
   }, [isMethod, want]);
+  useEffect(() => onNeedSuburbs(want), [want]);
 
   useEffect(() => {
     if (!wanted) return;
@@ -119,6 +122,7 @@ export default function App({ initial }: { initial?: Initial }) {
                 <Route path="/shortlist" element={<Shortlist />} />
                 <Route path="/rent-vs-buy" element={<RentVsBuy />} />
                 <Route path="/method" element={<MethodPage />} />
+                <Route path="/case-study" element={<CaseStudy />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

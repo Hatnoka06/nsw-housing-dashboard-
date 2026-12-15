@@ -2,6 +2,7 @@
 // mounted frames, duotone at rest, blooming to colour on hover or focus. Each frame names the
 // suburb with its typical price and n, and opens it. Without a licensed photo the drawn plan shows.
 import { Link } from 'react-router';
+import { useCurrentSuburb } from '../../hooks/useCurrentSuburb';
 import { useData } from '../../hooks/useData';
 import { SEGMENT_SHORT } from '../../lib/constants';
 import { formatInt, formatPrice, titleCase } from '../../lib/format';
@@ -13,6 +14,7 @@ const DRAWING = { house_urban: 'bungalow', unit: 'units', rural_house: 'eucalypt
 
 export function ContactSheet({ rows, label = 'Top matches' }: { rows: ScoredRow[]; label?: string }) {
   const { meta } = useData();
+  const [currentId] = useCurrentSuburb();
   if (rows.length === 0) return null;
   return (
     <section className="contact" aria-label={label}>
@@ -33,7 +35,7 @@ export function ContactSheet({ rows, label = 'Top matches' }: { rows: ScoredRow[
               <Photo suburb={s.row.suburb} postcode={s.row.postcode} sizes="240px" className="photo-bloomable" fallback={DRAWING[s.row.segment]} />
               {/* One link per frame, stretched over the whole frame; the photo credit link sits above it. */}
               <p className="contact-name">
-                <Link to={`/suburb/${s.row.id}`} className="contact-link">
+                <Link to={`/suburb/${s.row.id}`} className="contact-link kw" data-current={s.row.id === currentId || undefined}>
                   <span className="sr-only">{i + 1}. </span>
                   {titleCase(s.row.suburb)}
                   <span className="sr-only">, {SEGMENT_SHORT[s.row.segment].toLowerCase()}</span>

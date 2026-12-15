@@ -59,13 +59,23 @@ export async function drawEverything(page: Page) {
 export async function overflow(page: Page) {
   return page.evaluate(() => {
     const width = document.documentElement.clientWidth;
-    const clipped = (el: Element) => {
-      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-        if (['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(p).overflowX)) return true;
-      }
-      return false;
+    // Whether an element sits inside a sideways scroller or clip. Memoised per ancestor: the same
+    // rule as walking every chain, without a style lookup per ancestor per element on pages with
+    // thousands of chart marks.
+    const memo = new Map<Element, boolean>();
+    const inClip = (p: Element | null): boolean => {
+      if (!p || p === document.body) return false;
+      const known = memo.get(p);
+      if (known !== undefined) return known;
+      const v = ['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(p).overflowX) || inClip(p.parentElement);
+      memo.set(p, v);
+      return v;
     };
-    const offenders = [...document.querySelectorAll('body *')]
+    const clipped = (el: Element) => inClip(el.parentElement);
+    // Every element, and every <svg> as a whole, but not the marks inside an svg: they cannot widen
+    // the page (the svg's own box does), and a chart can hold thousands of them. `extra` below
+    // measures the real sideways scroll either way.
+    const offenders = [...document.querySelectorAll('body *:not(svg *)')]
       .filter((el) => {
         const box = el.getBoundingClientRect();
         return box.width > 1 && box.right > width + 1 && !clipped(el) && !el.closest('.sr-only,[hidden]');

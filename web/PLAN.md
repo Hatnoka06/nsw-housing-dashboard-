@@ -5,7 +5,7 @@ Branch `redesign/lotline`. Commit after each phase. Never push. Never touch the 
 
 ## Phases
 
-NEXT: plate builder (assets, between phases) → P10 Map (harbour ramp, size-by-n, bivariate, Pond ripple, Value hotspots) + the Insights Map zoom story moved from P9 → full e2e matrix.
+NEXT: P10c signature craft: 1 Paper-cut Sydney (Case study hero + first-visit backdrop), 5 Peel the corner, 7 ink preloader, 9 plate turn, then 3 Explore behind the flag (src/lib/features.ts). Done in P10c: 2 kinetic width, 4 zoom story, 6 trace over (P7), 8 404.
 
 Addendums 1–4 (REDESIGN_BRIEF.md) were added after P4. Later wins: Addendum 3 replaces every colour rule (two quiet + one loud).
 The owner's scope note keeps the 12-phase plan, data rules, tests, device matrix and DoD; new work slots into it.
@@ -24,8 +24,8 @@ The owner's scope note keeps the 12-phase plan, data rules, tests, device matrix
 - [x] P7 Compare: aligned dot plots (shapes ●○■□ + A–D), diverging diff, Spread + Flip, Trace over, waterfall
 - [x] P8 Rent vs buy: cumulative lines, break-even peg, tornado, Scrub the years
 - [x] P9 Insights: Atlas scrollytelling, price vs rent isolines, funnel plot, distance decay, frontier (Map zoom story → P10, D44)
-- [ ] P10 Map: harbour ramp, size-by-n, bivariate (lightness × size), Pond ripple, Value hotspots
-- [ ] P10b Method field notebook + Data coverage chart; Case study page (/case-study) with Analysis section
+- [x] P10 Map: harbour ramp, size-by-n, bivariate (lightness × size), Pond ripple, Value hotspots (+ Insights Map zoom story)
+- [x] P10b Method field notebook + Data coverage chart; Case study page (/case-study) with Analysis section
 - [ ] P10c Signature craft: Paper-cut Sydney, kinetic width type, peel the corner, ink preloader, 404, plate turn; Explore wall last
 - [ ] P11 Remaining signature motion
 - [ ] P12 Harden, optimize, audit, polish, full device matrix (after an independent subagent critique)
@@ -243,3 +243,27 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
   (budget 60 MB). Every other suburb falls back to its plate.
 - Plates: 1,996 of 1,996 suburbs (100%); 40 full OSM plates (roads, rail, water, buildings), 1,956 boundary-only plates
   (ABS SAL 2021 boundary, survey line, pegs, north arrow, scale bar); 5.6 MB (budget 25 MB). See D46.
+- D49 Overflow gate harness: `overflow()` now skips the marks inside an <svg> (each svg is still measured as a whole) and
+  memoises the scroller lookup. With the analysis charts, Insights holds thousands of SVG marks and one sample took 1.7 s
+  under parallel load, so the 3 s poll timed out on a page that had already settled. Same rule, same thresholds; the
+  page's real sideways scroll (`extra`) is measured exactly as before.
+- D50 Chart marks carry their label in a data-tip attribute instead of a <title> node; ChartCard shows one readout on
+  hover (mouse) or tap (touch). It removed about 5,100 nodes from Insights and gives the analysis charts the tap readout
+  the brief asks for (resolves the v2 note in D43). Keyboard and screen-reader users have the data table, as before.
+- D51 A chart card's measured box has `contain: inline-size` and `overflow-x: clip`, and a chart far from the viewport
+  defers its re-render after a resize until it comes near (useWidth deferOffscreen). A rotation then redraws only the
+  charts on screen, and a chart awaiting its redraw is cut at its card edge instead of widening the page. Found by the
+  overflow gate under full-matrix load (Insights held 12,672 SVG nodes).
+- D52 Scrollytelling steps (Atlas and the Map zoom story) are chosen by scroll position: the last step whose top has passed
+  the trigger line (50% of the viewport; 72% on phones, below the pinned figure). An IntersectionObserver band let a fast
+  scroll skip the last step.
+- D53 The Method page still loads only meta.json up front; the Data coverage chart asks for the suburb rows when it comes
+  near (lib/needSuburbs.ts) and says "Loading the suburb rows…" until then. The prerendered shell renders the notebook
+  rail too, so nothing moves when the app takes over.
+- D54 Case study: figures come from the data at runtime; measured results (Lighthouse, test counts, devices) live in
+  src/content/caseStudyResults.ts, filled in P12 from real runs, and nothing is shown while a value is null. Before
+  shots are copies of the pre-redesign docs/images; after and analysis shots are taken from the build.
+- D55 Explore ships behind a flag (src/lib/features.ts: VITE_EXPLORE=1, or ?explore=1 for a visit, remembered); the 404
+  links to it only when on. Kinetic width type is applied to suburb names in the results table, the contact sheet, the
+  view tables and the Atlas readout (widen on hover/focus, or when current on touch), and the suburb h1 narrows from
+  125% to 100% as it scrolls up to the running head; nowhere else.

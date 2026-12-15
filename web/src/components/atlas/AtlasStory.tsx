@@ -2,6 +2,7 @@
 // while the steps scroll on the other; each step morphs it. The layout tabs do the same without
 // scrolling, for keyboards and for anyone who wants to jump.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useStepLine } from '../../hooks/useStepLine';
 import { LAYOUT_LABEL, LAYOUTS, type Layout } from '../../lib/atlas';
 import { storySteps } from '../../lib/atlasStory';
 import type { Meta, Suburb } from '../../types/data';
@@ -12,23 +13,12 @@ export default function AtlasStory({ rows, lit, meta, current }: { rows: readonl
   const steps = useMemo(() => storySteps(rows, lit, meta, current), [rows, lit, meta, current]);
   const refs = useRef<(HTMLElement | null)[]>([]);
 
+  // Scrolling to a step morphs the Atlas; the layout buttons jump without scrolling.
+  const active = useStepLine(refs, steps.length);
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            const l = (e.target as HTMLElement).dataset.layout as Layout | undefined;
-            if (l) setLayout(l);
-          }
-        }
-      },
-      // A step takes over when it crosses the middle of the screen; on a phone the Atlas is pinned on
-      // top, so the line sits lower, in the part of the screen the steps scroll through.
-      { rootMargin: window.matchMedia('(max-width: 63.99rem)').matches ? '-72% 0px -18% 0px' : '-45% 0px -45% 0px' },
-    );
-    refs.current.forEach((n) => n && io.observe(n));
-    return () => io.disconnect();
-  }, [steps.length]);
+    const l = steps[active]?.layout;
+    if (l) setLayout(l);
+  }, [active, steps]);
 
   return (
     <section className="atlas-story chapter on-field" aria-labelledby="atlas-title">

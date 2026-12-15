@@ -53,11 +53,22 @@ interface Props {
 export function ChartCard({ title, takeaway, how, rows, hidden, controls, table, children, below, overlay, className, derived, minRows = MIN_CHART_ROWS }: Props) {
   const { meta } = useData();
   const id = useId();
-  const [box, width] = useWidth();
+  const [box, width] = useWidth(640, { deferOffscreen: true });
   const chart = useRef<HTMLDivElement>(null);
   const [showTable, setShowTable] = useState(false);
   const [error, setError] = useState('');
+  const [tip, setTip] = useState<{ text: string; x: number; y: number } | null>(null);
   const enough = rows >= minRows;
+  // One readout for every mark that carries a data-tip: hover with a mouse, tap on touch.
+  const showTip = (e: React.PointerEvent) => {
+    const t = (e.target as Element).getAttribute?.('data-tip');
+    const host = chart.current?.getBoundingClientRect();
+    if (!t || !host) {
+      if (e.type !== 'pointermove') setTip(null);
+      return;
+    }
+    setTip({ text: t, x: e.clientX - host.left, y: e.clientY - host.top });
+  };
 
   const save = async () => {
     const svg = chart.current?.querySelector<SVGSVGElement>('svg[data-chart]');
@@ -107,9 +118,20 @@ export function ChartCard({ title, takeaway, how, rows, hidden, controls, table,
           {enough ? takeaway : `${TOO_FEW} (${formatInt(rows)} match; at least ${minRows} are needed).`}
         </p>
         {enough && controls && <div className="mt-3 flex flex-wrap items-center gap-2">{controls}</div>}
-        <div ref={box} className="relative mt-3 min-w-0">
+        <div ref={box} className="chart-measure relative mt-3 min-w-0">
           {enough ? (
-            <div ref={chart}>{width > 0 && children(width)}</div>
+            <div ref={chart} onPointerOver={showTip} onPointerDown={showTip} onPointerLeave={() => setTip(null)}>
+              {width > 0 && children(width)}
+              {tip && (
+                <p
+                  className="chart-tip code"
+                  role="status"
+                  style={{ left: Math.max(0, Math.min(tip.x + 12, width - 240)), top: Math.max(0, tip.y - 44) }}
+                >
+                  {tip.text}
+                </p>
+              )}
+            </div>
           ) : (
             <div className="too-few">
               <p className="font-semibold">{TOO_FEW}</p>

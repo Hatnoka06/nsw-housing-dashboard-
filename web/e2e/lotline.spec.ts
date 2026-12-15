@@ -69,3 +69,35 @@ test('rent vs buy: answer first, break-even peg, scrub the years and what would 
   await expect(page.locator('#flip').getByTestId('takeaway')).toContainText(/would flip it/);
   await expect(page.locator('#flip svg[data-chart]')).toContainText('flips it');
 });
+
+test('map: yield × gain key, value hotspots and the within-10-km panel after the ripple', async ({ page }) => {
+  await open(page, '/map?budget=any&s=parramatta-2150-unit');
+  await expect(page.getByTestId('map')).toHaveAttribute('data-ready', 'true');
+  await page.getByRole('button', { name: 'Yield × gain', exact: true }).click();
+  const key = page.getByRole('table', { name: 'Suburbs in each yield and gain band' });
+  await expect(key).toBeVisible();
+  await expect(key.locator('td')).toHaveCount(9);
+  await page.getByRole('button', { name: 'Value hotspots', exact: true }).click();
+  await expect(page.getByTestId('hotspot-key')).toContainText(/Value hotspot \(\d+ here\)/);
+  await expect(page.getByTestId('ripple')).toBeAttached();
+  const panel = page.getByTestId('within-panel');
+  await expect(panel).toContainText('Within 10 km of Parramatta');
+  await expect(panel.locator('tbody tr').first()).toBeVisible();
+  await expect(panel).toContainText('Gross yield, before costs');
+});
+
+test('insights: the map zoom story runs from NSW to the current suburb', async ({ page }) => {
+  await open(page, '/insights?budget=any&s=castle-hill-2154-house_urban');
+  await expect(page.getByRole('link', { name: 'Skip to the charts' })).toHaveAttribute('href', '#analysis');
+  const map = page.getByTestId('zoom-map');
+  await map.scrollIntoViewIfNeeded();
+  await expect(page.getByRole('heading', { name: 'Castle Hill (houses)', level: 3 })).toBeAttached();
+  // Read on, as a reader scrolls, until the last step takes over (the trigger line differs by device).
+  await expect
+    .poll(async () => {
+      await page.evaluate(() => window.scrollBy(0, 240));
+      return map.getAttribute('data-step');
+    }, { timeout: 20_000 })
+    .toBe('suburb');
+  await expect(map).toHaveAttribute('aria-label', /typical price \$[\d.,]+[MK]?, from [\d,]+ sales/);
+});

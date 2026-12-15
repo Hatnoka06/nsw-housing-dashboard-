@@ -1,4 +1,7 @@
 import { MethodArticle, MethodIntro, Section } from '../components/MethodIntro';
+import { lazy, Suspense } from 'react';
+import { LazyMount } from '../components/LazyMount';
+import { NotebookRail, PipelineDiagram, Term } from '../components/method/Notebook';
 import { PhotoCredits } from '../components/sketch/PhotoCredits';
 import { limitations, VALIDATION, VALIDATION_TITLE } from '../content/method';
 import { useData } from '../hooks/useData';
@@ -13,6 +16,8 @@ const SEGMENT_MEANING: Record<string, string> = {
   rural_house: 'Rural or acreage house, by zoning and lot size. Price only.',
 };
 
+const CoverageCard = lazy(() => import('../components/charts/CoverageCard'));
+
 export default function Method() {
   const { meta } = useData();
   useTitle('Method and data quality');
@@ -22,8 +27,12 @@ export default function Method() {
   const lag = /lag_(\d+)pct/.exec(sales.rule_used)?.[1];
 
   return (
-    <MethodArticle>
+    <MethodArticle rail={<NotebookRail />}>
       <MethodIntro sources={meta.sources} />
+
+      <Section title="How the data flows">
+        <PipelineDiagram minN={minN} />
+      </Section>
 
       <Section title="Time windows">
         <div className="overflow-x-auto">
@@ -99,6 +108,18 @@ export default function Method() {
         </div>
       </Section>
 
+      <Section title="Data coverage">
+        <p>
+          Every row is a suburb and dwelling type. Not every row has enough evidence to show, and fewer still can be ranked. This
+          chart keeps those limits in view.
+        </p>
+        <LazyMount height={420}>
+          <Suspense fallback={null}>
+            <CoverageCard />
+          </Suspense>
+        </LazyMount>
+      </Section>
+
       <Section title="Dwelling types">
         <dl>
           {Object.entries(meta.segments).map(([key, label]) => (
@@ -125,15 +146,20 @@ export default function Method() {
         </p>
         <ul>
           <li>
-            <strong>Typical price.</strong> Median sale price. The latest 12 months across the suburb's primary postcode when
+            <strong>Typical price.</strong>{' '}
+            <Term def="The middle value: half the sales were above it and half below. One very expensive sale barely moves it.">Median</Term> sale price. The latest 12 months across the suburb's primary postcode when
             that has at least {minN} sales (“12m”); otherwise the {sales.months} month median for the suburb (“24m”).
           </li>
           <li>
-            <strong>Weekly rent.</strong> Median of new rental bonds in the primary postcode over {rent.months} months, houses
+            <strong>Weekly rent.</strong> Median of new{' '}
+            <Term def="Money a tenant lodges with NSW Fair Trading at the start of a lease. Each new bond records the weekly rent agreed.">rental bonds</Term> in the primary postcode over {rent.months} months, houses
             and units separately, all bedroom counts.
           </li>
           <li>
-            <strong>Gross yield.</strong> 52 × median weekly rent ÷ 12 month median price. It is before all costs.
+            <strong>
+              <Term def="A year of rent as a share of the price, before rates, strata, insurance, repairs, vacancy, agent fees and tax.">Gross yield</Term>.
+            </strong>{' '}
+            52 × median weekly rent ÷ 12 month median price. It is before all costs.
           </li>
           <li>
             <strong>Price to rent.</strong> 12 month median price ÷ (52 × median weekly rent).
@@ -341,6 +367,23 @@ export default function Method() {
               means a rankable yield and a rank-eligible resale gain of high reliability (100 or more resale pairs, no unstable
               flag), with a price within the budget when one is set. Being on the frontier is a description of past figures, not a
               recommendation.
+            </dd>
+          </div>
+          <div className="mt-3" id="hotspots">
+            <dt className="font-semibold">Value hotspots on the map</dt>
+            <dd className="text-muted">
+              A suburb is a value hotspot when its price to rent is at least 15% lower than the median price to rent of suburbs of
+              the same dwelling type within 10 km, with at least three such neighbours. Only high-reliability figures take part, on
+              both sides: a rankable yield whose smaller sample (sales or bonds) is 100 or more. Large rural localities placed at
+              a rough centre never take part. A low price to rent means rent is high for the price; it says nothing about why.
+            </dd>
+          </div>
+          <div className="mt-3">
+            <dt className="font-semibold">Yield × gain on the map</dt>
+            <dd className="text-muted">
+              Suburbs with both a rankable gross yield (before costs) and a shown resale gain are split into thirds on each: the
+              shade shows the yield third, the dot size the gain third. The thirds are of the suburbs currently shown, so they move
+              with the filters. Suburbs missing either figure are grey and small.
             </dd>
           </div>
         </dl>

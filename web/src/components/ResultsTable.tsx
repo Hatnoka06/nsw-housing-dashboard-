@@ -168,7 +168,7 @@ export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, 
                   <ScoreStack item={item} weights={weights} />
                 </td>
                 <th scope="row" className="stack-first !text-sm">
-                  <Link to={`/suburb/${row.id}`} className="tap font-semibold hover:underline">
+                  <Link to={`/suburb/${row.id}`} className="kw tap font-semibold hover:underline" data-current={row.id === selectedId || undefined}>
                     {suburbName(row)}
                   </Link>
                   <span className="block text-xs font-normal text-muted">

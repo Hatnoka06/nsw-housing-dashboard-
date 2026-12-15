@@ -4370,3 +4370,480 @@ html.motion-off .sketch-flip-page {
     min-width: 0;
   }
 }
+
+/* P10 Map: bivariate key, hotspots, within-10-km panel. */
+@layer components {
+  .biv-key {
+    margin-top: 0.75rem;
+    display: grid;
+    gap: 0.5rem;
+    max-width: 40rem;
+  }
+  .biv-grid {
+    border-collapse: collapse;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .biv-grid th {
+    font-weight: 500;
+    color: var(--muted);
+    padding: 0.25rem 0.5rem;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .biv-grid td {
+    border: 1px solid var(--line);
+    padding: 0.25rem 0.5rem;
+    text-align: center;
+    min-width: 4.25rem;
+  }
+  .biv-grid td svg {
+    display: block;
+    margin: 0 auto;
+  }
+  .biv-n {
+    font-family: var(--font-mono);
+    color: var(--muted);
+  }
+  .within-panel {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    max-width: 44rem;
+  }
+  .within-table {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+  .within-table td,
+  .within-table th {
+    padding: 0.375rem 0.5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) .within-panel {
+      animation: within-in 320ms cubic-bezier(0.16, 1, 0.3, 1) 1.2s both;
+    }
+  }
+  @keyframes within-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+
+/* Map zoom story (Insights, after the Atlas). */
+@layer components {
+  .zoom-map {
+    height: max(260px, 62vw);
+    max-height: 70dvh;
+  }
+  @media (min-width: 64rem) {
+    .zoom-map {
+      height: min(560px, 70dvh);
+    }
+  }
+  .zoom-note {
+    position: absolute;
+    left: 0.75rem;
+    top: 0.75rem;
+    max-width: min(22rem, calc(100% - 4rem));
+    padding: 0.5rem 0.75rem;
+    background: color-mix(in srgb, var(--sheet) 92%, transparent);
+    border: 1px solid var(--text);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+}
+
+/* P10b Method "field notebook": margin column with contents and reading rule; ruled pages. */
+@layer components {
+  .nb {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: 72rem;
+    margin-inline: auto;
+  }
+  .nb-margin {
+    display: none;
+  }
+  .nb-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    min-width: 0;
+  }
+  .nb-body > :first-child {
+    padding-bottom: 1.5rem;
+  }
+  .nb-page {
+    border-top: 1px solid var(--line-strong);
+    padding: 1.5rem 0 2rem;
+    scroll-margin-top: 5rem;
+    min-width: 0;
+  }
+  .nb-page > h2 {
+    font-size: 1.375rem;
+    margin-bottom: 0.75rem;
+  }
+  .nb-body > .nb-page:first-of-type {
+    border-top: 2px solid var(--text);
+  }
+  @media (min-width: 75rem) {
+    .nb {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      column-gap: 3rem;
+    }
+    .nb-margin {
+      display: block;
+    }
+    .nb-toc {
+      position: sticky;
+      top: 5.5rem;
+      max-height: calc(100dvh - 7rem);
+      overflow-y: auto;
+    }
+  }
+  .nb-toc-inner {
+    position: relative;
+    margin-top: 0.75rem;
+    padding-left: 1rem;
+  }
+  .nb-rule {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--line);
+  }
+  .nb-rule-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--text);
+    transform-origin: top;
+    transform: scaleY(0);
+  }
+  .nb-toc ol {
+    display: grid;
+    gap: 0.125rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  .nb-toc a {
+    display: block;
+    padding: 0.25rem 0;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .nb-toc a:hover,
+  .nb-toc a.is-active {
+    color: var(--text);
+  }
+  .nb-toc a.is-active {
+    font-weight: 500;
+  }
+
+  /* Defined terms: a dotted survey underline; the note is vellum. */
+  .term {
+    position: relative;
+    display: inline;
+  }
+  .term-word {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    cursor: help;
+  }
+  .term-note {
+    position: absolute;
+    left: var(--note-x, 0px);
+    top: calc(100% + 6px);
+    z-index: 30;
+    width: min(18rem, calc(100vw - 2rem));
+    padding: 0.625rem 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.45;
+    animation: term-in 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes term-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* The pipeline, drawn in ink. */
+  .nb-pipeline {
+    margin: 0.5rem 0 0;
+  }
+  .nb-pipe {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .nb-ink {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .nb-pipe-label {
+    font-size: 15px;
+    font-weight: 500;
+    fill: var(--text);
+  }
+  .nb-pipe-note {
+    font-size: 11px;
+    font-stretch: 87.5%;
+    fill: var(--muted);
+    font-family: var(--font-mono);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) .nb-pipe .nb-ink {
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 600ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 180ms);
+    }
+    html:not(.motion-off) .nb-pipe .nb-arrow {
+      transition-delay: calc(var(--i) * 180ms + 300ms);
+    }
+    html:not(.motion-off) .nb-pipe text {
+      opacity: 0;
+      transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 180ms + 200ms);
+    }
+    html:not(.motion-off) .nb-pipe.is-drawn .nb-ink {
+      stroke-dashoffset: 0;
+    }
+    html:not(.motion-off) .nb-pipe.is-drawn text {
+      opacity: 1;
+    }
+  }
+  .nb-pipe-tall {
+    display: none;
+    max-width: 24rem;
+  }
+  @media (max-width: 39.99rem) {
+    .nb-pipe-wide {
+      display: none;
+    }
+    .nb-pipe-tall {
+      display: block;
+    }
+  }
+}
+
+/* P10b Case study: read mode, on the notebook layout. */
+@layer components {
+  .cs-title {
+    font-size: clamp(2rem, 1.2rem + 3.2vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    max-width: 22ch;
+    margin-top: 0.5rem;
+  }
+  .cs-shot {
+    margin: 0;
+  }
+  .cs-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line-strong);
+    background: var(--sheet);
+  }
+  .cs-shot figcaption {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.375rem;
+  }
+  .cs-pairs {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+  .cs-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .cs-analysis {
+    display: grid;
+    gap: 2rem;
+    margin-top: 1rem;
+  }
+  .cs-analysis-item h3 {
+    font-size: 1.125rem;
+    margin-bottom: 0.5rem;
+  }
+  .cs-analysis-item p {
+    margin-top: 0.5rem;
+  }
+  @media (min-width: 64rem) {
+    .cs-analysis-item {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      column-gap: 1.5rem;
+      align-items: start;
+    }
+    .cs-analysis-item h3 {
+      grid-column: 1 / -1;
+    }
+    .cs-analysis-item p {
+      margin-top: 0;
+    }
+  }
+}
+
+/* P10c 404 "Unsurveyed land". */
+@layer components {
+  .unsurveyed {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+    padding-block: 2rem;
+    max-width: 68rem;
+    margin-inline: auto;
+  }
+  @media (min-width: 48rem) {
+    .unsurveyed {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 3rem;
+      padding-block: 4rem;
+    }
+  }
+  .unsurveyed-plate {
+    margin: 0;
+  }
+  .unsurveyed-plate svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .unsurveyed-frame {
+    fill: var(--sheet);
+    stroke: var(--line-strong);
+  }
+  .unsurveyed-ghost {
+    fill: none;
+    stroke: var(--line);
+    stroke-dasharray: 0.012 0.01;
+  }
+  .unsurveyed-line {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2;
+    stroke-dasharray: 0.48 1;
+  }
+  .unsurveyed-peg {
+    fill: var(--sheet);
+    stroke: var(--text);
+    stroke-width: 1.5;
+  }
+  .unsurveyed-pen path {
+    fill: var(--text);
+  }
+  .unsurveyed-pen line {
+    stroke: var(--loud);
+    stroke-width: 2;
+  }
+  .unsurveyed-mark {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .unsurveyed-h {
+    font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem);
+    line-height: 1.05;
+    max-width: 16ch;
+    margin-top: 0.5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) .unsurveyed-line {
+      animation: unsurveyed-draw 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    html:not(.motion-off) .unsurveyed-pen {
+      animation: unsurveyed-pen 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+  }
+  @keyframes unsurveyed-draw {
+    from {
+      stroke-dasharray: 0 1;
+    }
+  }
+  @keyframes unsurveyed-pen {
+    from {
+      opacity: 0;
+    }
+    60% {
+      opacity: 0;
+    }
+  }
+}
+
+/* P10c KINETIC WIDTH TYPE: one effect on the Archivo width axis, used only on suburb names in lists,
+   the Atlas readout and the suburb page name. */
+@layer components {
+  .kw {
+    font-stretch: 87.5%;
+  }
+  .kw[data-current] {
+    font-stretch: 125%;
+  }
+  @media (hover: hover) {
+    .kw:is(:hover, :focus-visible) {
+      font-stretch: 125%;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) .kw {
+      transition: font-stretch 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    html:not(.motion-off) .kw-in {
+      animation: kw-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+  }
+  .kw-in {
+    font-stretch: 125%;
+  }
+  @keyframes kw-in {
+    from {
+      font-stretch: 87.5%;
+    }
+  }
+  .mast-name {
+    font-stretch: calc(125% - 25% * var(--dock, 0));
+  }
+}
+
+/* A chart's measured box never takes its width from the chart inside it (no resize feedback loop). */
+@layer components {
+  .chart-measure {
+    contain: inline-size;
+    /* While a chart re-renders for a new width (a rotation, a resize), its old drawing is cut at the
+       card edge instead of widening the page. Vertical overflow (tooltips) is untouched. */
+    overflow-x: clip;
+  }
+}
+
+/* One readout for chart marks (hover or tap), on vellum like the other readouts. */
+@layer components {
+  .chart-tip {
+    position: absolute;
+    z-index: 5;
+    max-width: 240px;
+    padding: 0.375rem 0.5rem;
+    background: color-mix(in srgb, var(--sheet) 94%, transparent);
+    border: 1px solid var(--text);
+    color: var(--text);
+    pointer-events: none;
+    line-height: 1.35;
+  }
+}

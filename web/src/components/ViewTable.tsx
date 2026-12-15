@@ -58,7 +58,7 @@ export function ViewTable({ view, filters }: { view: FilteredView; filters: Filt
               {
                 header: 'Suburb',
                 cell: (i) => (
-                  <Link to={`/suburb/${i.row.id}`} className="link tap font-semibold">
+                  <Link to={`/suburb/${i.row.id}`} className="kw link tap font-semibold">
                     {rowName(i.row)}
                   </Link>
                 ),

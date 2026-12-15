@@ -25,6 +25,10 @@ import { priceBasisText, priceN, priceWindow } from '../lib/metrics';
 import { preconnect } from '../lib/preconnect';
 import type { AmenityKind } from '../types/data';
 
+import { BivariateKey } from '../components/map/BivariateKey';
+import { WithinPanel } from '../components/map/WithinPanel';
+import { HOTSPOT_BELOW, valueHotspots } from '../lib/analysis/hotspots';
+
 const MapView = lazy(() => import('../components/map/MapView'));
 
 const LAYERS: [AmenityKind, string, string][] = [
@@ -34,7 +38,7 @@ const LAYERS: [AmenityKind, string, string][] = [
 ];
 
 export default function MapPage() {
-  const { meta, byId, hasLocations } = useData();
+  const { meta, byId, hasLocations, suburbs } = useData();
   const { filters, change, reset } = useFilters();
   const shared = useFilteredView(filters);
   const { view, applied } = shared;
@@ -44,6 +48,7 @@ export default function MapPage() {
   const [selectedId, setSelectedId] = useCurrentSuburb();
   const [fitKey, setFitKey] = useState(0);
   const [showTable, setShowTable] = useState(false);
+  const [showHotspots, setShowHotspots] = useState(false);
   const { data: amenities, failed } = useAmenities(on.size > 0);
   useTitle('Map');
   useEffect(() => preconnect(TILE_ORIGIN), []);
@@ -52,6 +57,13 @@ export default function MapPage() {
   const rows = useMemo(() => view.except('brush'), [view]);
   const brushed = useMemo(() => (applied.brush ? new Set(view.rows.map((r) => r.id)) : undefined), [applied.brush, view]);
   const data = useMemo(() => mapData(rows, measure, meta, brushed), [rows, measure, meta, brushed]);
+  // Hotspots compare each suburb with all its neighbours, then show those in the current results.
+  const hotspots = useMemo(() => {
+    if (!showHotspots) return [];
+    const inView = new Set(rows.map((r) => r.id));
+    return valueHotspots(suburbs, meta).filter((h) => inView.has(h.id));
+  }, [showHotspots, suburbs, rows, meta]);
+  const hotspotIds = useMemo(() => hotspots.map((h) => h.id), [hotspots]);
   const layers = useMemo(
     () => Object.fromEntries([...on].flatMap((k) => (amenities ? [[k, amenities[k]]] : []))),
     [on, amenities],
@@ -117,6 +129,9 @@ export default function MapPage() {
                 {label}
               </button>
             ))}
+            <button type="button" className="btn !text-xs" aria-pressed={showHotspots} onClick={() => setShowHotspots(!showHotspots)}>
+              Value hotspots
+            </button>
             {applied.brush && (
               <button type="button" className="btn !text-xs" onClick={() => change({ brush: null })}>
                 Clear chart selection <X size={14} aria-hidden="true" />
@@ -124,6 +139,24 @@ export default function MapPage() {
             )}
           </div>
           {failed && <p className="mt-2 text-sm">The amenity points could not be loaded.</p>}
+          {data.bivariate && <BivariateKey b={data.bivariate} />}
+          {showHotspots && (
+            <p className="mt-2 flex items-center gap-2 text-xs" data-testid="hotspot-key">
+              <svg width="18" height="18" aria-hidden="true" className="shrink-0">
+                <defs>
+                  <pattern id="hk" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                    <line x1="0" y1="0" x2="0" y2="3" stroke="var(--text)" strokeWidth="1.2" />
+                  </pattern>
+                </defs>
+                <circle cx="9" cy="9" r="7" fill="url(#hk)" stroke="var(--text)" />
+                <circle cx="9" cy="9" r="3.5" fill="var(--sheet)" />
+              </svg>
+              <span>
+                Value hotspot ({formatInt(hotspots.length)} here): price to rent at least {Math.round(HOTSPOT_BELOW * 100)}% lower than the
+                median of the same type within 10 km. High-reliability figures only. <Link to="/method#hotspots" className="link">How</Link>
+              </span>
+            </p>
+          )}
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-label={`Colour key: ${MEASURE_LABEL[measure]}`}>
             {data.legend.map((l) => (
               <li key={l.label} className="flex items-center gap-1.5">
@@ -133,7 +166,7 @@ export default function MapPage() {
             ))}
           </ul>
           <p className="mt-1 text-xs text-muted">
-            Bigger dots have more sales behind the price. Smaller dots with a dashed outline are large rural localities placed
+            {measure === 'yg' ? 'Bigger dots have a higher resale gain.' : 'Bigger dots have more sales behind the price.'} Smaller dots with a dashed outline are large rural localities placed
             only roughly.
             {on.size > 0 && ` Layers: ${LAYERS.filter(([k]) => on.has(k)).map(([, l, shape]) => `${l} (${shape})`).join(', ')}.`}
           </p>
@@ -147,6 +180,7 @@ export default function MapPage() {
                 layers={layers}
                 popup={coarse ? null : card}
                 fitKey={fitKey}
+                hotspots={hotspotIds}
               />
             </Suspense>
           </div>
@@ -163,6 +197,7 @@ export default function MapPage() {
               {card}
             </div>
           )}
+          {selected && <WithinPanel row={selected} all={suburbs} meta={meta} />}
           <p className="mt-2 text-xs text-muted">
             {DISTANCE_NOTE}
             {data.unplaced > 0 && ` ${formatInt(data.unplaced)} suburbs have no position and are not drawn.`}

@@ -13,6 +13,7 @@ const PAGES: [string, string][] = [
   ['Rural suburb', '/suburb/kenthurst-2156-rural_house'],
   ['Rent versus buy', '/rent-vs-buy?suburb=castle-hill-2154-house_urban'],
   ['Method', '/method'],
+  ['Case study', '/case-study'],
   ['Empty result', '/insights?miny=50'],
   ['Not found', '/nope'],
 ];

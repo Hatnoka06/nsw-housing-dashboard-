@@ -46,6 +46,7 @@ const COMPARE: Item = { path: '/compare', label: 'Compare', short: 'Compare', ic
 const SHORTLIST: Item = { path: '/shortlist', label: 'Shortlist', short: 'Shortlist', icon: ShortlistIcon };
 const RVB: Item = { path: '/rent-vs-buy', label: 'Rent vs buy', short: 'Rent/buy', icon: RentBuyIcon };
 const METHOD: Item = { path: '/method', label: 'Method and data quality', short: 'Method', icon: MethodIcon };
+const CASE: Item = { path: '/case-study', label: 'Case study', short: 'Case study', icon: MethodIcon };
 
 const GROUPS: { title: string; items: Item[] }[] = [
   { title: 'Screen', items: [FINDER, INSIGHTS, MAP] },
@@ -196,7 +197,7 @@ function BottomTabs({ to }: { to: (path: string) => object }) {
   const compare = useCompare();
   const shortlist = useShortlist();
   useEffect(() => setMore(false), [pathname]);
-  const rest = [COMPARE, RVB, METHOD];
+  const rest = [COMPARE, RVB, METHOD, CASE];
   const restActive = rest.some((i) => i.path === pathname);
   const counts: Record<string, number> = { '/shortlist': shortlist.ids.length, '/compare': compare.ids.length };
   return (
@@ -376,6 +377,9 @@ export function Layout({
           </main>
           <Footer meta={meta}>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Link to="/case-study" className="link tap">
+                Case study
+              </Link>
               <MotionToggle />
               <button type="button" className="btn btn-ghost hidden sm:inline-flex" onClick={openHelp}>
                 Keyboard shortcuts <kbd className="code">?</kbd>
