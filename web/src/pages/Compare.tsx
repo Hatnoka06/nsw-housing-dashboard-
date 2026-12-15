@@ -1,5 +1,5 @@
 import { AnimatePresence, m } from 'framer-motion';
-import { lazy, Suspense, useCallback, useEffect, useMemo } from 'react';
+import { lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Card } from '../components/Card';
 import { CopyLink } from '../components/CopyLink';
@@ -8,6 +8,10 @@ import { RowBadges } from '../components/Flags';
 import { LineName } from '../components/LineName';
 import { measureLines } from '../components/measureLines';
 import { PageHeader } from '../components/PageHeader';
+import { LazyMount } from '../components/LazyMount';
+import { SuburbPages } from '../components/compare/SuburbPages';
+import { LETTERS } from '../lib/analysis/compareView';
+import { defaultsFor } from '../lib/rvbParams';
 import { SuburbSearch } from '../components/SuburbSearch';
 import { useCompare } from '../hooks/useCompare';
 import { useData } from '../hooks/useData';
@@ -17,13 +21,13 @@ import { bestColumns, parseCompareIds } from '../lib/compare';
 import { MAX_COMPARE, SEGMENT_SHORT, YIELD_NOTE } from '../lib/constants';
 import { describeFilters } from '../lib/filters';
 import { titleCase } from '../lib/format';
-import { gainStat, priceStat, yieldStat } from '../lib/metrics';
-import { positionsFor } from '../lib/position';
 
-const CompareChart = lazy(() => import('../components/CompareChart'));
+const CompareDotsCard = lazy(() => import('../components/charts/CompareDotsCard'));
+const FingerprintCard = lazy(() => import('../components/charts/FingerprintCard'));
+const WaterfallCard = lazy(() => import('../components/charts/WaterfallCard'));
 
 export default function Compare() {
-  const { meta, suburbs, byId, hasLocations } = useData();
+  const { meta, byId, hasLocations } = useData();
   const compare = useCompare();
   const { filters, change, reset } = useFilters();
   const shared = useFilteredView(filters);
@@ -64,20 +68,12 @@ export default function Compare() {
   const inFilters = useMemo(() => new Set(matching.map((r) => r.id)), [matching]);
   const lines = measureLines(meta, hasLocations);
 
-  const series = useMemo(
-    () =>
-      rows.map((r) => {
-        const p = positionsFor(r, suburbs, meta);
-        const price = p.price.nsw.percentile;
-        return {
-          id: r.id,
-          name: `${titleCase(r.suburb)} (${SEGMENT_SHORT[r.segment]})`,
-          values: [p.yield.nsw.percentile, p.gain.nsw.percentile, price === null ? null : 100 - price],
-          samples: [yieldStat(r, meta).n, gainStat(r, meta).n, priceStat(r, meta).n],
-        };
-      }),
-    [rows, suburbs, meta],
-  );
+  // Trace over and the cost waterfall each pick one suburb by letter.
+  const [traceOn, setTraceOn] = useState(false);
+  const [traceAt, setTraceAt] = useState(1);
+  const [costAt, setCostAt] = useState(0);
+  const traced = rows[Math.min(traceAt, rows.length - 1)] ?? null;
+  const costRow = rows[Math.min(costAt, rows.length - 1)] ?? null;
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">
@@ -109,6 +105,38 @@ export default function Compare() {
         </Card>
       ) : (
         <>
+          <SuburbPages rows={rows} />
+
+          <LazyMount height={420}>
+            <CompareDotsCard rows={rows} />
+          </LazyMount>
+
+          {rows.length >= 2 && (
+            <section className="grid gap-2" aria-label="Trace over">
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" className="btn" aria-pressed={traceOn} onClick={() => setTraceOn(!traceOn)}>
+                  {traceOn ? 'Lift the tracing' : 'Trace over A'}
+                </button>
+                {traceOn && rows.length > 2 && (
+                  <div className="seg" role="group" aria-label="Suburb to trace">
+                    {rows.slice(1).map((r, j) => (
+                      <button key={r.id} type="button" className="btn" aria-pressed={traced?.id === r.id} onClick={() => setTraceAt(j + 1)}>
+                        {LETTERS[j + 1]}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <LazyMount height={300}>
+                <FingerprintCard
+                  row={rows[0]!}
+                  over={traceOn ? traced : null}
+                  title={traceOn && traced ? `${titleCase(traced.suburb)} traced over ${titleCase(rows[0]!.suburb)}` : `Where does A, ${titleCase(rows[0]!.suburb)}, sit in NSW?`}
+                />
+              </LazyMount>
+            </section>
+          )}
+
           <Card label="Side by side comparison">
             <p className="mb-2 text-xs text-muted sm:hidden">Swipe sideways to see every suburb.</p>
             <div className="swipe" data-testid="compare-swipe">
@@ -173,16 +201,24 @@ export default function Compare() {
             </div>
           </Card>
 
-          <Card labelledBy="pct-title">
-            <h2 id="pct-title">Percentile among NSW suburbs of the same type</h2>
-            <p className="mt-1 text-sm text-muted">
-              100 is the highest yield, the highest resale gain and the most affordable. Each suburb is placed within its own
-              dwelling type. A missing bar means that figure is not ranked.
-            </p>
-            <Suspense fallback={<p className="mt-3 text-muted">Loading chart…</p>}>
-              <CompareChart series={series} />
-            </Suspense>
-          </Card>
+          {rows.length >= 2 && costRow && (
+            <LazyMount height={320}>
+              <div className="grid gap-2">
+                <div className="seg self-start" role="group" aria-label="Suburb for the year one costs">
+                  {rows.map((r, i) => (
+                    <button key={r.id} type="button" className="btn" aria-pressed={r.id === costRow.id} onClick={() => setCostAt(i)}>
+                      {LETTERS[i]} {titleCase(r.suburb)}
+                    </button>
+                  ))}
+                </div>
+                <WaterfallCard
+                  inputs={defaultsFor(costRow, meta).inputs}
+                  id={`wf-${costRow.id}`}
+                  title={`Where does the money go in year one in ${titleCase(costRow.suburb)}? (illustrative)`}
+                />
+              </div>
+            </LazyMount>
+          )}
         </>
       )}
     </div>

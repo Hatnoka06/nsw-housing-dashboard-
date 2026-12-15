@@ -159,3 +159,15 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
   "© OpenStreetMap contributors".
 - D25 The current-suburb setter does nothing once its page has unmounted: MapLibre fires a popup "close" during teardown,
   which would otherwise rewrite the URL back to /map after "Open suburb".
+- D26 Suburb fingerprint pools only figures that may be ranked (the same eligibility as "How this compares"); weekly
+  rent is a postcode figure and is placed whenever it is shown. The peg states its percentile (share of the pool below);
+  the LGA band is drawn only when at least 4 suburbs of the council have the figure.
+- D27 "Against its neighbours" (Addendum 4 item 6) is titled "How does it compare with suburbs nearby?": the same
+  dwelling type within 10 km by haversine distance; rural-centroid rows are excluded on both sides because their point
+  is not where their homes are. Its band is the suburb's own p25–p75 of sales (the IQR the brief asks for).
+- D28 "Where the money goes" (item 7) is year one only, from simulateRentVsBuy with the calculator defaults (suburb
+  price/rent/gain where reliable, placeholders otherwise). Opportunity cost = return on deposit + fees; stamp duty is
+  spread over the horizon; principal and any change in value are left out. The title says "(illustrative)".
+- D29 Sunset scroll is CSS scroll-driven (animation-timeline: view()) on the hero only; without support, or with
+  reduced motion / motion off, the hero stays in daylight colour and the ink overlay is hidden. Follow text is a sticky
+  running head whose active link is the last section whose top passed 35% of the viewport.

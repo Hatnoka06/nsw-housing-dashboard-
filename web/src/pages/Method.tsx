@@ -289,6 +289,23 @@ export default function Method() {
               rural homes are not included.
             </dd>
           </div>
+          <div className="mt-3">
+            <dt className="font-semibold">Distance between suburbs and "suburbs nearby"</dt>
+            <dd className="text-muted">
+              Straight-line (great-circle) distance between two suburb points from their latitude and longitude. Suburbs nearby are
+              those of the same dwelling type within 10 km. It is not travel time, and a suburb placed at a rural centroid is left
+              out because its point does not stand for where its homes are.
+            </dd>
+          </div>
+          <div className="mt-3">
+            <dt className="font-semibold">Year one costs (illustrative)</dt>
+            <dd className="text-muted">
+              From the Rent vs buy model with its placeholder rates: the return given up on the deposit and fees, the first
+              year's loan interest, stamp duty and fees spread over the chosen horizon, and rates, insurance, strata and upkeep,
+              against a year of rent. Principal repaid is left out because it comes back as equity, and no change in the home's
+              value is assumed.
+            </dd>
+          </div>
         </dl>
       </Section>
 

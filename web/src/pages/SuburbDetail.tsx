@@ -1,8 +1,14 @@
 import { m } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { lazy, useEffect, useMemo, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { BigNumber } from '../components/BigNumber';
+import { LazyMount } from '../components/LazyMount';
+import { NarratorPanel } from '../components/NarratorPanel';
+import { Annotation } from '../components/ink/Ink';
+import { RunningHead } from '../components/RunningHead';
+import { SuburbHero } from '../components/sketch/SuburbHero';
+import { defaultsFor } from '../lib/rvbParams';
 import { RowBadges } from '../components/Flags';
 import { NearbyCard } from '../components/NearbyCard';
 import { PostcodeNote, ShareWarning } from '../components/PostcodeNote';
@@ -38,6 +44,10 @@ import {
 } from '../lib/metrics';
 import { MEASURES, positionsFor, type Measure, type Position } from '../lib/position';
 import { SEGMENTS, type Meta, type Suburb } from '../types/data';
+
+const FingerprintCard = lazy(() => import('../components/charts/FingerprintCard'));
+const NeighboursCard = lazy(() => import('../components/charts/NeighboursCard'));
+const WaterfallCard = lazy(() => import('../components/charts/WaterfallCard'));
 
 function Card({
   title,
@@ -181,6 +191,57 @@ function Comparison({ row }: { row: Suburb }) {
   );
 }
 
+/** HOUSE OR UNIT HERE: the same suburb's dwelling types side by side, each figure with its n. */
+function TypesPlate({ rows, current }: { rows: Suburb[]; current: string }) {
+  const { meta } = useData();
+  const lines: { label: string; read: (r: Suburb) => Stat; format: (v: number) => string }[] = [
+    { label: 'Typical price', read: (r) => priceStat(r, meta), format: formatPrice },
+    { label: 'Weekly rent', read: (r) => rentStat(r, meta), format: formatAud },
+    { label: 'Gross yield, before costs', read: (r) => yieldStat(r, meta), format: (v) => formatPct(v, 2) },
+    { label: 'Annual gain on resales', read: (r) => gainStat(r, meta), format: (v) => formatPct(v) },
+  ];
+  return (
+    <section className="sheet card" aria-labelledby="types-title">
+      <h2 id="types-title">House or unit here?</h2>
+      <p className="mt-1 text-sm text-muted">The same suburb by dwelling type. Each figure has its own sample size.</p>
+      <div className="mt-3 overflow-x-auto">
+        <table className="types-table w-full text-sm">
+          <thead>
+            <tr>
+              <th scope="col" className="w-[34%] text-left font-semibold">
+                <span className="sr-only">Measure</span>
+              </th>
+              {rows.map((r) => (
+                <th key={r.id} scope="col" className="text-right font-semibold" aria-current={r.id === current ? 'true' : undefined}>
+                  {r.id === current ? <span>{SEGMENT_SHORT[r.segment]}</span> : <Link to={`/suburb/${r.id}`} replace>{SEGMENT_SHORT[r.segment]}</Link>}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((l) => (
+              <tr key={l.label}>
+                <th scope="row" className="text-left font-normal">
+                  {l.label}
+                </th>
+                {rows.map((r) => {
+                  const st = l.read(r);
+                  return (
+                    <td key={r.id} className="text-right tabular-nums">
+                      {st.value === null ? <span className="text-muted">{st.reason}</span> : <strong>{l.format(st.value)}</strong>}
+                      {st.n !== null && <span className="block text-xs text-muted">n={formatInt(st.n)}</span>}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 export default function SuburbDetail() {
   const { id = '' } = useParams();
   const { meta, suburbs, byId, hasLocations } = useData();
@@ -190,9 +251,22 @@ export default function SuburbDetail() {
   useTitle(row ? `${name}, ${SEGMENT_SHORT[row.segment].toLowerCase()}` : name);
   // Opening a suburb makes it the current suburb on every tab.
   const known = Boolean(row);
+  const siblingCount = row ? suburbs.filter((r) => r.suburb === row.suburb).length : 0;
   useEffect(() => {
     if (known) rememberCurrent(id);
   }, [id, known]);
+  const sections = useMemo(
+    () => [
+      { id: 'overview', label: 'Figures' },
+      { id: 'fingerprint', label: 'In NSW' },
+      ...(siblingCount > 1 ? [{ id: 'types', label: 'House or unit' }] : []),
+      { id: 'neighbours', label: 'Nearby suburbs' },
+      ...(hasLocations ? [{ id: 'places', label: 'Places' }] : []),
+      { id: 'ranks', label: 'Ranks' },
+      { id: 'costs', label: 'Costs' },
+    ],
+    [hasLocations, siblingCount],
+  );
 
   if (!row) {
     return (
@@ -225,6 +299,7 @@ export default function SuburbDetail() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+      <SuburbHero key={`hero-${row.id}`} suburb={row.suburb} postcode={row.postcode} />
       <header className="sheet card flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1>{name}</h1>
@@ -269,8 +344,12 @@ export default function SuburbDetail() {
         </div>
       </header>
 
+      <RunningHead name={name} kind={SEGMENT_SHORT[row.segment]} price={price} sections={sections} />
+
+      <NarratorPanel tab="suburb" />
+
       {/* Keyed by id so the count up restarts when the segment changes. */}
-      <div key={row.id} className="grid gap-5 md:grid-cols-2">
+      <div key={row.id} id="overview" className="suburb-section grid gap-5 md:grid-cols-2">
         <Card title="Typical price" n={price.n} meta={meta}>
           <Headline stat={price} format={formatPrice} suffix={`${priceWindow(row)} basis`} tip={priceBasisText(row)} />
           <PostcodeNote className="mt-1" />
@@ -392,9 +471,45 @@ export default function SuburbDetail() {
         </Card>
       </div>
 
-      {hasLocations && <NearbyCard key={`near-${row.id}`} row={row} />}
+      <div id="fingerprint" className="suburb-section">
+        <Annotation toward="down" length={22} className="margin-note">
+          The shaded band is {row.lga}'s middle half
+        </Annotation>
+        <LazyMount height={300}>
+          <FingerprintCard row={row} />
+        </LazyMount>
+      </div>
 
-      <Comparison row={row} />
+      {siblings.length > 1 && (
+        <div id="types" className="suburb-section">
+          <TypesPlate rows={siblings} current={row.id} />
+        </div>
+      )}
+
+      <div id="neighbours" className="suburb-section">
+        <Annotation toward="down" length={22} className="margin-note">
+          Straight-line distance, not travel time
+        </Annotation>
+        <LazyMount height={300}>
+          <NeighboursCard row={row} />
+        </LazyMount>
+      </div>
+
+      {hasLocations && (
+        <div id="places" className="suburb-section">
+          <NearbyCard key={`near-${row.id}`} row={row} />
+        </div>
+      )}
+
+      <div id="ranks" className="suburb-section">
+        <Comparison row={row} />
+      </div>
+
+      <div id="costs" className="suburb-section">
+        <LazyMount height={300}>
+          <WaterfallCard inputs={defaultsFor(row, meta).inputs} id={`wf-${row.id}`} />
+        </LazyMount>
+      </div>
 
       <section className="sheet card flex flex-wrap items-center justify-between gap-3" aria-labelledby="rvb-title">
         <div>

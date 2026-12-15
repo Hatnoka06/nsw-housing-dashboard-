@@ -2210,7 +2210,7 @@ body,
 }
 
 .photo-caption {
-  margin-top: 0.35rem;
+  margin-top: 0.1rem;
   color: var(--muted);
   font-size: 0.6875rem;
   letter-spacing: 0.02em;
@@ -2218,6 +2218,9 @@ body,
 }
 
 .photo-caption a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -2371,6 +2374,215 @@ body,
   padding-inline: 9px;
 }
 
+/* Suburb hero: Sunset scroll + Ink reveal. */
+.suburb-hero {
+  position: relative;
+}
+
+.suburb-hero-wait {
+  aspect-ratio: 3 / 2;
+  max-height: 62vh;
+  border: 1px solid var(--line);
+}
+
+.suburb-hero .photo-media {
+  max-height: 62vh;
+  width: 100%;
+}
+
+.suburb-hero-plate .plate {
+  max-width: 54rem;
+}
+
+.hero-ink {
+  position: absolute;
+  inset: 0;
+  bottom: 1.6rem;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.hero-ink .plate {
+  color: #f4f1e8;
+  height: 100%;
+}
+
+.hero-ink .plate svg {
+  height: 100%;
+  width: 100%;
+}
+
+.hero-ink .p-title,
+.hero-ink .p-furniture {
+  display: none;
+}
+
+.hero-ink .pw,
+.hero-ink .p-waterline {
+  stroke: #f4f1e8;
+}
+
+.hero-ink .p-rail-gap {
+  stroke: #0e2f33;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) .suburb-hero-photo .photo-media img {
+      animation: sunset linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 90%;
+    }
+
+    html:not(.motion-off) .suburb-hero-photo .photo-media::before,
+    html:not(.motion-off) .suburb-hero-photo .photo-media::after {
+      animation: night-plan linear both;
+      animation-timeline: view();
+      animation-range: exit 30% exit 90%;
+    }
+
+    html:not(.motion-off) .suburb-hero-photo .hero-ink {
+      animation: ink-show linear both;
+      animation-timeline: view();
+      animation-range: exit 10% exit 70%;
+    }
+
+    html:not(.motion-off) .suburb-hero-photo .hero-ink :is(.p-major, .p-minor, .p-building, .p-waterline, .p-boundary) {
+      stroke-dasharray: 1;
+      animation: ink-draw linear both;
+      animation-timeline: view();
+      animation-range: exit 10% exit 80%;
+    }
+  }
+}
+
+/* Daylight → golden hour → night plan. */
+@keyframes sunset {
+  0% {
+    filter: none;
+  }
+
+  45% {
+    filter: sepia(0.5) saturate(1.35) hue-rotate(-14deg) brightness(0.96);
+  }
+
+  100% {
+    filter: grayscale(1) contrast(1.1) brightness(0.8);
+  }
+}
+
+@keyframes night-plan {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ink-show {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 0.85;
+  }
+}
+
+@keyframes ink-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The hero of the current suburb rests in colour (it is the one photo allowed to bloom). */
+.suburb-hero-photo .photo-media::before,
+.suburb-hero-photo .photo-media::after {
+  opacity: 0;
+}
+
+.suburb-hero-photo .photo-media img {
+  filter: none;
+}
+
+/* Follow text: the running head. */
+.running-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--text);
+  border-radius: 2px;
+  background: var(--sheet);
+}
+
+.running-head-id {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.running-head-id .code {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.running-head-links {
+  display: flex;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.running-head-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.55rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+}
+
+.running-head-links a:hover {
+  color: var(--text);
+}
+
+.running-head-links a[aria-current='location'] {
+  color: var(--text);
+  font-weight: 650;
+  border-bottom-color: var(--text);
+}
+
+@media (width < 40rem) {
+  .running-head-id {
+    width: 100%;
+  }
+}
+
+[id].suburb-section {
+  scroll-margin-top: 7rem;
+}
+
 /* Forced colours: controls keep system colours, marks keep outlines, line styles carry meaning. */
 @media (forced-colors: active) {
   .btn-primary,
@@ -2477,4 +2689,269 @@ html.motion-off *::after {
   transition-duration: 0.01ms !important;
   animation-duration: 0.01ms !important;
   animation-delay: 0ms !important;
+}
+
+/* Margin notes on the suburb plates: a hand note in the margin above its plate. */
+.margin-note.annotation {
+  flex-direction: row-reverse;
+  align-items: flex-end;
+  margin: 0 0 0.3rem 1.25rem;
+}
+
+.margin-note .annotation-text {
+  max-width: none;
+}
+
+.types-table {
+  table-layout: fixed;
+}
+
+.types-table th,
+.types-table td {
+  padding: 0.55rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.types-table thead th[aria-current='true'] {
+  box-shadow: inset 0 -2px 0 var(--text);
+}
+
+.types-table thead th > * {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+}
+
+.types-table thead a {
+  text-decoration: underline;
+}
+
+@media print {
+  .margin-note {
+    display: none;
+  }
+}
+
+/* Compare: A–D key and the difference-from-A bars. */
+.cmp-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.cmp-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cmp-diff-row {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) 7.5rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cmp-diff-track {
+  position: relative;
+  height: 0.875rem;
+  background: linear-gradient(var(--text), var(--text)) 50% 0 / 1px 100% no-repeat;
+}
+
+.cmp-diff-bar {
+  position: absolute;
+  top: 0.125rem;
+  bottom: 0.125rem;
+  background: var(--ink-data);
+}
+
+/* Lower than A: the same ink, hatched, so the direction never rests on colour. */
+.cmp-diff-bar.is-neg {
+  background: repeating-linear-gradient(45deg, var(--ink-data) 0 1.5px, transparent 1.5px 4px);
+  box-shadow: inset 0 0 0 1px var(--ink-data);
+}
+
+@media (forced-colors: active) {
+  .cmp-diff-bar {
+    background: CanvasText;
+  }
+}
+
+/* Compare: sketchbook spread (≥1180px) and page flip (narrower). */
+.sketch-spread {
+  display: grid;
+  gap: 0;
+  border: 1px solid var(--text);
+  background: var(--sheet);
+}
+
+.sketch-spread > .sketch-page + .sketch-page {
+  /* The gutter between pages: a drawn ink fold, not a gap. */
+  border-left: 1px solid var(--text);
+}
+
+.sketch-page {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.75rem;
+  background: var(--sheet);
+}
+
+.sketch-page .photo-media,
+.sketch-page .plate {
+  aspect-ratio: 3 / 2;
+}
+
+.sketch-page-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sketch-page-head h3 {
+  font-size: 1.125rem;
+}
+
+.sketch-page-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.35rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.sketch-flip-stage {
+  perspective: 1400px;
+  touch-action: pan-y;
+  border: 1px solid var(--text);
+  background: var(--sheet);
+  overflow: hidden;
+}
+
+.sketch-flip-page {
+  position: relative;
+  transform-origin: left center;
+}
+
+/* The fold's shadow is an ink hatch that fades as the page lands. */
+.sketch-flip-page::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 28%;
+  pointer-events: none;
+  background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--text) 30%, transparent) 0 1px, transparent 1px 5px);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .sketch-flip-page.turn-next {
+    animation: page-turn-next 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  html:not(.motion-off) .sketch-flip-page.turn-prev {
+    transform-origin: right center;
+    animation: page-turn-prev 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  html:not(.motion-off) .sketch-flip-page.turn-next::after,
+  html:not(.motion-off) .sketch-flip-page.turn-prev::after {
+    animation: fold-shadow 450ms ease-out;
+  }
+
+  html:not(.motion-off) .sketch-flip-page.turn-prev::after {
+    inset: 0 0 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sketch-flip-page.turn-next {
+    animation: page-slide-next 200ms ease-out;
+  }
+
+  .sketch-flip-page.turn-prev {
+    animation: page-slide-prev 200ms ease-out;
+  }
+}
+
+html.motion-off .sketch-flip-page {
+  animation: none;
+}
+
+@keyframes page-turn-next {
+  from {
+    transform: rotateY(-70deg);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes page-turn-prev {
+  from {
+    transform: rotateY(70deg);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fold-shadow {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-slide-next {
+  from {
+    transform: translateX(12%);
+    opacity: 0.4;
+  }
+}
+
+@keyframes page-slide-prev {
+  from {
+    transform: translateX(-12%);
+    opacity: 0.4;
+  }
+}
+
+.sketch-flip-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.sketch-flip-dots {
+  display: flex;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sketch-flip-dots .btn {
+  min-width: 2.75rem;
+  font-family: var(--font-mono);
+}
+
+.sketch-flip-dots .btn[aria-current='true'] {
+  box-shadow: inset 0 -2px 0 var(--text);
+  font-weight: 700;
 }

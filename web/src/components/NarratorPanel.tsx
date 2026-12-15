@@ -33,9 +33,12 @@ export function NarratorPanel({ tab, lead }: { tab: keyof typeof TAB_INTRO; lead
               </li>
             ))}
           </ul>
-          <Link to={`/suburb/${row!.id}`} className="link mt-2 inline-block text-sm font-semibold">
-            Open {titleCase(row!.suburb)}
-          </Link>
+          {/* On the suburb's own page the link would lead back to itself. */}
+          {tab !== 'suburb' && (
+            <Link to={`/suburb/${row!.id}`} className="link tap mt-2 text-sm font-semibold">
+              Open {titleCase(row!.suburb)}
+            </Link>
+          )}
         </>
       ) : (
         <p className="narrator-lead">{TAB_INTRO[tab]}</p>

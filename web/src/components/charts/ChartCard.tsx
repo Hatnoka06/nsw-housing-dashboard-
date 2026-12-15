@@ -46,16 +46,18 @@ interface Props {
   className?: string;
   /** Marks a chart built on a derived metric (Addendum 4), with a one-line formula. */
   derived?: string;
+  /** Charts of a chosen few (Compare, one suburb's costs) set their own minimum; distributions keep the default. */
+  minRows?: number;
 }
 
-export function ChartCard({ title, takeaway, how, rows, hidden, controls, table, children, below, overlay, className, derived }: Props) {
+export function ChartCard({ title, takeaway, how, rows, hidden, controls, table, children, below, overlay, className, derived, minRows = MIN_CHART_ROWS }: Props) {
   const { meta } = useData();
   const id = useId();
   const [box, width] = useWidth();
   const chart = useRef<HTMLDivElement>(null);
   const [showTable, setShowTable] = useState(false);
   const [error, setError] = useState('');
-  const enough = rows >= MIN_CHART_ROWS;
+  const enough = rows >= minRows;
 
   const save = async () => {
     const svg = chart.current?.querySelector<SVGSVGElement>('svg[data-chart]');
@@ -102,7 +104,7 @@ export function ChartCard({ title, takeaway, how, rows, hidden, controls, table,
           </div>
         </div>
         <p className="takeaway" data-testid="takeaway" aria-live="polite">
-          {enough ? takeaway : `${TOO_FEW} (${formatInt(rows)} match; at least ${MIN_CHART_ROWS} are needed).`}
+          {enough ? takeaway : `${TOO_FEW} (${formatInt(rows)} match; at least ${minRows} are needed).`}
         </p>
         {enough && controls && <div className="mt-3 flex flex-wrap items-center gap-2">{controls}</div>}
         <div ref={box} className="relative mt-3 min-w-0">
@@ -112,7 +114,7 @@ export function ChartCard({ title, takeaway, how, rows, hidden, controls, table,
             <div className="too-few">
               <p className="font-semibold">{TOO_FEW}</p>
               <p className="code text-muted">
-                n={formatInt(rows)} · needs {MIN_CHART_ROWS}
+                n={formatInt(rows)} · needs {minRows}
               </p>
             </div>
           )}
