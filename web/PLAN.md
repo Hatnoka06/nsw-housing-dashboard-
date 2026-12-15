@@ -5,6 +5,8 @@ Branch `redesign/lotline`. Commit after each phase. Never push. Never touch the 
 
 ## Phases
 
+NEXT: design escalation (owner request): lab variants for Finder and Suburb heroes, then apply the language to the shell, Finder, Suburb and Compare; then P8.
+
 Addendums 1–4 (REDESIGN_BRIEF.md) were added after P4. Later wins: Addendum 3 replaces every colour rule (two quiet + one loud).
 The owner's scope note keeps the 12-phase plan, data rules, tests, device matrix and DoD; new work slots into it.
 
@@ -18,8 +20,8 @@ The owner's scope note keeps the 12-phase plan, data rules, tests, device matrix
       sharp processing, credits.json, coverage report in PLAN.md; budgets 60 MB photos / 25 MB plates
 - [x] P4c Current suburb (?s=, top-bar chip) and the deterministic narrator (src/lib/narrate.ts) with tests
 - [x] P5 Finder: budget ladder + ECDF "Share of NSW you can afford", results, iPad master–detail, POUR, narrator panel
-- [ ] P6 Suburb: fingerprint, Sunset scroll + Ink reveal, Follow text, "Against its neighbours", "Where the money goes"
-- [ ] P7 Compare: aligned dot plots (shapes ●○■□ + A–D), diverging diff, Spread + Flip, Trace over, waterfall
+- [x] P6 Suburb: fingerprint, Sunset scroll + Ink reveal, Follow text, "Against its neighbours", "Where the money goes"
+- [x] P7 Compare: aligned dot plots (shapes ●○■□ + A–D), diverging diff, Spread + Flip, Trace over, waterfall
 - [ ] P8 Rent vs buy: cumulative lines, break-even peg, tornado, Scrub the years
 - [ ] P9 Insights: Atlas scrollytelling, Map zoom story, price vs rent isolines, funnel plot, distance decay, frontier
 - [ ] P10 Map: harbour ramp, size-by-n, bivariate (lightness × size), Pond ripple, Value hotspots
@@ -171,3 +173,10 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
 - D29 Sunset scroll is CSS scroll-driven (animation-timeline: view()) on the hero only; without support, or with
   reduced motion / motion off, the hero stays in daylight colour and the ink overlay is hidden. Follow text is a sticky
   running head whose active link is the last section whose top passed 35% of the viewport.
+- D30 Compare (P7): the dot plot scale per metric is the span of the chosen suburbs (+12% padding), not NSW, so small
+  differences stay visible; NSW context is the traced fingerprint below. Overlapping marks step up and are labelled
+  beside themselves. The takeaway names each suburb once and calls out resale gains with n < 30 as rough.
+- D31 Difference from A: per cent for money and ratios, percentage points for yield and gain; lower-than-A bars are
+  hatched so direction never rests on colour. The old recharts percentile chart is removed (the dots replace it).
+- D32 Trace over is a toggle button (press-and-hold is not discoverable on touch); traced marks are open squares on a
+  55% vellum strip. ChartCard gained `minRows` for charts of a chosen few (Compare ≥2, waterfall ≥1).

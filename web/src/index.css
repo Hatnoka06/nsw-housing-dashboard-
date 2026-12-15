@@ -2719,6 +2719,8 @@ html.motion-off *::after {
 
 .types-table thead th > * {
   display: inline-flex;
+  justify-content: flex-end;
+  min-width: 2.75rem;
   min-height: 2.75rem;
   align-items: center;
 }
