@@ -1,4 +1,5 @@
 import { m } from 'framer-motion';
+import { stamp } from '../lib/stamp';
 import { useMemo, type KeyboardEvent, type MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useCompare } from '../hooks/useCompare';
@@ -66,10 +67,18 @@ export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, 
   const phone = usePhone();
   const scale = useMemo(() => priceScale(rows.map((r) => r.row), meta, budget), [rows, meta, budget]);
 
+  // SHARED ELEMENT (§9.3): the row's name becomes the suburb page's title. Only the row being
+  // opened carries the transition name, and only for this navigation.
+  const open = (row: Element | null, id: string) => {
+    const name = row?.querySelector<HTMLElement>('[data-row-name]');
+    if (name) name.style.viewTransitionName = 'suburb-name';
+    navigate(`/suburb/${id}`, { viewTransition: true });
+  };
+
   const onRowClick = (e: MouseEvent, id: string) => {
     if ((e.target as HTMLElement).closest('a,button,input,label,[data-no-row-click]')) return;
     if (onSelect) onSelect(id);
-    else navigate(`/suburb/${id}`);
+    else open(e.currentTarget as Element, id);
   };
 
   // Arrows move between rows, Enter opens, Space adds to compare.
@@ -77,7 +86,7 @@ export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, 
     if (e.target !== e.currentTarget) return;
     if (e.key === 'Enter') {
       if (onSelect) onSelect(id);
-      else navigate(`/suburb/${id}`);
+      else open(e.currentTarget, id);
     }
     else if (e.key === ' ') {
       e.preventDefault();
@@ -156,7 +165,10 @@ export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, 
                         disabled={!checked && compare.full}
                         title={!checked && compare.full ? `You can compare up to ${MAX_COMPARE} suburbs` : undefined}
                         aria-label={`Compare ${suburbName(row)} ${SEGMENT_SHORT[row.segment]}`}
-                        onChange={() => compare.toggle(row.id)}
+                        onChange={(e) => {
+                          if (!checked) stamp(e.currentTarget, suburbName(row), 'compare');
+                          compare.toggle(row.id);
+                        }}
                       />
                       <span className="sm:hidden">Compare</span>
                     </label>
@@ -168,7 +180,16 @@ export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, 
                   <ScoreStack item={item} weights={weights} />
                 </td>
                 <th scope="row" className="stack-first !text-sm">
-                  <Link to={`/suburb/${row.id}`} className="kw tap font-semibold hover:underline" data-current={row.id === selectedId || undefined}>
+                  <Link
+                    to={`/suburb/${row.id}`}
+                    viewTransition
+                    data-row-name
+                    onClick={(e) => {
+                      e.currentTarget.style.viewTransitionName = 'suburb-name';
+                    }}
+                    className="kw tap font-semibold hover:underline"
+                    data-current={row.id === selectedId || undefined}
+                  >
                     {suburbName(row)}
                   </Link>
                   <span className="block text-xs font-normal text-muted">

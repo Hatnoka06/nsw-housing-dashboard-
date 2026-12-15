@@ -1,5 +1,6 @@
 // The detail pane of the Finder's master–detail layout: the selected suburb's reference box,
 // its figures with n, and the way on. The suburb page's fingerprint joins it in P6.
+import { stamp } from '../lib/stamp';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useCompare } from '../hooks/useCompare';
@@ -89,7 +90,10 @@ export function SuburbPeek({ row, meta, children }: { row: Suburb; meta: Meta; c
           aria-pressed={chosen}
           disabled={!chosen && compare.full}
           title={!chosen && compare.full ? `You can compare up to ${MAX_COMPARE} suburbs` : undefined}
-          onClick={() => compare.toggle(row.id)}
+          onClick={(e) => {
+            if (!chosen) stamp(e.currentTarget, titleCase(row.suburb), 'compare');
+            compare.toggle(row.id);
+          }}
         >
           {chosen ? 'In compare' : 'Add to compare'}
         </button>

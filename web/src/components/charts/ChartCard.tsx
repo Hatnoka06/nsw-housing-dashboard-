@@ -2,7 +2,7 @@
 // as a table, PNG export, a hidden row count and a refusal to draw too few rows.
 import { Download, HelpCircle, Table2 } from 'lucide-react';
 import { Icon } from '../icons';
-import { useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { useData } from '../../hooks/useData';
 import { useWidth } from '../../hooks/useSize';
 import { ATTRIBUTION, NOT_ADVICE, POSTCODE_NOTE } from '../../lib/constants';
@@ -10,6 +10,7 @@ import { exportSvgAsPng } from '../../lib/exportPng';
 import { formatDate, formatInt, formatMonth } from '../../lib/format';
 import { MIN_CHART_ROWS, TOO_FEW } from '../../lib/insights';
 import { Card } from '../Card';
+import { motionOK } from '../../lib/motion';
 import { Peel } from '../Peel';
 
 export function HowTo({ sentence, example }: { sentence: string; example: string }) {
@@ -70,6 +71,25 @@ export function ChartCard({ title, takeaway, how, rows, hidden, controls, table,
     }
     setTip({ text: t, x: e.clientX - host.left, y: e.clientY - host.top });
   };
+
+  // EVIDENCE RULES (§9.8): the dashed and dotted lines (medium and low evidence) draw in once, the
+  // first time the chart is seen, after the solid marks. Set by script only, so without it (or in
+  // print, or with motion off) every line simply shows.
+  useEffect(() => {
+    const el = chart.current;
+    if (!el || !motionOK() || typeof IntersectionObserver === 'undefined') return;
+    el.dataset.evidence = 'pending';
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        el.dataset.evidence = 'drawn';
+        io.disconnect();
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [enough]);
 
   const save = async () => {
     const svg = chart.current?.querySelector<SVGSVGElement>('svg[data-chart]');

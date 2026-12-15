@@ -10,6 +10,7 @@ import { FilterBar } from '../components/filters/FilterBar';
 import { LazyMount } from '../components/LazyMount';
 import { Onboarding } from '../components/Onboarding';
 import { FinderHero } from '../components/finder/FinderHero';
+import { FinderIntro } from '../components/finder/FinderIntro';
 import { useFinderLists } from '../hooks/useFinderLists';
 import { PostcodeNote } from '../components/PostcodeNote';
 import { Pager } from '../components/Pager';
@@ -184,7 +185,8 @@ export default function Finder() {
   );
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">
+    <div className="relative grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">
+      <FinderIntro />
       <FinderHero
         filters={filters}
         change={change}

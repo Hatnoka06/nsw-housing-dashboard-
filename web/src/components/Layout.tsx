@@ -121,9 +121,13 @@ function MotionToggle() {
   );
 }
 
-function Count({ n }: { n: number }) {
+function Count({ n, tray }: { n: number; tray?: string }) {
   if (!n) return null;
-  return <span className="nav-count code">{n}</span>;
+  return (
+    <span className="nav-count code" data-tray={tray}>
+      {n}
+    </span>
+  );
 }
 
 function Lockup() {
@@ -162,7 +166,7 @@ function Sidebar({ meta, to }: { meta: Meta | null; to: (path: string) => object
                           <span className="nav-short" aria-hidden="true">
                             {item.short}
                           </span>
-                          <Count n={counts[item.path] ?? 0} />
+                          <Count n={counts[item.path] ?? 0} tray={item.path === '/shortlist' ? 'shortlist' : undefined} />
                         </>
                       )}
                     </NavLink>
@@ -212,7 +216,7 @@ function BottomTabs({ to }: { to: (path: string) => object }) {
                 {isActive && <m.span layoutId="tab-bar" className="tab-bar" transition={SPRING} />}
                 <item.icon size={22} active={isActive} />
                 <span>{item.label}</span>
-                <Count n={counts[item.path] ?? 0} />
+                <Count n={counts[item.path] ?? 0} tray={item.path === '/shortlist' ? 'shortlist' : undefined} />
               </>
             )}
           </NavLink>

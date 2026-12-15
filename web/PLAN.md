@@ -5,7 +5,7 @@ Branch `redesign/lotline`. Commit after each phase. Never push. Never touch the 
 
 ## Phases
 
-NEXT: P11 remaining motion (check the brief's motion list against what shipped), then the fresh-subagent critique and audit, then P12.
+NEXT: Fresh-subagent independent critique and audit (read-only report), fix its findings, then P12 harden/optimize/Lighthouse/full device matrix, fill content/caseStudyResults.ts, then FINAL_REPORT.md.
 
 Addendums 1–4 (REDESIGN_BRIEF.md) were added after P4. Later wins: Addendum 3 replaces every colour rule (two quiet + one loud).
 The owner's scope note keeps the 12-phase plan, data rules, tests, device matrix and DoD; new work slots into it.
@@ -27,7 +27,7 @@ The owner's scope note keeps the 12-phase plan, data rules, tests, device matrix
 - [x] P10 Map: harbour ramp, size-by-n, bivariate (lightness × size), Pond ripple, Value hotspots (+ Insights Map zoom story)
 - [x] P10b Method field notebook + Data coverage chart; Case study page (/case-study) with Analysis section
 - [x] P10c Signature craft: Paper-cut Sydney, kinetic width type, peel the corner, ink preloader, 404, plate turn; Explore wall last
-- [ ] P11 Remaining signature motion
+- [x] P11 Remaining signature motion
 - [ ] P12 Harden, optimize, audit, polish, full device matrix (after an independent subagent critique)
 
 ## Baseline (before any change, commit 42b1a58)
@@ -285,3 +285,17 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
   plate thumbnails and a canvas-drawn thumbnail level. The functional test (map level, cards at the current suburb,
   Enter opens it) runs on every project. Wheel zoom needs the wall engaged (pressed or focused) or a pinch, so the
   wall never traps page scroll; a hint says so. A zoom that hides the layer hands focus to the wall.
+- D60 P11 audit against §9: shipped before P11 were the Atlas (P9), odometer counts (FilterBar; KPIs count up on change
+  via useCountUp), plotter theme switch, live chart tweens and FLIP rows, the Method reading rule and the
+  micro-interactions. Added in P11: (a) the first-visit intro on "/" (landing only: the navigation entry must be "/"
+  with no search; motion on; once per browser; any input skips; overlays the title block, the page renders beneath).
+  Its counts are real: 3,020 suburb rows, 307,546 sales over 24 months (sum of each row's own 24-month sales) and 126
+  councils. The brief's example "1.4M sales · 1.9M rental bonds" is not used: bond counts are per postcode and would
+  double count when summed. (b) The stamp: one loud ring plus a ghost of the name flying to the visible tray count, on
+  add only. (c) The shared-element morph: Finder row name → suburb title (view-transition-name set on the clicked
+  row only), on every tier; the page itself still swaps at once on phones. Back does not reverse the morph (popstate
+  navigations don't start view transitions in React Router); logged for v2. (d) Evidence rules: dashed and dotted lines
+  in a chart fade and settle in once, after the solid marks, when the chart is first seen; print and motion off show
+  them at once. Not built: (e) the map boundary drawing in wattle, because the data contract has no suburb geometry
+  and must not change. The ripple's loud peg and rings mark the selection instead. Also fixed: the selected Finder
+  row's 4px bar covered the first letters of its cells in the stacked layout.

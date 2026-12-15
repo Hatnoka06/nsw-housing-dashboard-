@@ -1,5 +1,6 @@
 import { useShortlist } from '../hooks/useShortlist';
 import { MAX_SHORTLIST } from '../lib/savedState';
+import { stamp } from '../lib/stamp';
 import { ShortlistIcon } from './icons';
 
 /** The survey peg fills when the suburb is on the shortlist; the word "Shortlist" always shows beside it. */
@@ -16,7 +17,10 @@ export function ShortlistButton({ id, name, compact = false }: { id: string; nam
       disabled={blocked}
       title={text}
       aria-label={compact ? `Shortlist ${name}` : undefined}
-      onClick={() => shortlist.toggle(id)}
+      onClick={(e) => {
+        if (!saved) stamp(e.currentTarget, name, 'shortlist');
+        shortlist.toggle(id);
+      }}
     >
       <ShortlistIcon size={18} active={saved} />
       {compact ? <span aria-hidden="true">Shortlist</span> : text}

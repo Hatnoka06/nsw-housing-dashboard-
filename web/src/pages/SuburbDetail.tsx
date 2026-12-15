@@ -1,3 +1,4 @@
+import { stamp } from '../lib/stamp';
 import { m } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
 import { lazy, useEffect, useMemo, type ReactNode } from 'react';
@@ -330,7 +331,12 @@ export default function SuburbDetail() {
               ))}
             </nav>
           )}
-          <button type="button" className="btn" aria-pressed={selected} disabled={!selected && compare.full} onClick={() => compare.toggle(row.id)}>
+          <button type="button" className="btn" aria-pressed={selected} disabled={!selected && compare.full}
+            onClick={(e) => {
+              if (!selected) stamp(e.currentTarget, titleCase(row.suburb), 'compare');
+              compare.toggle(row.id);
+            }}
+          >
             {selected ? 'Added to compare' : compare.full ? `Compare is full (${MAX_COMPARE})` : 'Add to compare'}
           </button>
           <ShortlistButton id={row.id} name={name} />

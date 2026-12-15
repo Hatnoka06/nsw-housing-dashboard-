@@ -4922,7 +4922,15 @@ html.motion-off .sketch-flip-page {
       animation: plate-under 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
     }
   }
-  @media (max-width: 39.99rem), (prefers-reduced-motion: reduce) {
+  /* Phones: the page swaps at once; only a shared element (the suburb name) morphs. */
+  @media (max-width: 39.99rem) {
+    html:not(.plotting)::view-transition-group(root),
+    html:not(.plotting)::view-transition-old(root),
+    html:not(.plotting)::view-transition-new(root) {
+      animation: none !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
     html:not(.plotting)::view-transition-group(*),
     html:not(.plotting)::view-transition-old(*),
     html:not(.plotting)::view-transition-new(*) {
@@ -5279,5 +5287,116 @@ html.motion-off .sketch-flip-page {
     .explore-wall {
       height: 64dvh;
     }
+  }
+}
+
+/* P11 STAMP: one loud ink ring from the control, and a ghost of the name flying to the tray count. */
+@layer components {
+  .stamp-ring {
+    position: fixed;
+    z-index: 80;
+    border: 2px solid var(--loud);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .stamp-ghost {
+    position: fixed;
+    z-index: 80;
+    padding: 0 6px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    line-height: 20px;
+    white-space: nowrap;
+    color: var(--loud-text);
+    background: var(--sheet);
+    border: 1px solid var(--loud);
+    pointer-events: none;
+  }
+}
+
+/* P11 SHARED ELEMENT: the Finder row's name morphs into the suburb title (320 ms). It runs on every
+   tier: on phones only this morph animates, not the page (see the plate turn). */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off)::view-transition-group(suburb-name) {
+      animation-duration: 320ms;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+}
+
+/* P11 EVIDENCE RULES: medium and low evidence lines (dashed, dotted) draw in once, after the
+   solid marks, the first time a chart is seen. Script sets the state; print always shows them. */
+@layer components {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) [data-evidence='pending'] svg[data-chart] :is(line, path, polyline)[stroke-dasharray] {
+      opacity: 0;
+    }
+    html:not(.motion-off) [data-evidence='drawn'] svg[data-chart] :is(line, path, polyline)[stroke-dasharray] {
+      animation: evidence-in 320ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+    }
+  }
+  @keyframes evidence-in {
+    from {
+      opacity: 0;
+      stroke-dashoffset: 12;
+    }
+  }
+}
+
+/* P11 FIRST VISIT: the intro lies over the Finder's title block, opens tall, folds away. */
+@layer components {
+  .finder-intro {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 30;
+    height: min(72dvh, 38rem);
+    background: var(--field);
+    color: var(--on-field);
+    pointer-events: none;
+    animation: intro-open 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .finder-intro.is-folding {
+    animation: intro-fold 320ms cubic-bezier(0.7, 0, 0.84, 0) both;
+  }
+  .finder-intro-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .finder-intro-counts {
+    position: absolute;
+    left: clamp(1rem, 4vw, 2.5rem);
+    top: clamp(1.5rem, 6vw, 4rem);
+    display: grid;
+    gap: 0.5rem;
+    font-size: clamp(0.875rem, 1.6vw, 1.125rem);
+    font-variant-numeric: tabular-nums;
+  }
+  @keyframes intro-open {
+    from {
+      clip-path: inset(0 0 70% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes intro-fold {
+    from {
+      clip-path: inset(0 0 0 0);
+    }
+    to {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+}
+
+/* The selected row's loud bar is 4px of inset shadow; in the stacked row layout the cells start at
+   the row's edge, so the selected row's cells step in to clear it. */
+@layer components {
+  .row-selected > :is(td, th):first-child,
+  .table-stack .row-selected > :is(td, th) {
+    padding-left: max(0.75rem, 12px);
   }
 }

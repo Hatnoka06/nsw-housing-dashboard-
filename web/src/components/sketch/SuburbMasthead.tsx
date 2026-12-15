@@ -82,7 +82,11 @@ export function SuburbMasthead({ suburb, postcode, name, meta, price, priceNote,
         <SuburbHero suburb={suburb} postcode={postcode} />
       </div>
       {/* Sized to its longest word, so a name never breaks inside a word. */}
-      <h1 ref={nameRef} className="mast-name mast-a-name ink-bleed" style={{ ['--chars' as string]: Math.max(5, ...name.split(/\s+/).map((w) => w.length)) }}>
+      <h1
+        ref={nameRef}
+        className="mast-name mast-a-name ink-bleed"
+        style={{ ['--chars' as string]: Math.max(5, ...name.split(/\s+/).map((w) => w.length)), viewTransitionName: 'suburb-name' }}
+      >
         {name}
       </h1>
       <div className="mast-a-row">
