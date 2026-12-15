@@ -23,6 +23,7 @@ import { COMPONENTS, rebalanceWeights, type Component, type Goal } from '../../l
 import type { Segment, Suburb } from '../../types/data';
 import { LgaPicker } from '../LgaPicker';
 import { InfoTip } from '../Tooltip';
+import { BudgetLadder } from './BudgetLadder';
 import { Check, DraftNumber, RangeFields, Segmented } from './Inputs';
 
 const COMPONENT_LABEL: Record<Component, string> = { affordability: 'Affordability', yield: 'Gross yield', growth: 'Resale gain' };
@@ -205,6 +206,7 @@ export function FilterControls({
             placeholder="Any budget"
             onCommit={(v) => change({ budget: v === null ? null : clampBudget(v) })}
           />
+          <BudgetLadder filters={filters} />
           <PriceSlider
             label="Budget slider, logarithmic scale"
             value={filters.budget ?? BUDGET_MAX}

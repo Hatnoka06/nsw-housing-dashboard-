@@ -250,7 +250,8 @@ test.describe('desktop', () => {
     await page.keyboard.press('Space');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Space');
-    await expect(page.getByRole('complementary', { name: 'Compare selection' })).toContainText('Selected to compare (2)');
+    // The compare tray in the top bar carries the selection (Lotline P5 replaced the sticky bar).
+    await expect(page.getByRole('button', { name: 'Compare, 2 suburbs' })).toBeVisible();
   });
 
   test('first screen JavaScript stays under 250 KB compressed', async ({ page }) => {

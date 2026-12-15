@@ -10,12 +10,12 @@ import { PageHeader } from '../components/PageHeader';
 import { PostcodeNote } from '../components/PostcodeNote';
 import { Pager } from '../components/Pager';
 import { ResultsTable, suburbName } from '../components/ResultsTable';
-import { useCompare } from '../hooks/useCompare';
+import { ScoreKey } from '../components/ScoreStack';
+import { SuburbPeek } from '../components/SuburbPeek';
 import { useData } from '../hooks/useData';
 import { useFilteredView, useFilters } from '../hooks/useFilters';
-import { usePhone } from '../hooks/useMedia';
+import { useMedia, usePhone } from '../hooks/useMedia';
 import { useTitle } from '../hooks/useTitle';
-import { compareHref } from '../lib/compare';
 import { PAGE_SIZE, SEGMENT_SHORT, YIELD_NOTE } from '../lib/constants';
 import { describeFilters, type Brush } from '../lib/filters';
 import { activeWeights, parseTableState, writeTableState, type TableState } from '../lib/finderParams';
@@ -92,7 +92,6 @@ function UnrankedList({ rows, meta, page, onPage }: { rows: Suburb[]; meta: Meta
 
 export default function Finder() {
   const { meta, byId } = useData();
-  const compare = useCompare();
   const phone = usePhone();
   const { filters, change, reset } = useFilters();
   const shared = useFilteredView(filters);
@@ -149,6 +148,9 @@ export default function Finder() {
     [setTable],
   );
   const selected = selectedId && lists.within.some((x) => x.row.id === selectedId) ? byId.get(selectedId) : undefined;
+  // Master–detail from 1180 px (iPad landscape and up): a row click shows the suburb beside the list.
+  const split = useMedia('(min-width: 1180px)');
+  const detail = split ? (selected ?? main.items[0]?.row) : undefined;
 
   useTitle('Suburb finder');
 
@@ -206,14 +208,14 @@ export default function Finder() {
         />
       </LazyMount>
 
-      <div ref={results}>
+      <div ref={results} className={detail ? 'master-detail' : undefined}>
         <Card labelledBy="within-title">
           <h2 id="within-title" aria-live="polite">
             {applied.budget === null
               ? `${formatInt(lists.within.length)} ranked, any budget`
               : `Within budget: ${formatInt(lists.within.length)} ranked at or under ${formatPrice(applied.budget)}`}
           </h2>
-          {selected && (
+          {selected && !split && (
             <p className="mt-2 text-sm">
               Selected:{' '}
               <Link to={`/suburb/${selected.id}`} className="link tap font-semibold">
@@ -224,7 +226,10 @@ export default function Finder() {
               </button>
             </p>
           )}
-          <PostcodeNote className="mt-1" />
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <ScoreKey weights={weights} />
+            <PostcodeNote />
+          </div>
           {sortControl}
           {main.items.length === 0 ? (
             <p className="mt-3">No ranked suburb matches. Raise the budget or relax the filters.</p>
@@ -238,12 +243,19 @@ export default function Finder() {
                 sort={table.sort}
                 dir={table.dir}
                 onSort={onSort}
-                selectedId={selectedId}
+                selectedId={detail?.id ?? selectedId}
+                budget={applied.budget}
+                onSelect={split ? setSelectedId : undefined}
               />
             </div>
           )}
           <Pager label="Result pages" page={main.page} pages={main.pages} onPage={(page) => setTable({ page })} />
         </Card>
+        {detail && (
+          <div className="master-detail-pane">
+            <SuburbPeek row={detail} meta={meta} />
+          </div>
+        )}
       </div>
 
       {lists.stretch.length > 0 && (
@@ -254,7 +266,10 @@ export default function Finder() {
             The typical price is above your budget, but about a quarter or more of the suburb's sales were still at or below it.
             Scores here rank these suburbs against each other only.
           </p>
-          <PostcodeNote className="mb-2" />
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <ScoreKey weights={weights} />
+            <PostcodeNote />
+          </div>
           <ResultsTable
             caption="Stretch suburbs"
             rows={stretch.items}
@@ -263,6 +278,7 @@ export default function Finder() {
             sort={table.sort}
             dir={table.dir}
             onSort={onSort}
+            budget={applied.budget}
           />
           <Pager label="Stretch pages" page={stretch.page} pages={stretch.pages} onPage={(stretchPage) => setTable({ stretchPage })} />
         </Card>
@@ -275,30 +291,6 @@ export default function Finder() {
         </LazyMount>
       )}
 
-      {compare.ids.length > 0 && (
-        <aside
-          aria-label="Compare selection"
-          className="sheet no-print sticky bottom-[calc(8rem+env(safe-area-inset-bottom))] z-30 flex flex-wrap items-center gap-2 !bg-solid px-4 py-3 text-sm sm:bottom-3"
-        >
-          <span className="mr-auto flex flex-wrap items-center gap-1" aria-live="polite">
-            Selected to compare ({compare.ids.length}):
-            {compare.ids.map((id) => {
-              const row = byId.get(id);
-              return row ? (
-                <button key={id} type="button" className="btn !text-xs" onClick={() => compare.toggle(id)} aria-label={`Remove ${suburbName(row)} from compare`}>
-                  {suburbName(row)} {SEGMENT_SHORT[row.segment]} <span aria-hidden="true">×</span>
-                </button>
-              ) : null;
-            })}
-          </span>
-          <button type="button" className="btn" onClick={() => compare.replace([])}>
-            Clear
-          </button>
-          <Link to={compareHref(compare.ids)} className="btn btn-primary">
-            Compare
-          </Link>
-        </aside>
-      )}
     </div>
   );
 }

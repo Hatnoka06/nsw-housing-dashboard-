@@ -1,5 +1,5 @@
 import { m } from 'framer-motion';
-import type { KeyboardEvent, MouseEvent } from 'react';
+import { useMemo, type KeyboardEvent, type MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useCompare } from '../hooks/useCompare';
 import { usePhone } from '../hooks/useMedia';
@@ -10,7 +10,8 @@ import type { ScoredRow, SortDir, SortKey, Weights } from '../lib/score';
 import type { Meta, Suburb } from '../types/data';
 import { RowBadges } from './Flags';
 import { ShortlistButton } from './ShortlistButton';
-import { ScoreBars } from './ScoreBars';
+import { PriceBullet, priceScale } from './PriceBullet';
+import { ScoreStack } from './ScoreStack';
 import { StatValue } from './Stats';
 import { InfoTip } from './Tooltip';
 
@@ -51,22 +52,31 @@ interface Props {
   dir: SortDir;
   onSort: (key: SortKey) => void;
   selectedId?: string | null;
+  /** Drawn on every price bullet. */
+  budget?: number | null;
+  /** Set in master–detail: a row click selects it instead of opening the suburb page. */
+  onSelect?: (id: string) => void;
 }
 
-export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, selectedId }: Props) {
+export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, selectedId, budget = null, onSelect }: Props) {
   const navigate = useNavigate();
   const compare = useCompare();
   const phone = usePhone();
+  const scale = useMemo(() => priceScale(rows.map((r) => r.row), meta, budget), [rows, meta, budget]);
 
   const onRowClick = (e: MouseEvent, id: string) => {
     if ((e.target as HTMLElement).closest('a,button,input,label,[data-no-row-click]')) return;
-    navigate(`/suburb/${id}`);
+    if (onSelect) onSelect(id);
+    else navigate(`/suburb/${id}`);
   };
 
   // Arrows move between rows, Enter opens, Space adds to compare.
   const onRowKey = (e: KeyboardEvent<HTMLTableRowElement>, id: string) => {
     if (e.target !== e.currentTarget) return;
-    if (e.key === 'Enter') navigate(`/suburb/${id}`);
+    if (e.key === 'Enter') {
+      if (onSelect) onSelect(id);
+      else navigate(`/suburb/${id}`);
+    }
     else if (e.key === ' ') {
       e.preventDefault();
       compare.toggle(id);
@@ -78,7 +88,7 @@ export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, 
   };
 
   return (
-    <div className="relative overflow-x-auto">
+    <div className="results-wrap relative overflow-x-auto">
       <table className="table table-stack min-w-[64rem]">
         <caption className="sr-only">
           {caption}. Use the column buttons to sort. On a focused row, arrow keys move, Enter opens the suburb and Space adds it
@@ -121,12 +131,13 @@ export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, 
                 transition={{ duration: 0.2 }}
                 tabIndex={0}
                 data-id={row.id}
+                aria-current={onSelect && selectedId === row.id ? true : undefined}
                 className={`row-link cursor-pointer ${selectedId === row.id ? 'row-selected' : ''}`}
                 onClick={(e) => onRowClick(e, row.id)}
                 onKeyDown={(e) => onRowKey(e, row.id)}
               >
                 <td>
-                  <div className="flex items-center gap-2 sm:flex-col">
+                  <div className="row-actions flex items-center gap-2 sm:flex-col">
                     <label className="flex items-center justify-center gap-2 text-xs sm:min-w-11">
                       <input
                         type="checkbox"
@@ -142,8 +153,8 @@ export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, 
                   </div>
                 </td>
                 <td>
-                  <span className="sr-only">Rank {item.rank}, score </span>
-                  <ScoreBars item={item} weights={weights} />
+                  <span className="sr-only">Rank {item.rank}, </span>
+                  <ScoreStack item={item} weights={weights} />
                 </td>
                 <th scope="row" className="stack-first !text-sm">
                   <Link to={`/suburb/${row.id}`} className="tap font-semibold hover:underline">
@@ -159,6 +170,7 @@ export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, 
                   <div>
                     <StatValue stat={priceStat(row, meta)} format={formatPrice} suffix={priceWindow(row)} tip={basis} />
                   </div>
+                  {scale && <PriceBullet row={row} meta={meta} scale={scale} budget={budget} />}
                 </td>
                 <td className="num" data-label="Weekly rent">
                   <div>

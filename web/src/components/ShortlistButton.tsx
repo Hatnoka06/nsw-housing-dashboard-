@@ -1,7 +1,8 @@
-import { Star } from 'lucide-react';
 import { useShortlist } from '../hooks/useShortlist';
 import { MAX_SHORTLIST } from '../lib/savedState';
+import { ShortlistIcon } from './icons';
 
+/** The survey peg fills when the suburb is on the shortlist; the word "Shortlist" always shows beside it. */
 export function ShortlistButton({ id, name, compact = false }: { id: string; name: string; compact?: boolean }) {
   const shortlist = useShortlist();
   const saved = shortlist.has(id);
@@ -10,15 +11,15 @@ export function ShortlistButton({ id, name, compact = false }: { id: string; nam
   return (
     <button
       type="button"
-      className={`btn ${compact ? '!px-2' : ''}`}
+      className="btn shortlist-button"
       aria-pressed={saved}
       disabled={blocked}
       title={text}
       aria-label={compact ? `Shortlist ${name}` : undefined}
       onClick={() => shortlist.toggle(id)}
     >
-      <Star size={16} aria-hidden="true" fill={saved ? 'currentColor' : 'none'} />
-      {!compact && text}
+      <ShortlistIcon size={18} active={saved} />
+      {compact ? <span aria-hidden="true">Shortlist</span> : text}
     </button>
   );
 }
