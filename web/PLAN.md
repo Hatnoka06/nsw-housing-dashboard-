@@ -16,7 +16,7 @@ The owner's scope note keeps the 12-phase plan, data rules, tests, device matrix
 - [x] P4 Shared components and chart kit (axes, tooltip/tap readout, legend, table view, export, takeaway, skeletons)
 - [x] P4a Art direction: Addendum 3 colour (tokens, contrast + palette tests, every built component), shape/hatch identity,
       ink primitives (InkLine/InkRect), paper fibre, vellum, photo frame, credits UI, rendered style sheet in DESIGN.md
-- [ ] P4b Asset pipelines: fetch-photos (Wikidata P18 → Commons, licence-checked), build-sketches (OSM Overpass → SVG plates),
+- [x] P4b Asset pipelines: fetch-photos (Wikidata P18 → Commons, licence-checked), build-sketches (OSM Overpass → SVG plates),
       sharp processing, credits.json, coverage report in PLAN.md; budgets 60 MB photos / 25 MB plates
 - [x] P4c Current suburb (?s=, top-bar chip) and the deterministic narrator (src/lib/narrate.ts) with tests
 - [x] P5 Finder: budget ladder + ECDF "Share of NSW you can afford", results, iPad master–detail, POUR, narrator panel
@@ -224,3 +224,22 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
 - D44 The Insights Map zoom story (Addendum 2 §4) moves to P10: it needs the MapLibre view P10 rebuilds.
 - D45 KPIs are one ruled plate: the median typical price dominates (sized to its column by container query), the other four
   run beside it as a ruled ledger with n and the NSW comparison. Icons dropped (decoration).
+- D46 Plates: Overpass answered 502 to most requests (about 10 fetched plates in 15 minutes), so this run caps FULL plates
+  at 40 (owner's cap ≤ 400 stands); every other suburb gets a boundary-only plate drawn locally. The builder is resumable
+  from .cache/osm: `node scripts/build-sketches.mjs --full 400` adds more when Overpass recovers (v2 backlog). The builder
+  now skips Overpass for the rest of a run after three suburbs in a row fail (owner's rule).
+- D47 Value hotspots (Addendum 4, chart 8) are hatched ink rings, not outlines of boundaries (the map has points, not
+  polygons); method on the Method page (#hotspots); 68 statewide on the current data. Bivariate yield × gain = harbour
+  lightness thirds × dot size thirds, validated as an ordinal ramp (#7aa6a8 / #3d7a80 / #0e2f33, light end 2.42:1). The
+  existing five-step magnitude ramp starts at --sheet by the brief's own rule (light end 1.20:1); every dot keeps a 0.75px
+  ink outline as the relief, and the data table carries the same values.
+- D48 Pond ripple: survey rings at 5, 10 and 20 km on a canvas over MapLibre; suburbs light up with an ink ring (Addendum 3
+  moved "wattle" to the two quiet inks; loud stays the current suburb's peg). Rural-centroid suburbs are neither the
+  centre nor lit. "Within 10 km" is a vellum panel under the map (not over it), so the map stays usable on phones.
+
+## Asset coverage (P4b)
+
+- Photos: 458 of 1,996 suburbs (22.9%) have a licence-checked Wikimedia Commons photo with a visible credit; 57.9 MB
+  (budget 60 MB). Every other suburb falls back to its plate.
+- Plates: 1,996 of 1,996 suburbs (100%); 40 full OSM plates (roads, rail, water, buildings), 1,956 boundary-only plates
+  (ABS SAL 2021 boundary, survey line, pegs, north arrow, scale bar); 5.6 MB (budget 25 MB). See D46.

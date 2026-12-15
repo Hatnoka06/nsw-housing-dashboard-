@@ -5,7 +5,9 @@
 //
 // Boundaries: ABS ASGS 2021 Suburbs and Localities (CC BY 4.0), read from the pipeline's raw zip
 // after it has been extracted to web/.cache/sal (never modified). Linework for "full" plates:
-// OpenStreetMap via Overpass (cached in web/.cache/osm, one request per suburb, 4 s apart).
+// OpenStreetMap via Overpass (cached in web/.cache/osm, one request per suburb, ≥ 2 s apart). FULL
+// plates only for suburbs with no real photo and high-reliability data (cap 400); all others get a
+// boundary-only plate drawn locally with no network calls. Resumable via index.json + the cache.
 // Every plate carries its credits. Output: public/plates/<slug>.svg and public/plates/index.json.
 //
 // Each layer is ONE path with pathLength=1, so the draw-in animation (major roads → minor roads →
@@ -25,7 +27,7 @@ const OSM = root('.cache/osm');
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []),
 );
-const FULL = Number(args.full ?? 400);
+const FULL = Number(args.full ?? 400); // cap on FULL plates (owner's P4b fix)
 const BUDGET = Number(args['budget-mb'] ?? 24) * 1024 * 1024;
 const LIMIT = Number(args.limit ?? Infinity);
 const W = 600;
@@ -182,9 +184,15 @@ function pegs(projectedRings) {
 }
 
 // ── OSM ──────────────────────────────────────────────────────────────────────────────────────
+// The owner's rule: a network source that fails three times in a row is skipped for the rest of
+// the run (remaining suburbs get boundary-only plates) and the skip is logged.
+let overpassFailures = 0;
+export let overpassSkipped = false;
+
 async function overpass(slug, [w, s, e, n]) {
   const file = `${OSM}/${slug}.json`;
   if (existsSync(file)) return JSON.parse(await readFile(file, 'utf8'));
+  if (overpassSkipped) return null;
   const bbox = `${s},${w},${n},${e}`;
   const q = `[out:json][timeout:90];(
     way["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street)$"](${bbox});
@@ -194,25 +202,30 @@ async function overpass(slug, [w, s, e, n]) {
     way["natural"="coastline"](${bbox});
     way["building"](${bbox});
   );out geom qt;`;
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 3; i++) {
     const res = await fetch('https://overpass-api.de/api/interpreter', {
       method: 'POST',
       headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' },
       body: `data=${encodeURIComponent(q)}`,
-    });
+    }).catch((err) => ({ ok: false, status: `network ${err.code ?? err.message}` }));
     if (res.ok) {
+      overpassFailures = 0;
       const j = await res.json();
       // Keep only what a plate needs.
       const slim = (j.elements ?? [])
         .filter((el) => el.geometry)
         .map((el) => ({ t: el.tags ?? {}, g: el.geometry.map((p) => [Math.round(p.lon * 1e5) / 1e5, Math.round(p.lat * 1e5) / 1e5]) }));
       await writeFile(file, JSON.stringify(slim));
-      await sleep(4000);
+      await sleep(2500); // ≥ 2 s between Overpass requests
       return slim;
     }
     const wait = res.status === 429 || res.status === 504 ? 30000 * (i + 1) : 10000;
     console.warn(`\noverpass ${res.status} for ${slug}; waiting ${wait / 1000}s`);
     await sleep(wait);
+  }
+  if (++overpassFailures >= 3) {
+    overpassSkipped = true;
+    console.warn('\nOverpass failed for 3 suburbs in a row: skipped for the rest of this run; boundary-only plates follow.');
   }
   return null;
 }
@@ -228,10 +241,13 @@ async function main() {
     const slug = slugOf(r.suburb, r.postcode);
     const s = bySlug.get(slug) ?? { slug, suburb: r.suburb, postcode: r.postcode, lga: r.lga, lat: r.lat, lon: r.lon, n: 0, strong: 0 };
     s.n += r.n_price_24m ?? 0;
-    if (r.n_price_24m >= 20 && !r.low_sample_price) s.strong += 1;
+    // High reliability: a dwelling type with n ≥ 100 sales (the site's "High" band).
+    if (r.n_price_24m >= 100 && !r.low_sample_price) s.strong += 1;
     bySlug.set(slug, s);
   }
-  const suburbs = [...bySlug.values()].filter((s) => s.lat != null).sort((a, b) => b.strong - a.strong || b.n - a.n);
+  const suburbs = [...bySlug.values()].filter((s) => s.lat != null).sort((a, b) => Math.sign(b.strong) - Math.sign(a.strong) || b.n - a.n);
+  // Suburbs with a real photo get a boundary-only plate (the photo is their picture).
+  const photos = existsSync(root('public/photos/credits.json')) ? new Set(Object.keys(JSON.parse(await readFile(root('public/photos/credits.json'), 'utf8')))) : new Set();
 
   // NSW boundaries by normalised name.
   const src = await shapefile.open(root('.cache/sal/SAL_2021_AUST_GDA94.shp'), root('.cache/sal/SAL_2021_AUST_GDA94.dbf'));
@@ -246,10 +262,15 @@ async function main() {
     shapes.set(key, list);
   }
 
+  // Resumable: plates already drawn in the right kind are kept; OSM responses are cached.
+  const indexFile = `${OUT}/index.json`;
+  const before = existsSync(indexFile) ? JSON.parse(await readFile(indexFile, 'utf8')) : {};
   const index = {};
   let total = 0;
   let full = 0;
   let missing = 0;
+  let fetched = 0;
+  const save = () => writeFile(indexFile, JSON.stringify(index) + '\n');
   for (const s of suburbs.slice(0, LIMIT)) {
     const options = shapes.get(norm(s.suburb)) ?? [];
     // The SAL containing our centroid, else the nearest one by its first vertex.
@@ -267,15 +288,26 @@ async function main() {
       Math.max(...all.map((p) => p[0])),
       Math.max(...all.map((p) => p[1])),
     ];
+    const areaKm2 = (bbox[2] - bbox[0]) * 111 * Math.cos((s.lat * Math.PI) / 180) * ((bbox[3] - bbox[1]) * 111);
+    // FULL only: no real photo, high-reliability data, within the cap, not a vast rural area.
+    const wantFull = !photos.has(s.slug) && s.strong > 0 && full < FULL && areaKm2 < 400 && total < BUDGET * 0.9;
+    const file = `${OUT}/${s.slug}.svg`;
+    if (before[s.slug] === (wantFull ? 'full' : 'outline') && existsSync(file)) {
+      index[s.slug] = before[s.slug];
+      total += (await readFile(file)).length;
+      if (wantFull) full += 1;
+      continue;
+    }
     const { project, mpp } = projector(bbox);
     const projected = shape.map((ring) => ring.map(project));
     const boundary = pathOf(projected, 0.5, true);
 
     let layers = null;
     let credit = 'Boundary: ABS ASGS 2021, CC BY 4.0';
-    const areaKm2 = ((bbox[2] - bbox[0]) * 111 * Math.cos((s.lat * Math.PI) / 180)) * ((bbox[3] - bbox[1]) * 111);
-    if (full < FULL && total < BUDGET * 0.8 && areaKm2 < 400) {
+    if (wantFull) {
+      const cachedBefore = existsSync(`${OSM}/${s.slug}.json`);
       const osm = await overpass(s.slug, bbox);
+      if (!cachedBefore) fetched += 1;
       if (osm) {
         const pick = (f) => osm.filter((el) => f(el.t)).map((el) => el.g.map(project));
         const major = pick((t) => /^(motorway|trunk|primary|secondary)$/.test(t.highway ?? ''));
@@ -297,16 +329,14 @@ async function main() {
       }
     }
     const svg = plate({ suburb: s.suburb, postcode: s.postcode, lga: s.lga, boundary: boundary + pegs(projected), layers, mpp, credit });
-    await writeFile(`${OUT}/${s.slug}.svg`, svg);
+    await writeFile(file, svg);
     total += Buffer.byteLength(svg);
     index[s.slug] = layers ? 'full' : 'outline';
-    process.stdout.write(`\r${Object.keys(index).length} plates · ${full} full · ${(total / 1024 / 1024).toFixed(1)} MB   `);
-    if (total > BUDGET) {
-      console.warn('\nplate budget reached');
-      break;
-    }
+    if (Object.keys(index).length % 25 === 0) await save();
+    process.stdout.write(`\r${Object.keys(index).length} plates · ${full} full (${fetched} fetched) · ${(total / 1024 / 1024).toFixed(1)} MB   `);
   }
-  await writeFile(`${OUT}/index.json`, JSON.stringify(index) + '\n');
+  // Plates of suburbs no longer in the data are not kept in the index.
+  await save();
   console.log(`\nplates ${Object.keys(index).length} of ${suburbs.length} (${full} full, ${missing} without an ABS boundary) · ${(total / 1024 / 1024).toFixed(1)} MB (budget 25 MB)`);
 }
 
