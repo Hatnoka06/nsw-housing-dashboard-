@@ -150,7 +150,7 @@ export default function AreaCard({
                         const strength = v.median === null ? 0 : 0.08 + 0.34 * ((v.median - lo) / (hi - lo || 1));
                         return (
                           <g key={s}>
-                            <rect x={label + at * column + 2} y={y + 2} width={column - 4} height={row - 4} rx={8} fill="var(--accent)" fillOpacity={strength} stroke="var(--line)" />
+                            <rect x={label + at * column + 2} y={y + 2} width={column - 4} height={row - 4} rx={2} fill="var(--accent)" fillOpacity={strength} stroke="var(--line)" />
                             <text x={label + (at + 0.5) * column} y={y + row / 2} textAnchor="middle" dominantBaseline="middle" fontSize={11} fill="var(--text)">
                               {v.median === null ? `– n=${v.n}` : `${formatPct(v.median)} n=${v.n}`}
                             </text>
@@ -180,7 +180,7 @@ export default function AreaCard({
               {overall !== null && (
                 <>
                   <line x1={x(overall)} x2={x(overall)} y1={head - 6} y2={height} stroke="var(--control-line)" strokeDasharray="4 4" />
-                  <text x={x(overall)} y={12} textAnchor="middle" fontSize={11} fill="var(--muted)">
+                  <text x={x(overall)} y={12} textAnchor="middle" className="tick">
                     Middle area {show(overall)}
                   </text>
                 </>
@@ -199,7 +199,7 @@ export default function AreaCard({
                       y={y - 5}
                       width={Math.max(3, x(s.p75!) - x(s.p25!))}
                       height={10}
-                      rx={5}
+                      rx={2}
                       fill="var(--accent-light)"
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: 1 }}

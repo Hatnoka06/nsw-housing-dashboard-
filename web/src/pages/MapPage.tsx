@@ -92,11 +92,11 @@ export default function MapPage() {
       />
       <FilterBar filters={filters} change={change} reset={reset} shared={shared} />
       {!hasLocations ? (
-        <Card lift={false} label="Map unavailable">
+        <Card label="Map unavailable">
           <p>The current data has no suburb positions, so the map is not available.</p>
         </Card>
       ) : (
-        <Card lift={false} labelledBy="map-title">
+        <Card labelledBy="map-title">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 id="map-title">
               {formatInt(data.dots.length)} suburbs on the map

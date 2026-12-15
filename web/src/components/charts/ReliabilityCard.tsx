@@ -70,13 +70,13 @@ export default function ReliabilityCard({ view }: { view: FilteredView }) {
                         <text x={0} y={y + row / 2} dominantBaseline="middle" fontSize={12} fill="var(--text)">
                           {s.label}
                         </text>
-                        <rect x={label} y={y + row / 2 - 7} width={bar} height={14} rx={7} fill="var(--line)" />
+                        <rect x={label} y={y + row / 2 - 7} width={bar} height={14} rx={2} fill="var(--line)" />
                         <m.rect
                           x={label}
                           y={y + row / 2 - 7}
                           width={(percent(s.count) / 100) * bar}
                           height={14}
-                          rx={7}
+                          rx={2}
                           fill={weak ? 'var(--low)' : 'var(--accent)'}
                           initial={{ scaleX: 0 }}
                           animate={{ scaleX: 1 }}

@@ -82,7 +82,7 @@ export default function RatioCard({ view }: { view: FilteredView }) {
                       {g.title}
                     </text>
                     <line x1={medianX} x2={medianX} y1={head - 4} y2={head + g.items.length * row} stroke="var(--control-line)" strokeDasharray="4 4" />
-                    <text x={medianX} y={14} textAnchor="middle" fontSize={10} fill="var(--muted)">
+                    <text x={medianX} y={14} textAnchor="middle" className="tick">
                       Median {data.median!.toFixed(1)}
                     </text>
                     {g.items.map((item, i) => {
@@ -116,7 +116,7 @@ export default function RatioCard({ view }: { view: FilteredView }) {
                             y={y + row / 2 - 7}
                             width={w}
                             height={14}
-                            rx={7}
+                            rx={2}
                             fill={SEGMENT_COLOUR[item.row.segment]}
                             initial={{ scaleX: 0 }}
                             animate={{ scaleX: 1 }}

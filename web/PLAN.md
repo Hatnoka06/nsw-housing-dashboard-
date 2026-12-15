@@ -8,7 +8,7 @@ Branch `redesign/lotline`. Commit after each phase. Never push. Never touch the 
 - [x] P1 Critique and shape → PLAN.md, PRODUCT.md, DESIGN.md (device layouts per page)
 - [x] P2 Tokens, fonts, icons, motion primitives, contrast and validator tests
 - [x] P3 Shell: sidebar, rail, bottom tabs, title blocks, command palette, trays, filter bar and phone sheet, onboarding strip
-- [ ] P4 Shared components and chart kit (axes, tooltip/tap readout, legend, table view, export, takeaway, skeletons)
+- [x] P4 Shared components and chart kit (axes, tooltip/tap readout, legend, table view, export, takeaway, skeletons)
 - [ ] P5 Finder (budget ladder, results, iPad master–detail)
 - [ ] P6 Suburb page and fingerprint
 - [ ] P7 Compare
@@ -116,3 +116,13 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
 - To do in P12: Method page still uses its prerendered plain header; convert to a title block with the prerender test.
 - e2e updated for brief-driven IA: tabs (Map replaces Compare), phone sheet button "Show N suburbs" (was "Apply"), search via the
   palette trigger, shortlist tray is a button.
+
+## P4 notes
+- `components/charts/kit.tsx`: Tick (mono), Label, GridLine, AxisLine (ink), RefLine (evidence grammar: solid 2px / dashed /
+  dotted), BudgetLine (wattle core in an ink casing, D16), Legend, Skeleton (hairline outlines drawing in). ChartCard: ruled
+  takeaway, ghost "How to read this"/PNG/table actions, clip-reveal popover, "Too few suburbs to chart" with n and the minimum.
+  ChartTip: hover readout and a bottom-anchored tap readout above the tabs. Card no longer staggers or lifts (brief §6/§9).
+  Recharts axes and tooltips follow the same grammar by CSS until P7/P8 replace them. Mark radius capped at 2px.
+- D16 A thin wattle line on a light sheet is under 3:1, so the budget line is a 2px wattle core inside a 4px ink casing:
+  the casing carries contrast, the wattle carries the "state" meaning.
+- Known, fixed by the rebuilds: on phones the Insights price ladder's median label collides with the budget label (P5/P9).

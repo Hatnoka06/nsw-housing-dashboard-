@@ -147,20 +147,20 @@ export function ScatterPlot(props: Props) {
       {y.ticks(5).map((t) => (
         <g key={t}>
           <line x1={M.left} x2={width - M.right} y1={y(t)} y2={y(t)} stroke="var(--line)" />
-          <text x={M.left - 8} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--muted)">
+          <text x={M.left - 8} y={y(t)} textAnchor="end" dominantBaseline="middle" className="tick">
             {t}%
           </text>
         </g>
       ))}
       {x.ticks(width < 520 ? 4 : 8).map((t) => (
-        <text key={t} x={x(t)} y={height - M.bottom + 16} textAnchor="middle" fontSize={11} fill="var(--muted)">
+        <text key={t} x={x(t)} y={height - M.bottom + 16} textAnchor="middle" className="tick">
           {t}%
         </text>
       ))}
-      <text x={(width + M.left) / 2} y={height - 6} textAnchor="middle" fontSize={11} fill="var(--muted)">
+      <text x={(width + M.left) / 2} y={height - 6} textAnchor="middle" className="tick">
         Gross yield, before costs
       </text>
-      <text x={4} y={12} fontSize={11} fill="var(--muted)">
+      <text x={4} y={12} className="tick">
         Annual resale gain
       </text>
       <g ref={layer} />

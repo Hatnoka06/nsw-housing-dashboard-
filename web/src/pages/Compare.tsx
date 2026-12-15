@@ -88,7 +88,7 @@ export default function Compare() {
       />
       <FilterBar filters={filters} change={change} reset={reset} shared={shared} />
 
-      <Card lift={false} label="Add a suburb">
+      <Card label="Add a suburb">
         {rows.length < MAX_COMPARE ? (
           <SuburbSearch label="Add a suburb from the filtered list" suburbs={matching} exclude={ids} onPick={(id) => setIds([...rows.map((r) => r.id), id])} />
         ) : (
@@ -98,7 +98,7 @@ export default function Compare() {
       </Card>
 
       {rows.length === 0 ? (
-        <Card lift={false} label="Nothing to compare">
+        <Card label="Nothing to compare">
           <p>
             Nothing to compare yet. Search above, or tick suburbs in the{' '}
             <Link to="/" className="link tap">
@@ -109,7 +109,7 @@ export default function Compare() {
         </Card>
       ) : (
         <>
-          <Card lift={false} label="Side by side comparison">
+          <Card label="Side by side comparison">
             <p className="mb-2 text-xs text-muted sm:hidden">Swipe sideways to see every suburb.</p>
             <div className="swipe" data-testid="compare-swipe">
               <table className="table table-fixed" style={{ width: `max(100%, ${9 + rows.length * 10}rem)` }}>
@@ -173,7 +173,7 @@ export default function Compare() {
             </div>
           </Card>
 
-          <Card lift={false} labelledBy="pct-title">
+          <Card labelledBy="pct-title">
             <h2 id="pct-title">Percentile among NSW suburbs of the same type</h2>
             <p className="mt-1 text-sm text-muted">
               100 is the highest yield, the highest resale gain and the most affordable. Each suburb is placed within its own

@@ -64,7 +64,7 @@ export default function Shortlist() {
 
       {rows.length < MAX_SHORTLIST && (
         <div className="no-print">
-          <Card lift={false} label="Add to the shortlist">
+          <Card label="Add to the shortlist">
             <SuburbSearch label="Add a suburb" suburbs={suburbs} exclude={shortlist.ids} onPick={shortlist.toggle} />
           </Card>
         </div>
@@ -72,7 +72,7 @@ export default function Shortlist() {
       {missing.length > 0 && <p className="text-sm">Saved but not in the current data: {missing.join(', ')}.</p>}
 
       {rows.length === 0 ? (
-        <Card lift={false} label="Empty shortlist">
+        <Card label="Empty shortlist">
           <p>
             Your shortlist is empty. Use the star in the{' '}
             <Link to="/" className="link tap">
@@ -86,7 +86,7 @@ export default function Shortlist() {
           </p>
         </Card>
       ) : (
-        <Card lift={false} labelledBy="shortlist-table">
+        <Card labelledBy="shortlist-table">
           <h2 id="shortlist-table">Side by side</h2>
           <p className="no-print mb-2 text-xs text-muted sm:hidden">Swipe sideways to see every suburb.</p>
           <div className="swipe mt-2">

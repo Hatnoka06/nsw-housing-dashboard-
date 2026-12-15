@@ -32,7 +32,7 @@ function markersFor(row: Suburb, amenities: Amenities): Marker[] {
 
 export function NearbyCard({ row }: { row: Suburb }) {
   return (
-    <Card lift={false} labelledBy="nearby-title">
+    <Card labelledBy="nearby-title">
       <h2 id="nearby-title">Nearby</h2>
       <p className="mt-1 text-sm text-muted">
         {DISTANCE_NOTE} Hospitals are public hospital sites only; schools are government schools only.

@@ -28,7 +28,7 @@ export function positionOf(price: number, bins: Bin[], x0: number, step: number)
   return x0 + (i + within) * step;
 }
 
-export default function PriceLadderCard({ view, filters, index }: { view: FilteredView; filters: Filters; index?: number }) {
+export default function PriceLadderCard({ view, filters }: { view: FilteredView; filters: Filters }) {
   const { meta } = useData();
   const coarse = useCoarse();
   const data = useMemo(() => priceLadder(view, filters, meta), [view, filters, meta]);
@@ -45,7 +45,6 @@ export default function PriceLadderCard({ view, filters, index }: { view: Filter
 
   return (
     <ChartCard
-      index={index}
       title="Where is my budget going?"
       takeaway={data.takeaway}
       how={{
@@ -86,7 +85,7 @@ export default function PriceLadderCard({ view, filters, index }: { view: Filter
               {ticks.map((t) => (
                 <g key={t}>
                   <line x1={M.left} x2={width - M.right} y1={y(t)} y2={y(t)} stroke="var(--line)" />
-                  <text x={M.left - 6} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--muted)">
+                  <text x={M.left - 6} y={y(t)} textAnchor="end" dominantBaseline="middle" className="tick">
                     {t}
                   </text>
                 </g>
@@ -110,11 +109,11 @@ export default function PriceLadderCard({ view, filters, index }: { view: Filter
                         const top = y(base + v);
                         const h = y(base) - top;
                         base += v;
-                        return <rect key={s} x={x} y={top} width={bar} height={Math.max(1, h - 1)} rx={Math.min(6, bar / 3)} fill={SEGMENT_COLOUR[s]} />;
+                        return <rect key={s} x={x} y={top} width={bar} height={Math.max(1, h - 1)} rx={2} fill={SEGMENT_COLOUR[s]} />;
                       })}
                     </m.g>
                     {i % every === 0 && (
-                      <text x={M.left + (i + 0.5) * step} y={height - M.bottom + 16} textAnchor="middle" fontSize={11} fill="var(--muted)">
+                      <text x={M.left + (i + 0.5) * step} y={height - M.bottom + 16} textAnchor="middle" className="tick">
                         {b.label}
                       </text>
                     )}
@@ -131,14 +130,14 @@ export default function PriceLadderCard({ view, filters, index }: { view: Filter
                   </g>
                 );
               })}
-              <text x={(width + M.left) / 2} y={height - 8} textAnchor="middle" fontSize={11} fill="var(--muted)">
+              <text x={(width + M.left) / 2} y={height - 8} textAnchor="middle" className="tick">
                 Typical price (band starts at the label)
               </text>
               <g pointerEvents="none">
                 {medianX !== null && (
                   <>
                     <line x1={medianX} x2={medianX} y1={M.top - 4} y2={height - M.bottom} stroke="var(--control-line)" strokeDasharray="4 4" />
-                    <text x={medianX + (flip(medianX) ? -5 : 5)} y={M.top - 6} textAnchor={flip(medianX) ? 'end' : 'start'} fontSize={11} fill="var(--muted)">
+                    <text x={medianX + (flip(medianX) ? -5 : 5)} y={M.top - 6} textAnchor={flip(medianX) ? 'end' : 'start'} className="tick">
                       Median {formatPrice(data.median)}
                     </text>
                   </>

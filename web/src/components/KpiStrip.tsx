@@ -74,9 +74,9 @@ export function KpiStrip({ kpis }: { kpis: Kpis }) {
   ];
   return (
     <ul className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:gap-5 xl:grid-cols-[repeat(5,minmax(0,1fr))]" aria-label="Key figures">
-      {tiles.map((t, i) => (
+      {tiles.map((t) => (
         <li key={t.key} className="grid" data-kpi={t.key}>
-          <Card index={i} label={t.label} className="flex flex-col gap-2">
+          <Card label={t.label} className="flex flex-col gap-2">
             <div className="flex flex-wrap items-start justify-between gap-1">
               <span className="grid size-9 place-items-center rounded-full bg-accent-soft text-accent">
                 <t.icon size={18} aria-hidden="true" />

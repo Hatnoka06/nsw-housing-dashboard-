@@ -57,7 +57,7 @@ export default function Insights() {
           <PriceLadderCard view={view} filters={applied} />
         </LazyMount>
         <LazyMount height={420}>
-          <SegmentDonut view={view} filters={applied} change={change} index={1} />
+          <SegmentDonut view={view} filters={applied} change={change} />
         </LazyMount>
       </div>
       <LazyMount height={560}>

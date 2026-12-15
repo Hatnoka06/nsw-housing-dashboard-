@@ -15,12 +15,10 @@ export default function SegmentDonut({
   view,
   filters,
   change,
-  index,
 }: {
   view: FilteredView;
   filters: Filters;
   change: (patch: Partial<Filters>) => void;
-  index?: number;
 }) {
   const { meta } = useData();
   const coarse = useCoarse();
@@ -40,7 +38,7 @@ export default function SegmentDonut({
   let offset = 0;
 
   return (
-    <Card index={index} labelledBy="donut-title" className="flex flex-col">
+    <Card labelledBy="donut-title" className="flex flex-col">
       <h2 id="donut-title">What is in view</h2>
       <p className="mt-1 text-sm text-muted">Choose a slice to filter the whole page.</p>
       <div data-tip-host className="relative mx-auto mt-3">

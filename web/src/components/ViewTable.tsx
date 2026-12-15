@@ -38,7 +38,7 @@ export function ViewTable({ view, filters }: { view: FilteredView; filters: Filt
   }, [view, filters, meta]);
 
   return (
-    <Card lift={false} labelledBy="view-table-title">
+    <Card labelledBy="view-table-title">
       <h2 id="view-table-title">
         {filters.brush ? 'Suburbs in the selection' : 'Suburbs in view'} ({formatInt(items.length)})
       </h2>

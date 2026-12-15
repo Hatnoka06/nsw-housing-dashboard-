@@ -91,7 +91,7 @@ export default function PairCard({ view, filters }: { view: FilteredView; filter
           return (
             <g>
               {!twoUp && (
-                <text x={left} y={y} dominantBaseline="middle" fontSize={10} fill="var(--muted)">
+                <text x={left} y={y} dominantBaseline="middle" className="tick">
                   {name}
                 </text>
               )}
@@ -114,7 +114,7 @@ export default function PairCard({ view, filters }: { view: FilteredView; filter
                 );
               })}
               {items.length === 0 && (
-                <text x={left + panel / 2} y={y - 8} textAnchor="middle" fontSize={10} fill="var(--muted)">
+                <text x={left + panel / 2} y={y - 8} textAnchor="middle" className="tick">
                   Too few suburbs
                 </text>
               )}
@@ -139,7 +139,7 @@ export default function PairCard({ view, filters }: { view: FilteredView; filter
                 const mid = top + row / 2;
                 return (
                   <g key={p.lga} {...mark(() => <GroupSummary title={p.lga} rows={p.members} meta={meta} />)}>
-                    <rect x={0} y={top} width={width} height={row} fill={i === 0 ? 'var(--accent-soft)' : 'transparent'} rx={8} />
+                    <rect x={0} y={top} width={width} height={row} fill={i === 0 ? 'var(--accent-soft)' : 'transparent'} rx={2} />
                     <text x={4} y={twoUp ? mid : top + 12} dominantBaseline="middle" fontSize={12} fontWeight={i === 0 ? 700 : 500} fill="var(--text)">
                       {clip(p.lga, twoUp ? label - 8 : width - 8)}
                     </text>

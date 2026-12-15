@@ -1,5 +1,6 @@
 // Hover card beside the pointer with a mouse; a card at the bottom of the screen on touch.
 import { X } from 'lucide-react';
+import { Icon } from '../icons';
 import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 
 export interface Tip {
@@ -45,10 +46,10 @@ export function ChartTip({ tip, coarse, onClose, width }: { tip: Tip | null; coa
         role="dialog"
         aria-label="Details"
         data-testid="tap-card"
-        className="fixed inset-x-2 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 max-h-[55dvh] overflow-y-auto rounded-sm border border-control bg-solid p-4 sm:right-4 sm:left-auto sm:w-96"
+        className="readout readout-tap"
       >
-        <button type="button" className="btn float-right !px-2" aria-label="Close details" onClick={onClose}>
-          <X size={16} aria-hidden="true" />
+        <button type="button" className="btn btn-ghost float-right" aria-label="Close details" onClick={onClose}>
+          <Icon icon={X} size={18} />
         </button>
         {tip.content}
       </div>
@@ -57,7 +58,7 @@ export function ChartTip({ tip, coarse, onClose, width }: { tip: Tip | null; coa
   const flip = tip.x > width / 2;
   return (
     <div
-      className="pointer-events-none absolute z-40 w-72 rounded-sm border border-control bg-solid p-3"
+      className="readout readout-hover"
       style={{ left: flip ? undefined : tip.x + 14, right: flip ? width - tip.x + 14 : undefined, top: Math.max(0, tip.y - 40) }}
     >
       {tip.content}

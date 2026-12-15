@@ -19,14 +19,13 @@ const HOW: Record<TopList['key'], { sentence: string; example: string }> = {
   score: { sentence: 'The ten best combined Finder scores for your goal weights, from 0 to 100.', example: 'a score of 90 means the suburb ranks high on the measures your goal favours.' },
 };
 
-function ListCard({ list, hidden, index }: { list: TopList; hidden: number; index: number }) {
+function ListCard({ list, hidden }: { list: TopList; hidden: number }) {
   const { meta } = useData();
   const coarse = useCoarse();
   const navigate = useNavigate();
   const { tip, mark, hide } = useChartTip(coarse);
   return (
     <ChartCard
-      index={index}
       title={list.title}
       takeaway={list.takeaway}
       how={HOW[list.key]}
@@ -91,7 +90,7 @@ function ListCard({ list, hidden, index }: { list: TopList; hidden: number; inde
                       y={y + row / 2 - 6}
                       width={Math.max(3, item.size * bar)}
                       height={12}
-                      rx={6}
+                      rx={2}
                       fill={SEGMENT_COLOUR[item.row.segment]}
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: 1 }}
@@ -120,8 +119,8 @@ export default function TopListsCard({ view, filters }: { view: FilteredView; fi
   const hidden = hiddenByDefaults(view);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-[repeat(2,minmax(0,1fr))]" data-testid="top-lists">
-      {lists.map((list, i) => (
-        <ListCard key={list.key} list={list} hidden={hidden} index={i} />
+      {lists.map((list) => (
+        <ListCard key={list.key} list={list} hidden={hidden} />
       ))}
     </div>
   );

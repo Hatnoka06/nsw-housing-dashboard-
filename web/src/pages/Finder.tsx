@@ -53,7 +53,7 @@ function unrankedReason(row: Suburb, meta: Meta): string {
 function UnrankedList({ rows, meta, page, onPage }: { rows: Suburb[]; meta: Meta; page: number; onPage: (p: number) => void }) {
   const view = paginate(rows, page, PAGE_SIZE);
   return (
-    <Card lift={false} labelledBy="unranked-title">
+    <Card labelledBy="unranked-title">
       <h2 id="unranked-title">Listed but not ranked ({formatInt(rows.length)})</h2>
       <p className="mt-1 text-sm text-muted">
         Fewer than {meta.thresholds.min_n} sales or rental bonds, or none of the weighted measures. These are never ranked.
@@ -207,7 +207,7 @@ export default function Finder() {
       </LazyMount>
 
       <div ref={results}>
-        <Card lift={false} labelledBy="within-title">
+        <Card labelledBy="within-title">
           <h2 id="within-title" aria-live="polite">
             {applied.budget === null
               ? `${formatInt(lists.within.length)} ranked, any budget`
@@ -248,7 +248,7 @@ export default function Finder() {
 
       {lists.stretch.length > 0 && (
         <LazyMount height={420}>
-        <Card lift={false} labelledBy="stretch-title">
+        <Card labelledBy="stretch-title">
           <h2 id="stretch-title">Stretch: {formatInt(lists.stretch.length)} just out of reach</h2>
           <p className="mt-1 mb-2 text-sm text-muted">
             The typical price is above your budget, but about a quarter or more of the suburb's sales were still at or below it.
