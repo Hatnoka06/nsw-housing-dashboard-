@@ -1,16 +1,3 @@
-- D42 Atlas nearest-dot search is a linear scan over ~3,000 points (< 0.1 ms a pointer move) instead of a quadtree: no new
-  dependency, same behaviour. Atlas layouts: geography, price ladder (lanes by type), yield × gain, evidence (sales behind the
-  price, lanes by reliability). Missing or below-minimum figures go to a labelled tray, never to 0. Phone: shorter sticky
-  Atlas on top; the step trigger line sits below it (72% down) so a step never changes behind the Atlas.
-- D43 Funnel bands: centre ± z·√(τ² + k/n). Resale gain takes k from the pooled within-suburb IQR (σ = IQR/1.349, k =
-  (1.2533σ)²) because a regression on 1/n gave k = 0 (flat bands that teach nothing); yield has no per-sale spread, so k and
-  τ² are fitted on 1/n. Only shown figures (n ≥ 20) are used. Distance decay claims "halves every N km" only when R² ≥ 0.3
-  within 80 km (houses yes, about 40 km statewide; units no). Frontier eligibility = rankable yield + rank-eligible gain of
-  high reliability (n ≥ 100, not unstable). Hover on the new charts is a native title per mark plus the data table (v2:
-  shared tap readout).
-- D44 The Insights Map zoom story (Addendum 2 §4) moves to P10: it needs the MapLibre view P10 rebuilds.
-- D45 KPIs are one ruled plate: the median typical price dominates (sized to its column by container query), the other four
-  run beside it as a ruled ledger with n and the NSW comparison. Icons dropped (decoration).
 # Lotline redesign: plan
 
 Resume with: "read web/PLAN.md and continue". The brief is `web/REDESIGN_BRIEF.md` (re-read it after any compaction).
@@ -224,3 +211,16 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
 - D41 Tornado steps (one each way, others held): price and rent ±10%; mortgage rate ±0.5 pt; price growth, rent growth,
   return, purchase costs ±1 pt; deposit ±5 pt; ownership costs ±0.25 pt. A step "flips it" when the winner changes (ties
   under $1 are not flips). The flipping bar's label is loud-text: it is the decision's signature fact.
+- D42 Atlas nearest-dot search is a linear scan over ~3,000 points (< 0.1 ms a pointer move) instead of a quadtree: no new
+  dependency, same behaviour. Atlas layouts: geography, price ladder (lanes by type), yield × gain, evidence (sales behind the
+  price, lanes by reliability). Missing or below-minimum figures go to a labelled tray, never to 0. Phone: shorter sticky
+  Atlas on top; the step trigger line sits below it (72% down) so a step never changes behind the Atlas.
+- D43 Funnel bands: centre ± z·√(τ² + k/n). Resale gain takes k from the pooled within-suburb IQR (σ = IQR/1.349, k =
+  (1.2533σ)²) because a regression on 1/n gave k = 0 (flat bands that teach nothing); yield has no per-sale spread, so k and
+  τ² are fitted on 1/n. Only shown figures (n ≥ 20) are used. Distance decay claims "halves every N km" only when R² ≥ 0.3
+  within 80 km (houses yes, about 40 km statewide; units no). Frontier eligibility = rankable yield + rank-eligible gain of
+  high reliability (n ≥ 100, not unstable). Hover on the new charts is a native title per mark plus the data table (v2:
+  shared tap readout).
+- D44 The Insights Map zoom story (Addendum 2 §4) moves to P10: it needs the MapLibre view P10 rebuilds.
+- D45 KPIs are one ruled plate: the median typical price dominates (sized to its column by container query), the other four
+  run beside it as a ruled ledger with n and the NSW comparison. Icons dropped (decoration).
