@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type Compone
 import { Route, Routes, useLocation } from 'react-router';
 import { Layout } from './components/Layout';
 import { InkPreloader } from './components/InkPreloader';
+import { EXPLORE_ENABLED } from './lib/features';
 import { TitleBlock } from './components/TitleBlock';
 import { DataProvider } from './hooks/useData';
 import { buildDataset, DataError, loadDataset, type Dataset } from './lib/loadData';
@@ -20,6 +21,7 @@ const RentVsBuy = lazy(() => import('./pages/RentVsBuy'));
 const Method = lazy(() => import('./pages/Method'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const CaseStudy = lazy(() => import('./pages/CaseStudy'));
+const Explore = lazy(() => import('./pages/Explore'));
 
 /** The same words as the placeholder in index.html, with the real counts once meta.json is in. */
 const Loading = ({ text, meta }: { text: string; meta?: Meta | null }) => (
@@ -124,6 +126,7 @@ export default function App({ initial }: { initial?: Initial }) {
                 <Route path="/rent-vs-buy" element={<RentVsBuy />} />
                 <Route path="/method" element={<MethodPage />} />
                 <Route path="/case-study" element={<CaseStudy />} />
+                {EXPLORE_ENABLED && <Route path="/explore" element={<Explore />} />}
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

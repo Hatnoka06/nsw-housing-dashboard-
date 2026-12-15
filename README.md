@@ -69,6 +69,12 @@ Principles that run through the pipeline and the app:
 |---|---|---|
 | ![Finder on a phone](docs/images/phone-finder.jpg) | ![Suburb page on a phone](docs/images/phone-suburb.jpg) | ![Insights on a phone](docs/images/phone-insights.jpg) |
 
+| Peel the corner | Paper-cut Sydney | Explore (behind a flag) |
+|---|---|---|
+| ![A chart with its corner peeled back to show the method note](docs/images/craft-peel.jpg) | ![Case study hero: Sydney as cut-paper planes](docs/images/craft-paper-cut.jpg) | ![The Explore wall zoomed in on Castle Hill](docs/images/craft-explore.jpg) |
+
+Every chart has a folded corner; peel it (click, Enter, or drag it down and left) for the method note: source, basis, window, sample and formula. Explore, a wall of every suburb's plate laid out by geography, is off by default until it meets its frame budget on WebKit; open `/explore?explore=1` to try it (remembered on that browser), or build with `VITE_EXPLORE=1`.
+
 ## Pages and features
 
 | Page | Address | Question it answers |

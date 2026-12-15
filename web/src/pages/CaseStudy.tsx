@@ -156,6 +156,17 @@ export default function CaseStudy() {
           water and buildings) or, at least, the suburb boundary as a survey line with corner pegs, a north arrow and a scale bar.
           Plates are SVG, inlined so they take the page’s inks, and they draw themselves in when they first appear.
         </p>
+        <p>
+          A few pieces of craft carry the idea further. Every chart and the key figures have a folded corner: peel it to read the
+          method note underneath (source, basis, window, sample and formula). This page opens on a paper-cut Sydney whose
+          planes separate as you scroll. Explore, still behind a flag while it misses its frame budget on WebKit, lays every
+          suburb’s plate on one wall by geography: a map of plates from afar, readable cards up close.
+        </p>
+        <div className="cs-analysis">
+          <Shot src="craft-peel.webp" alt="A chart with its corner peeled back to show the method note" caption="Peel the corner" />
+          <Shot src="craft-paper-cut.webp" alt="Paper-cut Sydney: ridge, skyline, terraces, cliffs and harbour as cut-paper planes" caption="Paper-cut Sydney" />
+          <Shot src="craft-explore.webp" alt="The Explore wall zoomed in on Castle Hill, each card with its median and sample" caption="Explore (behind a flag)" />
+        </div>
       </Section>
 
       <Section title="Analysis">

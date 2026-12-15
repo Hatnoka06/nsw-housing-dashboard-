@@ -5122,3 +5122,162 @@ html.motion-off .sketch-flip-page {
 .term-note.vellum {
   background-color: var(--sheet);
 }
+
+/* P10c EXPLORE: the sketchbook wall. A canvas for the zoomed-out map of plates, a DOM layer of
+   thumbnails and cards for the tiles in view only. */
+@layer components {
+  .explore-wall {
+    position: relative;
+    height: min(78dvh, 56rem);
+    min-height: 22rem;
+    overflow: hidden;
+    /* Clip, not hidden: focusing a card must not scroll the wall box under the camera. */
+    overflow: clip;
+    border: 1.5px solid var(--text);
+    background: var(--sheet);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+    contain: strict;
+  }
+  .explore-wall:active {
+    cursor: grabbing;
+  }
+  .explore-wall:focus-visible {
+    outline: 3px solid var(--loud);
+    outline-offset: 2px;
+  }
+  .explore-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .explore-layer {
+    position: absolute;
+    inset: 0 auto auto 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  .explore-tile {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 6%;
+    overflow: hidden;
+  }
+  .explore-tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--sheet);
+    border: 1px solid var(--text);
+    pointer-events: none;
+  }
+  .explore-tile img.is-plate {
+    object-fit: contain;
+  }
+  .explore-tile.is-current img {
+    outline: 3px solid var(--loud);
+    outline-offset: 1px;
+  }
+  .explore-card {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
+    gap: 2px;
+    padding: 5%;
+    color: var(--text);
+    text-decoration: none;
+    background: var(--sheet);
+    outline: 1px solid var(--line-strong);
+    outline-offset: -3px;
+  }
+  .explore-card:focus-visible {
+    outline: 3px solid var(--loud);
+    z-index: 1;
+  }
+  .explore-card.is-current {
+    outline: 2px solid var(--loud);
+  }
+  .explore-thumb {
+    min-height: 0;
+  }
+  .explore-name {
+    font-weight: 700;
+    font-size: 0.875rem;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .explore-figure {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .explore-n,
+  .explore-rel {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+  }
+  .explore-key {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    background: var(--sheet);
+    border: 1px solid var(--line-strong);
+    pointer-events: none;
+  }
+  .explore-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-left: 4px;
+  }
+  .explore-swatch.is-high {
+    background: var(--ink-data);
+  }
+  .explore-swatch.is-medium {
+    background: var(--ink-data-soft);
+  }
+  .explore-swatch.is-low {
+    background: var(--line-strong);
+  }
+}
+@layer components {
+  .explore-rel {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .explore-hint {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    background: var(--text);
+    color: var(--sheet);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  @media (max-width: 39.99rem) {
+    .explore-wall {
+      height: 64dvh;
+    }
+  }
+}

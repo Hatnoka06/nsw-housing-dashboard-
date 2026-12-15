@@ -1,6 +1,7 @@
 import { LayoutList } from 'lucide-react';
 import { lazy, Suspense, useCallback, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { EXPLORE_ENABLED } from '../lib/features';
 import { CopyLink } from '../components/CopyLink';
 import { FilterBar } from '../components/filters/FilterBar';
 import { KpiStrip } from '../components/KpiStrip';
@@ -66,6 +67,13 @@ export default function Insights() {
         <Suspense fallback={<div className="chapter" style={{ minHeight: 560 }} aria-hidden="true" />}>
           <ZoomStory all={suburbs} lit={lit} meta={meta} current={current} />
         </Suspense>
+      )}
+      {EXPLORE_ENABLED && hasLocations && (
+        <p className="px-1 text-sm">
+          <Link to="/explore" className="link tap">
+            See every suburb's plate on one wall
+          </Link>
+        </p>
       )}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
         <KpiStrip kpis={figures} />

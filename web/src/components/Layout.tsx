@@ -1,5 +1,6 @@
 // The app shell: a harbour-field sidebar on desktop, an icon rail on tablets, a top bar with
 // bottom tabs on phones. The title block of each page and the footer sit on the field too.
+import { EXPLORE_ENABLED } from '../lib/features';
 import { m } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CurrentChip } from './CurrentChip';
@@ -47,6 +48,7 @@ const SHORTLIST: Item = { path: '/shortlist', label: 'Shortlist', short: 'Shortl
 const RVB: Item = { path: '/rent-vs-buy', label: 'Rent vs buy', short: 'Rent/buy', icon: RentBuyIcon };
 const METHOD: Item = { path: '/method', label: 'Method and data quality', short: 'Method', icon: MethodIcon };
 const CASE: Item = { path: '/case-study', label: 'Case study', short: 'Case study', icon: MethodIcon };
+const EXPLORE: Item = { path: '/explore', label: 'Explore the wall', short: 'Explore', icon: MapIcon };
 
 const GROUPS: { title: string; items: Item[] }[] = [
   { title: 'Screen', items: [FINDER, INSIGHTS, MAP] },
@@ -197,7 +199,7 @@ function BottomTabs({ to }: { to: (path: string) => object }) {
   const compare = useCompare();
   const shortlist = useShortlist();
   useEffect(() => setMore(false), [pathname]);
-  const rest = [COMPARE, RVB, METHOD, CASE];
+  const rest = EXPLORE_ENABLED ? [EXPLORE, COMPARE, RVB, METHOD, CASE] : [COMPARE, RVB, METHOD, CASE];
   const restActive = rest.some((i) => i.path === pathname);
   const counts: Record<string, number> = { '/shortlist': shortlist.ids.length, '/compare': compare.ids.length };
   return (
