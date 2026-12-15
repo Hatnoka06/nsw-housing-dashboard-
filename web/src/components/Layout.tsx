@@ -2,6 +2,8 @@
 // bottom tabs on phones. The title block of each page and the footer sit on the field too.
 import { m } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { CurrentChip } from './CurrentChip';
+import { CURRENT_KEY, useCurrentSuburb } from '../hooks/useCurrentSuburb';
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useCompare } from '../hooks/useCompare';
 import { useShortlist } from '../hooks/useShortlist';
@@ -57,6 +59,7 @@ const SHARES_FILTERS = new Set(['/', '/insights', '/map', '/compare']);
 function useNavTargets() {
   const { pathname, search } = useLocation();
   const compare = useCompare();
+  const [current] = useCurrentSuburb();
   const remembered = useRef('');
   if (SHARES_FILTERS.has(pathname)) {
     const current = new URLSearchParams(search);
@@ -66,12 +69,13 @@ function useNavTargets() {
   }
   return useCallback(
     (path: string) => {
-      if (!SHARES_FILTERS.has(path)) return { pathname: path };
-      const params = new URLSearchParams(remembered.current);
+      // The current suburb travels with every tab (?s=), so it persists and shares.
+      const params = SHARES_FILTERS.has(path) ? new URLSearchParams(remembered.current) : new URLSearchParams();
       if (path === '/compare' && compare.ids.length) params.set('ids', compare.ids.join(','));
+      if (current) params.set(CURRENT_KEY, current);
       return { pathname: path, search: params.toString() ? `?${params}` : '' };
     },
-    [compare.ids],
+    [compare.ids, current],
   );
 }
 
@@ -356,6 +360,7 @@ export function Layout({
                 /
               </kbd>
             </button>
+            <CurrentChip byId={byId} />
             <Trays byId={byId} />
             <ThemeToggle className="hidden sm:inline-flex" />
           </header>

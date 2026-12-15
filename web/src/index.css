@@ -576,6 +576,16 @@ so data and loud always take their dark-theme values here. */
   }
 
   /* Badges and flags: flat ruled tags, never pills. */
+  .badge-derived {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-style: dashed;
+    cursor: help;
+  }
+
   .badge {
     display: inline-flex;
     align-items: center;
@@ -2014,6 +2024,351 @@ body,
 
 .annotation-text {
   max-width: 22ch;
+}
+
+/* Sketch plates: inlined SVG, coloured by tokens. Linework is decoration (no data). */
+.plate {
+  color: var(--text);
+}
+
+.plate svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.plate-blank {
+  aspect-ratio: 600 / 444;
+  border: 1px solid var(--line);
+}
+
+.plate text {
+  fill: currentColor;
+  stroke: none;
+  font-family: var(--font-mono);
+}
+
+.plate .p-name {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  font-stretch: 112%;
+}
+
+.plate .p-meta {
+  fill: var(--muted);
+  font-size: 10px;
+}
+
+.plate .p-title path {
+  stroke: var(--text);
+}
+
+.plate .pw {
+  stroke: var(--ink-data);
+  stroke-width: 0.8;
+  opacity: 0.55;
+}
+
+.plate .p-water {
+  stroke: none;
+}
+
+.plate .p-waterline {
+  stroke: var(--ink-data);
+  stroke-width: 1.2;
+}
+
+.plate .p-major {
+  stroke-width: 1.7;
+}
+
+.plate .p-minor {
+  stroke-width: 0.6;
+  opacity: 0.75;
+}
+
+.plate .p-rail {
+  stroke-width: 3.2;
+}
+
+.plate .p-rail-gap {
+  stroke: var(--sheet);
+  stroke-width: 1.4;
+}
+
+.plate .p-building {
+  stroke-width: 0.45;
+  opacity: 0.5;
+}
+
+.plate .p-boundary {
+  stroke-width: 1.4;
+  stroke-dasharray: 8 3 1.5 3;
+}
+
+.plate .p-furniture path {
+  stroke-width: 1;
+}
+
+/* Draw-in: major roads, then minor roads, then buildings, about 1.2s, the first time seen. */
+.plate .p-major,
+.plate .p-minor,
+.plate .p-building,
+.plate .p-waterline {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.plate-waiting .p-major,
+.plate-waiting .p-minor,
+.plate-waiting .p-building,
+.plate-waiting .p-waterline {
+  stroke-dashoffset: 1;
+}
+
+.plate-drawn .p-major,
+.plate-drawn .p-waterline {
+  transition: stroke-dashoffset 0.55s var(--ease-out, ease-out);
+}
+
+.plate-drawn .p-minor {
+  transition: stroke-dashoffset 0.5s var(--ease-out, ease-out) 0.3s;
+}
+
+.plate-drawn .p-building {
+  transition: stroke-dashoffset 0.5s var(--ease-out, ease-out) 0.7s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate-waiting .p-major,
+  .plate-waiting .p-minor,
+  .plate-waiting .p-building,
+  .plate-waiting .p-waterline {
+    stroke-dashoffset: 0;
+  }
+}
+
+.motion-off .plate-waiting .p-major,
+.motion-off .plate-waiting .p-minor,
+.motion-off .plate-waiting .p-building,
+.motion-off .plate-waiting .p-waterline {
+  stroke-dashoffset: 0;
+}
+
+/* Photos printed into the sketchbook: ink frame, harbour × paper duotone, mono credit. */
+.photo {
+  margin: 0;
+}
+
+.photo-media {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--field);
+  background-size: cover;
+  box-shadow: inset 0 0 0 1px var(--text);
+  isolation: isolate;
+}
+
+.photo-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.08);
+  transition: filter 600ms var(--ease-out);
+}
+
+/* Duotone: highlights take the paper, shadows the harbour field. */
+.photo-media::before,
+.photo-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 600ms var(--ease-out);
+}
+
+.photo-media::before {
+  background: #f1ece0;
+  mix-blend-mode: multiply;
+}
+
+.photo-media::after {
+  background: #0e2f33;
+  mix-blend-mode: lighten;
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+
+.photo-hero:is(:hover, :focus-within, .photo-bloom) .photo-media img {
+  filter: none;
+}
+
+.photo-hero:is(:hover, :focus-within, .photo-bloom) .photo-media::before,
+.photo-hero:is(:hover, :focus-within, .photo-bloom) .photo-media::after {
+  opacity: 0;
+}
+
+.photo-caption {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.photo-caption a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.credit-list {
+  display: grid;
+  gap: 0.25rem;
+  max-height: 24rem;
+  overflow: auto;
+}
+
+@media (forced-colors: active) {
+  .photo-media::before,
+  .photo-media::after {
+    display: none;
+  }
+}
+
+/* Current suburb chip: a small title block in the top bar, with its survey peg. */
+.current-chip {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: stretch;
+  min-width: 0;
+  max-width: 16rem;
+  border: 1px solid var(--text);
+  border-radius: 2px;
+  background: var(--sheet);
+}
+
+.current-chip-name {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.45rem;
+  align-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.6rem;
+  color: var(--text);
+  text-decoration: none;
+  line-height: 1.15;
+}
+
+.current-peg {
+  grid-row: span 2;
+}
+
+.current-chip-title {
+  overflow: hidden;
+  font-weight: 700;
+  font-stretch: 112%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.current-chip-meta {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+
+.current-chip-clear {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.current-chip-clear:hover {
+  color: var(--text);
+}
+
+/* Phone: just the peg, a 44px link to the suburb (the name is in its label). */
+@media (width < 40rem) {
+  .current-chip-name {
+    grid-template-columns: auto;
+    justify-items: center;
+    padding-inline: 0;
+  }
+
+  .current-chip-title,
+  .current-chip-meta,
+  .current-chip-clear {
+    display: none;
+  }
+}
+
+/* The narrator: a field note on vellum. */
+.narrator {
+  padding: 1rem 1.25rem 1.1rem;
+}
+
+.narrator-kicker {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.narrator-title {
+  margin-top: 0.15rem;
+  font-size: 1.125rem;
+}
+
+.narrator-lead {
+  margin-top: 0.4rem;
+  max-width: 68ch;
+}
+
+.narrator-headline {
+  margin-top: 0.5rem;
+  max-width: 68ch;
+  font-weight: 650;
+}
+
+.narrator-lines {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  max-width: 72ch;
+  padding: 0;
+  list-style: none;
+}
+
+.narrator-lines li {
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--text);
+}
+
+.narrator-lines .narrator-caution {
+  border-left-style: dotted;
+  color: var(--muted);
+}
+
+/* POUR: two vessels under the budget ladder. */
+.pour {
+  margin-top: 0.5rem;
+}
+
+.pour-canvas {
+  padding-inline: 9px;
+}
+
+.pour .budget-zones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding-inline: 9px;
 }
 
 /* Forced colours: controls keep system colours, marks keep outlines, line styles carry meaning. */

@@ -1,6 +1,9 @@
 import { ArrowDownUp, Scale } from 'lucide-react';
-import { lazy, useCallback, useMemo, useRef, useState } from 'react';
+import { lazy, useCallback, useMemo, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { NarratorPanel } from '../components/NarratorPanel';
+import { narrateBudget } from '../lib/narrate';
+import { rememberCurrent, useCurrentSuburb, withCurrent } from '../hooks/useCurrentSuburb';
 import { Card } from '../components/Card';
 import { CopyLink } from '../components/CopyLink';
 import { FilterBar } from '../components/filters/FilterBar';
@@ -24,6 +27,7 @@ import { priceN, priceStat, rentStat, yieldStat } from '../lib/metrics';
 import { DEFAULT_DIR, finderLists, paginate, scoreRows, SORT_KEYS, sortRanked, type ScoredRow, type SortKey } from '../lib/score';
 import type { Meta, Suburb } from '../types/data';
 
+const EcdfCard = lazy(() => import('../components/charts/EcdfCard'));
 const ScatterCard = lazy(() => import('../components/charts/ScatterCard'));
 
 const SORT_LABEL: Record<SortKey, string> = {
@@ -91,14 +95,15 @@ function UnrankedList({ rows, meta, page, onPage }: { rows: Suburb[]; meta: Meta
 }
 
 export default function Finder() {
-  const { meta, byId } = useData();
+  const { meta, byId, suburbs } = useData();
   const phone = usePhone();
   const { filters, change, reset } = useFilters();
   const shared = useFilteredView(filters);
   const { view, applied } = shared;
   const [params, setParams] = useSearchParams();
   const table = useMemo(() => parseTableState(params), [params]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // The selection is the current suburb (?s=), shared with every other tab.
+  const [selectedId, setSelectedId] = useCurrentSuburb();
   const results = useRef<HTMLDivElement>(null);
 
   const setTable = useCallback(
@@ -116,7 +121,8 @@ export default function Finder() {
     const unranked = [...matches.unranked, ...within.unscored].sort(
       (a, b) => a.suburb.localeCompare(b.suburb) || a.segment.localeCompare(b.segment),
     );
-    return { within: within.ranked, stretch: stretch.ranked, unranked };
+    // The ladder's own counts (before scoring), so the narrator quotes what the ladder shows.
+    return { within: within.ranked, stretch: stretch.ranked, unranked, fit: matches.within, reach: matches.stretch };
   }, [view, applied.budget, meta, weights]);
 
   const sorted = useMemo(() => sortRanked(lists.within, table.sort, table.dir, meta), [lists.within, table.sort, table.dir, meta]);
@@ -141,11 +147,18 @@ export default function Finder() {
   latest.current = sorted;
   const select = useCallback(
     (id: string) => {
-      setSelectedId(id);
+      // One URL write for both, so neither overwrites the other.
+      rememberCurrent(id);
       const index = latest.current.findIndex((x) => x.row.id === id);
-      if (index >= 0) setTable({ page: Math.floor(index / PAGE_SIZE) + 1 });
+      setParams(
+        (current) => {
+          const next = withCurrent(current, id);
+          return index >= 0 ? writeTableState({ ...parseTableState(next), page: Math.floor(index / PAGE_SIZE) + 1 }, next) : next;
+        },
+        { replace: true },
+      );
     },
-    [setTable],
+    [setParams],
   );
   const selected = selectedId && lists.within.some((x) => x.row.id === selectedId) ? byId.get(selectedId) : undefined;
   // Master–detail from 1180 px (iPad landscape and up): a row click shows the suburb beside the list.
@@ -196,6 +209,12 @@ export default function Finder() {
 
       <Onboarding filters={filters} change={change} />
       <FilterBar filters={filters} change={change} reset={reset} shared={shared} />
+
+      <NarratorPanel tab="finder" lead={applied.budget === null ? undefined : narrateBudget(applied.budget, lists.fit, lists.reach, suburbs, meta)} />
+
+      <LazyMount height={340}>
+        <EcdfCard budget={applied.budget} />
+      </LazyMount>
 
       <LazyMount height={420}>
         <ScatterCard

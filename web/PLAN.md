@@ -12,12 +12,12 @@ The owner's scope note keeps the 12-phase plan, data rules, tests, device matrix
 - [x] P2 Tokens, fonts, icons, motion primitives, contrast and validator tests
 - [x] P3 Shell: sidebar, rail, bottom tabs, title blocks, command palette, trays, filter bar and phone sheet, onboarding strip
 - [x] P4 Shared components and chart kit (axes, tooltip/tap readout, legend, table view, export, takeaway, skeletons)
-- [ ] P4a Art direction: Addendum 3 colour (tokens, contrast + palette tests, every built component), shape/hatch identity,
+- [x] P4a Art direction: Addendum 3 colour (tokens, contrast + palette tests, every built component), shape/hatch identity,
       ink primitives (InkLine/InkRect), paper fibre, vellum, photo frame, credits UI, rendered style sheet in DESIGN.md
 - [ ] P4b Asset pipelines: fetch-photos (Wikidata P18 → Commons, licence-checked), build-sketches (OSM Overpass → SVG plates),
       sharp processing, credits.json, coverage report in PLAN.md; budgets 60 MB photos / 25 MB plates
-- [ ] P4c Current suburb (?s=, top-bar chip) and the deterministic narrator (src/lib/narrate.ts) with tests
-- [ ] P5 Finder: budget ladder + ECDF "Share of NSW you can afford", results, iPad master–detail, POUR, narrator panel
+- [x] P4c Current suburb (?s=, top-bar chip) and the deterministic narrator (src/lib/narrate.ts) with tests
+- [x] P5 Finder: budget ladder + ECDF "Share of NSW you can afford", results, iPad master–detail, POUR, narrator panel
 - [ ] P6 Suburb: fingerprint, Sunset scroll + Ink reveal, Follow text, "Against its neighbours", "Where the money goes"
 - [ ] P7 Compare: aligned dot plots (shapes ●○■□ + A–D), diverging diff, Spread + Flip, Trace over, waterfall
 - [ ] P8 Rent vs buy: cumulative lines, break-even peg, tornado, Scrub the years
@@ -148,3 +148,14 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
   "fit", suburb segment switch and the portal link became quiet.
 - D21 Interim, until their phases rebuild them: the Insights donut (P9) hatches the unit arc; the Compare recharts bars (P7) use
   solid / hatch / outline / dots textures with A–D names; map markers for stations, hospitals and schools still use hues (P10).
+- D22 Photo priority: high-reliability suburbs (a dwelling type with n ≥ 100 sales) first, then by 24-month sales volume as
+  the stand-in for population, which the data does not hold.
+- D23 Photo encoding (owner's P4b fix): one 3:2 crop (no page uses 4:5; it is added only where a page needs it), AVIF at
+  400/800/1600w plus a single WebP 800w fallback, AVIF 800w ≤ 42 KB, ≤ 160 KB a suburb. Two photos with people as the subject
+  were rejected by eye on a contact sheet (Edmondson Park, Lane Cove).
+- D24 Plates (owner's P4b fix): FULL plates (OSM roads, rail, water, buildings) only for suburbs with no real photo and
+  high-reliability data, capped at 400, Overpass ≥ 2 s apart and cached; every other suburb gets a boundary-only plate drawn
+  locally from the ABS SAL 2021 boundaries (no network). Boundary-only plates credit ABS (CC BY 4.0); OSM plates credit
+  "© OpenStreetMap contributors".
+- D25 The current-suburb setter does nothing once its page has unmounted: MapLibre fires a popup "close" during teardown,
+  which would otherwise rewrite the URL back to /map after "Open suburb".

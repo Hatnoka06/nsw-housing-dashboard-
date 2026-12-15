@@ -44,9 +44,11 @@ interface Props {
   below?: ReactNode;
   overlay?: ReactNode;
   className?: string;
+  /** Marks a chart built on a derived metric (Addendum 4), with a one-line formula. */
+  derived?: string;
 }
 
-export function ChartCard({ title, takeaway, how, rows, hidden, controls, table, children, below, overlay, className }: Props) {
+export function ChartCard({ title, takeaway, how, rows, hidden, controls, table, children, below, overlay, className, derived }: Props) {
   const { meta } = useData();
   const id = useId();
   const [box, width] = useWidth();
@@ -84,6 +86,11 @@ export function ChartCard({ title, takeaway, how, rows, hidden, controls, table,
         <div className="chart-head">
           <h2 id={id} className="min-w-0">
             {title}
+            {derived && (
+              <span className="badge badge-derived ml-2 align-middle" title={derived}>
+                Derived
+              </span>
+            )}
           </h2>
           <div className="no-print flex flex-wrap gap-1">
             <HowTo {...how} />

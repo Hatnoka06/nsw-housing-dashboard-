@@ -1,3 +1,4 @@
+import { useCurrentSuburb } from '../hooks/useCurrentSuburb';
 import { Maximize2, Table2, X } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
@@ -40,7 +41,7 @@ export default function MapPage() {
   const coarse = useCoarse();
   const [measure, setMeasure] = useState<MapMeasure>('price');
   const [on, setOn] = useState<ReadonlySet<AmenityKind>>(new Set());
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useCurrentSuburb();
   const [fitKey, setFitKey] = useState(0);
   const [showTable, setShowTable] = useState(false);
   const { data: amenities, failed } = useAmenities(on.size > 0);

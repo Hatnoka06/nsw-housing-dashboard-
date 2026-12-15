@@ -11,6 +11,7 @@ import { finderLists } from '../../lib/score';
 import { SEGMENTS, type Segment } from '../../types/data';
 import { barStyle } from '../charts/colours';
 import { Hatch } from '../charts/kit';
+import { Pour } from './Pour';
 
 const BINS = 40;
 const H = 56;
@@ -33,6 +34,8 @@ export function BudgetLadder({ filters }: { filters: Filters }) {
       const bin = Math.min(BINS - 1, Math.floor(t(price) * BINS));
       counts[SEGMENTS.indexOf(row.segment)]![bin]!++;
     }
+    let total = 0;
+    for (const c of counts) for (const v of c) total += v;
     let within = 0;
     let stretch = 0;
     if (filters.budget !== null) {
@@ -40,7 +43,7 @@ export function BudgetLadder({ filters }: { filters: Filters }) {
       within = lists.within.length;
       stretch = lists.stretch.length;
     }
-    return { counts, within, stretch };
+    return { counts, within, stretch, total };
   }, [suburbs, meta, filters]);
 
   const present = SEGMENTS.filter((_, i) => data.counts[i]!.some((c) => c > 0));
@@ -85,12 +88,7 @@ export function BudgetLadder({ filters }: { filters: Filters }) {
           )}
         </svg>
       )}
-      {filters.budget !== null && (
-        <p className="budget-zones code" aria-hidden="true">
-          <span>Within budget {formatInt(data.within)}</span>
-          <span>Stretch (p25 ≤ budget) {formatInt(data.stretch)}</span>
-        </p>
-      )}
+      {filters.budget !== null && <Pour within={data.within} stretch={data.stretch} total={Math.max(data.total, data.within + data.stretch)} />}
     </div>
   );
 }

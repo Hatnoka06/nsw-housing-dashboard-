@@ -1,4 +1,5 @@
 import { MethodArticle, MethodIntro, Section } from '../components/MethodIntro';
+import { PhotoCredits } from '../components/sketch/PhotoCredits';
 import { limitations, VALIDATION, VALIDATION_TITLE } from '../content/method';
 import { useData } from '../hooks/useData';
 import { useTitle } from '../hooks/useTitle';
@@ -272,6 +273,27 @@ export default function Method() {
           aggregated statistics are published. School and station data are CC BY, and the ABS boundaries CC BY 4.0. The
           hospital location source does not state a licence.
         </p>
+      </Section>
+
+      <Section title="Derived measures">
+        <p>
+          Some charts compute a new measure from the published fields. The data itself is not changed, each derived measure is
+          marked <span className="badge badge-derived">Derived</span> where it appears, and none is a forecast.
+        </p>
+        <dl>
+          <div className="mt-3">
+            <dt className="font-semibold">Share of NSW you can afford</dt>
+            <dd className="text-muted">
+              For a price P, the number of suburbs of one dwelling type whose typical price is at or below P, divided by all suburbs
+              of that type with a typical price shown. Suburbs with too few sales are left out rather than counted as cheap, and
+              rural homes are not included.
+            </dd>
+          </div>
+        </dl>
+      </Section>
+
+      <Section title="Photographs and drawn plans">
+        <PhotoCredits />
       </Section>
 
       <Section title="What I would do next">

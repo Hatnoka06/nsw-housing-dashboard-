@@ -1,6 +1,6 @@
 import { m } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { BigNumber } from '../components/BigNumber';
 import { RowBadges } from '../components/Flags';
@@ -12,6 +12,7 @@ import { gainLabel } from '../components/ResultsTable';
 import { ReliabilityBadge, SampleSize } from '../components/Stats';
 import { InfoTip, Tooltip } from '../components/Tooltip';
 import { useCompare } from '../hooks/useCompare';
+import { rememberCurrent } from '../hooks/useCurrentSuburb';
 import { useData } from '../hooks/useData';
 import { useTitle } from '../hooks/useTitle';
 import { MAX_COMPARE, MIN_PERCENTILE_POOL, SEGMENT_SHORT, YIELD_NOTE } from '../lib/constants';
@@ -187,6 +188,11 @@ export default function SuburbDetail() {
   const row = byId.get(id);
   const name = row ? titleCase(row.suburb) : 'Suburb not found';
   useTitle(row ? `${name}, ${SEGMENT_SHORT[row.segment].toLowerCase()}` : name);
+  // Opening a suburb makes it the current suburb on every tab.
+  const known = Boolean(row);
+  useEffect(() => {
+    if (known) rememberCurrent(id);
+  }, [id, known]);
 
   if (!row) {
     return (
