@@ -2,43 +2,33 @@
 // that fills as you read; the data pipeline drawn in ink as it comes into view; definitions as
 // vellum notes on tap or hover.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useStepLine } from '../../hooks/useStepLine';
 import { useMotionOK } from '../../lib/motion';
+import { useScrollScene } from '../../lib/scrollKit';
+
+const READING_LINE = { phone: 0.35, wide: 0.35 };
 
 /** The margin: section links and the reading rule. Reads the sections from the page itself. */
 export function NotebookRail() {
   const [sections, setSections] = useState<{ id: string; title: string }[]>([]);
-  const [active, setActive] = useState('');
+  const motion = useMotionOK();
   const fill = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const nodes = [...document.querySelectorAll<HTMLElement>('.nb-body > section[id]')];
     setSections(nodes.map((n) => ({ id: n.id, title: n.querySelector('h2')?.textContent ?? n.id })));
-    // The section being read is the last whose top has passed a line 35% down the screen; before
-    // the first one reaches it, the first is current (audit: an observer's first report could mark
-    // the last section while the page sat at the top).
-    const pickActive = () => {
-      const line = window.innerHeight * 0.35;
-      let id = nodes[0]?.id ?? '';
-      for (const n of nodes) if (n.getBoundingClientRect().top <= line) id = n.id;
-      setActive(id);
-    };
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-        if (fill.current) fill.current.style.transform = `scaleY(${p})`;
-        pickActive();
-      });
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-    };
   }, []);
+  // The section being read is the last whose top has passed a line 35% down the screen; before the
+  // first one reaches it, the first is current.
+  const at = useStepLine(() => sections.map((s) => document.getElementById(s.id)), sections, READING_LINE);
+  const active = sections[at]?.id ?? '';
+  // The rule fills as you read, catching up over half a second.
+  useScrollScene(
+    ({ gsap }) => {
+      gsap.fromTo(fill.current, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: motion ? 0.5 : true } });
+    },
+    [motion],
+  );
 
   return (
     <nav className="nb-toc" aria-label="On this page">

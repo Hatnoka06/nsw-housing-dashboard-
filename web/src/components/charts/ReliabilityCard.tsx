@@ -1,4 +1,5 @@
 import { m } from 'framer-motion';
+import { enter } from '../../lib/motion';
 import { useMemo } from 'react';
 import { useData } from '../../hooks/useData';
 import { useCoarse } from '../../hooks/useMedia';
@@ -81,7 +82,7 @@ export default function ReliabilityCard({ view }: { view: FilteredView }) {
                           strokeDasharray={weak ? '1.5 2' : undefined}
                           initial={{ scaleX: 0 }}
                           animate={{ scaleX: 1 }}
-                          transition={{ duration: 0.25 }}
+                          transition={enter()}
                           style={{ originX: 0 }}
                         />
                         <text x={width} y={y + row / 2} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--text)">

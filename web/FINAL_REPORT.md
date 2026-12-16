@@ -112,11 +112,12 @@ are in the Case study once measured (D63).
 
 ## Known issues and known-failing tests
 
+- The checks above are for the version before the motion polish pass. For that pass, with its numbers and what has not been run, see
+  `docs/motion-inventory.md`.
 - `e2e/explore.spec.ts`, "the wall draws, pans and zooms within the frame budget": `test.fixme` (D59). The Explore wall
   misses its WebKit budget on iPad (median frame 21–31 ms against 20, worst 130–400 ms against 120) after five
   attempts, so Explore ships behind the `?explore=1` flag.
 - The map boundary draw-in for the selected suburb is not built: the data contract has no boundary geometry (D60).
-- Back does not reverse the row-to-title morph (D60).
 - Audit M7: on Insights, Map and Compare the filter panel comes before the page's main content. Folding it by default
   was tried and reverted because the acceptance tests (the brief's own criteria) use those filters directly.
 - The footer's licence credit repeats "not financial advice"; it is the attribution text and was left as written.

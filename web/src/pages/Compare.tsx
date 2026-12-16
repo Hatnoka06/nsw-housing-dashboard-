@@ -109,7 +109,7 @@ export default function Compare() {
           <SuburbPages rows={rows} />
 
           <Chapter id="dots" mark="Chapter 1" title="Side by side" note="A is the loud mark, the suburb chosen first. Each row has its own scale, shared by every suburb.">
-            <LazyMount height={420}>
+            <LazyMount height={[1180, 960]}>
               <CompareDotsCard rows={rows} />
             </LazyMount>
           </Chapter>
@@ -131,7 +131,7 @@ export default function Compare() {
                   </div>
                 )}
               </div>
-              <LazyMount height={300}>
+              <LazyMount height={[620, 439]}>
                 <FingerprintCard
                   row={rows[0]!}
                   over={traceOn ? traced : null}
@@ -210,7 +210,7 @@ export default function Compare() {
 
           {rows.length >= 2 && costRow && (
             <Chapter id="costs" mark="Costs" title="The first year" note="Illustrative: the calculator's placeholder rates, before any change in the home's value.">
-            <LazyMount height={320}>
+            <LazyMount height={[610, 536]}>
               <div className="grid gap-2">
                 <div className="seg self-start" role="group" aria-label="Suburb for the year one costs">
                   {rows.map((r, i) => (

@@ -1,4 +1,5 @@
 import { m } from 'framer-motion';
+import { enter } from '../../lib/motion';
 import { useId, useMemo, useState } from 'react';
 import { useData } from '../../hooks/useData';
 import { useCoarse } from '../../hooks/useMedia';
@@ -106,7 +107,7 @@ export default function PriceLadderCard({ view, filters }: { view: FilteredView;
                     <m.g
                       initial={{ scaleY: 0 }}
                       animate={{ scaleY: 1 }}
-                      transition={{ duration: 0.25 }}
+                      transition={enter()}
                       style={{ originY: 1 }}
                       opacity={above ? 0.35 : 1}
                     >

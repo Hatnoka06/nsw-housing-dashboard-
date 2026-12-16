@@ -2,7 +2,8 @@
 // ridge, the CBD skyline, terrace rows, sandstone cliffs, harbour water) with ink edges. On scroll
 // the planes separate in depth (translate and scale only) and reveal the title. Composed twice, for
 // portrait and landscape, so it never just crops. Reduced motion or "Motion off": the final frame.
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { useScrollScene } from '../lib/scrollKit';
 import { useMotionOK } from '../lib/motion';
 
 type Plane = { key: string; depth: number; className: string; d: string };
@@ -61,46 +62,53 @@ function planes(w: number, h: number, portrait: boolean): Plane[] {
   ];
 }
 
+// Each plane is its own <svg>, so the browser moves finished pictures instead of redrawing the paths.
 function Scene({ w, h, portrait }: { w: number; h: number; portrait: boolean }) {
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMax slice" className={`pc-scene ${portrait ? 'pc-portrait' : 'pc-landscape'}`} aria-hidden="true">
+    <div className={`pc-scene ${portrait ? 'pc-portrait' : 'pc-landscape'}`} aria-hidden="true">
       {planes(w, h, portrait).map((p) => (
-        <path key={p.key} d={p.d} className={`pc-plane ${p.className}`} style={{ ['--depth' as string]: p.depth }} />
+        <svg key={p.key} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMax slice" className={`pc-plane ${p.className}`} data-depth={p.depth} style={{ ['--depth' as string]: p.depth }}>
+          <path d={p.d} />
+        </svg>
       ))}
-    </svg>
+    </div>
   );
 }
 
 export function PaperCutSydney({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const motion = useMotionOK();
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (!motion) {
-      el.style.setProperty('--p', '1');
-      return;
-    }
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const box = el.getBoundingClientRect();
-      // 0 at rest, 1 once the hero has scrolled half its height: the planes have opened.
-      const p = Math.min(1, Math.max(0, -box.top / (box.height * 0.5)));
-      el.style.setProperty('--p', p.toFixed(3));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [motion]);
+  useScrollScene(
+    ({ gsap, ScrollTrigger }) => {
+      const el = ref.current;
+      if (!el || !motion) return;
+      // The book opens over half the hero's height: nearer planes drop and grow more.
+      const open = (scene: string, travel: number, grow: number, scrub: number) => {
+        const cut = [...el.querySelectorAll<SVGElement>(`${scene} .pc-plane`)];
+        const depth = (i: number) => Number(cut[i]!.dataset.depth);
+        const tl = gsap
+          .timeline({ defaults: { ease: 'none', duration: 1 }, paused: true })
+          .fromTo(cut, { yPercent: 0, scale: 1 }, { yPercent: (i: number) => depth(i) * travel, scale: (i: number) => 1 + depth(i) * grow }, 0)
+          .fromTo(el.querySelector('.pc-title'), { y: 0 }, { y: -24 }, 0);
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top top',
+          end: () => `+=${el.offsetHeight * 0.5}`,
+          scrub,
+          animation: tl,
+          onToggle: (self) => gsap.set(cut, { willChange: self.isActive ? 'transform' : 'auto' }),
+        });
+      };
+      const mm = gsap.matchMedia();
+      mm.add({ tall: '(orientation: portrait) and (max-width: 63.99rem)', all: 'all' }, (c) => {
+        if (c.conditions?.tall) open('.pc-portrait', 12, 0.04, 0.5);
+        else open('.pc-landscape', 18, 0.06, 0.8);
+      });
+    },
+    [motion],
+  );
   return (
-    <div ref={ref} className="paper-cut" style={{ ['--p' as string]: motion ? 0 : 1 }}>
+    <div ref={ref} className={`paper-cut ${motion ? '' : 'is-open'}`}>
       <div className="pc-stage">
         <Scene w={1200} h={640} portrait={false} />
         <Scene w={420} h={640} portrait />

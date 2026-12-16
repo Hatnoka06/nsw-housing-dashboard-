@@ -72,9 +72,10 @@ export function Legend({ items, label = 'Key' }: { items: { key: string; label: 
 }
 
 /** A loading frame drawn as hairline outlines, plotter style, so the space is held without a spinner. */
-export function Skeleton({ height, label = 'Loading chart…' }: { height: number; label?: string }) {
+export function Skeleton({ height, label = 'Loading chart…' }: { height: number | readonly [number, number]; label?: string }) {
+  const [phone, wide] = typeof height === 'number' ? [height, height] : height;
   return (
-    <div className="skeleton sheet card" style={{ minHeight: height }} role="status">
+    <div className="skeleton sheet card" style={{ ['--hold' as string]: `${wide}px`, ['--hold-phone' as string]: `${phone}px` }} role="status">
       <svg className="skeleton-plot" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 60" aria-hidden="true">
         <path d="M2 2H40" pathLength={1} />
         <path d="M2 10H70" pathLength={1} />

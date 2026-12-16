@@ -80,48 +80,48 @@ export default function Insights() {
         <PostcodeNote className="px-1" />
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <LazyMount height={420}>
+        <LazyMount height={[570, 620]}>
           <PriceLadderCard view={view} filters={applied} />
         </LazyMount>
-        <LazyMount height={420}>
+        <LazyMount height={[650, 630]}>
           <SegmentDonut view={view} filters={applied} change={change} />
         </LazyMount>
       </div>
-      <LazyMount height={560}>
+      <LazyMount height={[820, 870]}>
         <ScatterCard view={view} filters={applied} onBrush={onBrush} />
       </LazyMount>
       <ViewTable view={view} filters={applied} />
-      <LazyMount height={520}>
+      <LazyMount height={[1700, 640]}>
         <RatioCard view={view} />
       </LazyMount>
-      <LazyMount height={560}>
+      <LazyMount height={[1100, 790]}>
         <AreaCard view={view} filters={applied} change={change} />
       </LazyMount>
-      <LazyMount height={560}>
+      <LazyMount height={[1630, 830]}>
         <PairCard view={view} filters={applied} />
       </LazyMount>
-      <LazyMount height={420}>
+      <LazyMount height={[760, 560]}>
         <ReliabilityCard view={view} />
       </LazyMount>
       <Chapter id="analysis" mark="Analysis" title="Four ways to read the market" note="Derived charts are marked: each formula and its limits are on the Method page.">
         <div className="analysis-grid">
           <div className="span-8">
-            <LazyMount height={480}>
+            <LazyMount height={[630, 654]}>
               <IsolinesCard view={view} />
             </LazyMount>
           </div>
           <div className="span-4">
-            <LazyMount height={480}>
+            <LazyMount height={[630, 640]}>
               <FrontierCard view={view} filters={applied} />
             </LazyMount>
           </div>
           <div className="span-4">
-            <LazyMount height={480}>
+            <LazyMount height={[670, 680]}>
               <FunnelCard view={view} />
             </LazyMount>
           </div>
           <div className="span-8">
-            <LazyMount height={420}>
+            <LazyMount height={[810, 549]}>
               <DecayCard view={view} />
             </LazyMount>
           </div>
@@ -131,7 +131,7 @@ export default function Insights() {
         <h2 id="tops-title" className="px-1">
           Top lists
         </h2>
-        <LazyMount height={520}>
+        <LazyMount height={[2880, 1030]}>
           <TopListsCard view={view} filters={applied} />
         </LazyMount>
       </section>

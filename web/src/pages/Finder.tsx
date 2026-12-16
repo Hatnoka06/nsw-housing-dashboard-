@@ -10,7 +10,6 @@ import { FilterBar } from '../components/filters/FilterBar';
 import { LazyMount } from '../components/LazyMount';
 import { Onboarding } from '../components/Onboarding';
 import { FinderHero } from '../components/finder/FinderHero';
-import { FinderIntro } from '../components/finder/FinderIntro';
 import { useFinderLists } from '../hooks/useFinderLists';
 import { PostcodeNote } from '../components/PostcodeNote';
 import { Pager } from '../components/Pager';
@@ -186,7 +185,6 @@ export default function Finder() {
 
   return (
     <div className="relative grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">
-      <FinderIntro />
       <FinderHero
         filters={filters}
         change={change}
@@ -296,11 +294,11 @@ export default function Finder() {
         <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6">
         <NarratorPanel tab="finder" lead={applied.budget === null ? undefined : narrateBudget(applied.budget, lists.fit, lists.reach, suburbs, meta)} />
 
-        <LazyMount height={340}>
+        <LazyMount height={[570, 542]}>
           <EcdfCard budget={applied.budget} />
         </LazyMount>
 
-        <LazyMount height={420}>
+        <LazyMount height={[850, 865]}>
           <ScatterCard
             title="Gross yield against annual gain on resales"
             view={view}

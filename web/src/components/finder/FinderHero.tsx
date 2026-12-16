@@ -11,6 +11,7 @@ import type { ScoredRow } from "../../lib/score";
 import type { Suburb } from "../../types/data";
 import { RulerBudget } from "../filters/RulerBudget";
 import { NswDots } from "../map/NswDots";
+import { FinderIntro } from "./FinderIntro";
 import { ContactSheet } from "./ContactSheet";
 
 interface Props {
@@ -74,6 +75,7 @@ export function FinderHero({
             onField
           />
         </div>
+        <FinderIntro />
       </section>
       <ContactSheet rows={top} />
       {(note || actions) && (

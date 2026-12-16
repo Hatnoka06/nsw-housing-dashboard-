@@ -36,7 +36,7 @@ export function finderLists(view: FilteredView, budget: number | null, meta: Met
 
 export interface ScoredRow {
   row: Suburb;
-  /** 1 is the best score in its list. */
+  /** 1 is the best score among complete rows. Rows with a missing part follow the last complete one. */
   rank: number;
   score: number;
   /** Percentile 0 to 100 within the list, null when the row lacks that measure. */
@@ -90,7 +90,8 @@ export function scoreRows(rows: readonly Suburb[], weights: Weights, meta: Meta)
     if (weight === 0) unscored.push(row);
     else ranked.push({ row, rank: 0, score: total / weight, parts, partial });
   }
-  ranked.sort((a, b) => b.score - a.score || a.row.price - b.row.price || a.row.id.localeCompare(b.row.id));
+  // A score built on fewer measures is not comparable, so it never outranks a complete one.
+  ranked.sort((a, b) => Number(a.partial) - Number(b.partial) || b.score - a.score || a.row.price - b.row.price || a.row.id.localeCompare(b.row.id));
   ranked.forEach((r, i) => (r.rank = i + 1));
   return { ranked, unscored };
 }
@@ -142,6 +143,8 @@ export function sortRanked(items: readonly ScoredRow[], key: SortKey, dir: SortD
   return items
     .map((item) => ({ item, v: sortValue(item, key, meta) }))
     .sort((a, b) => {
+      // By score, rows with a missing part stay after the complete ones in both directions.
+      if (key === 'score' && a.item.partial !== b.item.partial) return a.item.partial ? 1 : -1;
       if (a.v === null || b.v === null) {
         if (a.v === b.v) return a.item.rank - b.item.rank;
         return a.v === null ? 1 : -1;

@@ -5,10 +5,13 @@
 // off": the rings are drawn at once.
 import type { Map as MapLibre } from 'maplibre-gl';
 import { useEffect, useRef } from 'react';
+import { canvasDpr, sizeCanvas } from '../../lib/canvas';
+import { addFrame } from '../../lib/frameLoop';
 import { easeOut } from '../../lib/motion';
 
 export const RIPPLE_KM = [5, 10, 20] as const;
 const KM_PER_DEG_LAT = 111.32;
+const FONT = '500 11px "Martian Mono Variable", "Martian Mono", ui-monospace, monospace';
 
 interface Props {
   map: MapLibre;
@@ -30,32 +33,40 @@ export function Ripple({ map, at, motion, onReach }: Props) {
     const c = canvas.current;
     if (!c) return;
     const ctx = c.getContext('2d')!;
-    let raf = 0;
-    let start = 0;
     let lastKm = -1;
-    const DURATION = 1400;
+    const DURATION = 900;
     const ink = css('--text', '#12211f');
     const loud = css('--loud', '#e8501a');
+    const sheet = css('--sheet', '#f2f4f0');
+    const labels = RIPPLE_KM.map((ring) => ({ ring, label: `${ring} km`, w: 0 }));
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    // Read the size here and on resize only, never inside a frame.
+    const size = () => {
+      const box = map.getContainer();
+      width = box.clientWidth;
+      height = box.clientHeight;
+      dpr = canvasDpr();
+      sizeCanvas(c, width, height, dpr);
+      c.style.width = `${width}px`;
+      c.style.height = `${height}px`;
+      ctx.font = FONT;
+      for (const l of labels) l.w = ctx.measureText(l.label).width + 8;
+    };
+    size();
 
     const draw = (progress: number) => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const box = map.getContainer().getBoundingClientRect();
-      if (c.width !== Math.round(box.width * dpr) || c.height !== Math.round(box.height * dpr)) {
-        c.width = Math.round(box.width * dpr);
-        c.height = Math.round(box.height * dpr);
-        c.style.width = `${box.width}px`;
-        c.style.height = `${box.height}px`;
-      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, box.width, box.height);
+      ctx.clearRect(0, 0, width, height);
       if (!at) return;
       const centre = map.project([at.lon, at.lat]);
       const pxPerKm = Math.abs(map.project([at.lon, at.lat + 1 / KM_PER_DEG_LAT]).y - centre.y);
       const km = 20 * easeOut(progress);
       ctx.lineWidth = 1.25;
-      ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.font = FONT;
       ctx.textAlign = 'center';
-      for (const ring of RIPPLE_KM) {
+      for (const { ring, label, w } of labels) {
         // A ring is drawn once the travelling front has reached it.
         if (km < ring * 0.999 && progress < 1) continue;
         const r = ring * pxPerKm;
@@ -67,11 +78,9 @@ export function Ripple({ map, at, motion, onReach }: Props) {
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.globalAlpha = 1;
-        const label = `${ring} km`;
         const y = centre.y - r;
         if (y > 12) {
-          const w = ctx.measureText(label).width + 8;
-          ctx.fillStyle = css('--sheet', '#f2f4f0');
+          ctx.fillStyle = sheet;
           ctx.fillRect(centre.x - w / 2, y - 8, w, 16);
           ctx.fillStyle = ink;
           ctx.fillText(label, centre.x, y + 4);
@@ -96,7 +105,7 @@ export function Ripple({ map, at, motion, onReach }: Props) {
       ctx.beginPath();
       ctx.arc(centre.x, centre.y, 9, 0, Math.PI * 2);
       ctx.stroke();
-      const reached = Math.floor(km * 2) / 2;
+      const reached = Math.floor(km);
       if (reached !== lastKm) {
         lastKm = reached;
         reach.current(progress >= 1 ? 20 : reached);
@@ -104,25 +113,29 @@ export function Ripple({ map, at, motion, onReach }: Props) {
     };
 
     let done = !(at && motion);
-    const frame = (t: number) => {
-      if (!start) start = t;
-      const p = Math.min(1, (t - start) / DURATION);
-      draw(p);
-      if (p < 1) raf = requestAnimationFrame(frame);
-      else done = true;
-    };
+    let stop: (() => void) | undefined;
     if (done) draw(1);
-    else raf = requestAnimationFrame(frame);
+    else
+      stop = addFrame((elapsed) => {
+        const p = Math.min(1, elapsed / DURATION);
+        draw(p);
+        done = p >= 1;
+        return !done;
+      }, c);
     // After the ripple, the rings follow the map as it moves.
     const onMove = () => {
       if (done) draw(1);
     };
     map.on('move', onMove);
-    map.on('resize', onMove);
+    const onResize = () => {
+      size();
+      onMove();
+    };
+    map.on('resize', onResize);
     return () => {
-      cancelAnimationFrame(raf);
+      stop?.();
       map.off('move', onMove);
-      map.off('resize', onMove);
+      map.off('resize', onResize);
     };
   }, [map, at, motion]);
 

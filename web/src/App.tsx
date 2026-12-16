@@ -22,20 +22,39 @@ import {
   type Dataset,
 } from "./lib/loadData";
 import { useMotionOffSetting } from "./lib/motion";
+import { usePageTurn } from "./lib/pageTurn";
 import { onNeedSuburbs } from "./lib/needSuburbs";
 import type { Meta } from "./types/data";
 
-const Finder = lazy(() => import("./pages/Finder"));
-const Insights = lazy(() => import("./pages/Insights"));
-const MapPage = lazy(() => import("./pages/MapPage"));
-const SuburbDetail = lazy(() => import("./pages/SuburbDetail"));
-const Compare = lazy(() => import("./pages/Compare"));
-const Shortlist = lazy(() => import("./pages/Shortlist"));
-const RentVsBuy = lazy(() => import("./pages/RentVsBuy"));
-const Method = lazy(() => import("./pages/Method"));
+const pages = {
+  "/": () => import("./pages/Finder"),
+  "/insights": () => import("./pages/Insights"),
+  "/map": () => import("./pages/MapPage"),
+  "/suburb": () => import("./pages/SuburbDetail"),
+  "/compare": () => import("./pages/Compare"),
+  "/shortlist": () => import("./pages/Shortlist"),
+  "/rent-vs-buy": () => import("./pages/RentVsBuy"),
+  "/method": () => import("./pages/Method"),
+  "/case-study": () => import("./pages/CaseStudy"),
+  "/explore": () => import("./pages/Explore"),
+};
+const Finder = lazy(pages["/"]);
+const Insights = lazy(pages["/insights"]);
+const MapPage = lazy(pages["/map"]);
+const SuburbDetail = lazy(pages["/suburb"]);
+const Compare = lazy(pages["/compare"]);
+const Shortlist = lazy(pages["/shortlist"]);
+const RentVsBuy = lazy(pages["/rent-vs-buy"]);
+const Method = lazy(pages["/method"]);
 const NotFound = lazy(() => import("./pages/NotFound"));
-const CaseStudy = lazy(() => import("./pages/CaseStudy"));
-const Explore = lazy(() => import("./pages/Explore"));
+const CaseStudy = lazy(pages["/case-study"]);
+const Explore = lazy(pages["/explore"]);
+
+/** Fetches a page's code (once; the browser keeps it), so a page turn never shows a loading state. */
+const preload = (pathname: string): Promise<unknown> => {
+  const load = pages[`/${pathname.split("/")[1]}` as keyof typeof pages];
+  return load ? load() : Promise.resolve();
+};
 
 /** The same words as the placeholder in index.html, with the real counts once meta.json is in. */
 const Loading = ({
@@ -118,7 +137,9 @@ export default function App({ initial }: { initial?: Initial }) {
   const [meta, setMeta] = useState<Meta | null>(initial?.meta ?? null);
   const [data, setData] = useState<Dataset | null>(null);
   const [error, setError] = useState<DataError | null>(null);
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
+  const shown = usePageTurn(location, preload);
   // The method page needs only meta.json, so the large file waits until something asks.
   const isMethod = pathname.replace(/\/+$/, "") === "/method";
   const [wanted, setWanted] = useState(() => !isMethod || !initial);
@@ -181,7 +202,7 @@ export default function App({ initial }: { initial?: Initial }) {
           ) : view ? (
             <DataProvider value={view}>
               <Suspense fallback={<InkPreloader pathname={pathname} />}>
-                <Routes>
+                <Routes location={shown}>
                   <Route path="/" element={<Finder />} />
                   <Route path="/insights" element={<Insights />} />
                   <Route path="/map" element={<MapPage />} />

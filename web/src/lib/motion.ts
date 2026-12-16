@@ -9,12 +9,16 @@ export const MS = { quick: 120, base: 200, slow: 320, draw: 600 } as const;
 
 export const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 export const EASE_OUT_CSS = 'cubic-bezier(0.16, 1, 0.3, 1)';
-/** The one spring: firm, no bounce. */
+/** Exits gather speed and leave; changes of state ease at both ends. CSS has the same curves as
+    --ease-in and --ease-in-out. */
+export const EASE_IN = [0.7, 0, 0.84, 0] as const;
+export const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
+/** The one spring: firm, no bounce. For physical things only (the sheet, the stamp, the pegs). */
 export const SPRING = { type: 'spring', stiffness: 420, damping: 34, mass: 1 } as const;
 
 /** Entrances use the full duration, exits about two thirds of it. */
 export const enter = (d: number = DURATION.base) => ({ duration: d, ease: EASE_OUT });
-export const exit = (d: number = DURATION.base) => ({ duration: d * 0.66, ease: EASE_OUT });
+export const exit = (d: number = DURATION.base) => ({ duration: d * 0.66, ease: EASE_IN });
 
 /** Cubic ease-out matching EASE_OUT closely enough for canvas tweens. */
 export const easeOut = (t: number) => 1 - (1 - t) ** 3;

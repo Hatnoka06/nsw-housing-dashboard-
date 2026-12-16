@@ -18,7 +18,7 @@ export default function ZoomStory({ all, lit, meta, current }: { all: readonly S
   const [failed, setFailed] = useState(false);
   const holder = useRef<HTMLDivElement>(null);
   const refs = useRef<(HTMLElement | null)[]>([]);
-  const active = useStepLine(refs, steps.length);
+  const active = useStepLine(() => refs.current.slice(0, steps.length), steps);
   const motion = useMotionOK();
 
   // Build the map only when the chapter comes near, so Insights does not pay for MapLibre up front.

@@ -4,7 +4,7 @@ import { stamp } from '../lib/stamp';
 import { ShortlistIcon } from './icons';
 
 /** The survey peg fills when the suburb is on the shortlist; the word "Shortlist" always shows beside it. */
-export function ShortlistButton({ id, name, compact = false }: { id: string; name: string; compact?: boolean }) {
+export function ShortlistButton({ id, name, compact = false, primary = false }: { id: string; name: string; compact?: boolean; /** The screen's one primary action, until it is done. */ primary?: boolean }) {
   const shortlist = useShortlist();
   const saved = shortlist.has(id);
   const blocked = !saved && shortlist.full;
@@ -12,7 +12,7 @@ export function ShortlistButton({ id, name, compact = false }: { id: string; nam
   return (
     <button
       type="button"
-      className="btn shortlist-button"
+      className={`btn shortlist-button ${primary && !saved ? 'btn-primary' : ''}`}
       aria-pressed={saved}
       disabled={blocked}
       title={text}

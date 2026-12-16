@@ -357,3 +357,30 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
 - D72 Critique was done in one context by the author, without separate reviewers, so its scores are self-scored.
 - D73 The owner asked for a dev server for the whole session; this overrides "stop the dev server". `postbuild.mjs` gets its own Vite
   cache folder, because sharing one broke lazy routes on the running dev server after each build.
+- D74 GSAP without `@gsap/react`: that package imports GSAP up front. `src/lib/scrollKit.ts` loads GSAP and ScrollTrigger on demand,
+  builds scenes in a `gsap.context()`, reverts them on unmount, and switches ScrollTrigger off when no scene is left (once loaded it
+  asks for a frame for ever).
+- D75 Paper grain is now a small PNG (`scripts/fibre.mjs`) instead of a live SVG filter, and only where there is a mouse. With the
+  sticky bars, Safari repainted the whole screen on every scroll step; the tiles alone took a Finder scroll from 16 to 61 ms a frame.
+  Phones and tablets get flat paper.
+- D76 The plate turn and the row-to-title morph had never played: `BrowserRouter` ignores the router's `viewTransition` option, and
+  a check found 0 transitions in Chrome and WebKit. An earlier report listed them as done; that was wrong. `src/lib/pageTurn.ts`
+  now starts them, reverses the morph on Back and puts the opened row back where it stood.
+- D77 Removed: the letter-width animation on suburb names (it laid out text on every frame). Shortened: the first-visit rain, the
+  ripple, the theme switch and the compare page turn.
+- D78 Sunset scroll: the two later lights are printed once on a canvas from the photo already loaded, then only faded. No filter runs
+  while scrolling.
+- D79 Atlas: dots are blended into one pixel buffer per frame instead of about 3,000 drawing calls. No worker: OffscreenCanvas was
+  not needed once that was done, and it would have complicated the theme and the hit test.
+- D80 Chart placeholders are as tall as the real chart on phones and wider screens, and charts are built one at a time.
+- D81 Playwright's WebKit has no CPU throttling, so the 4x slowdown is measured on a Chromium phone and WebKit runs at full speed.
+- D82 Motion numbers are compared by alternating the old and new builds run by run. Measured in two blocks, the old build itself came
+  out up to twice as slow the second time, so the first "after" block was thrown out.
+- D83 Owner's follow-up, ranking: a row that misses a weighted measure ranks after every complete row, whatever its score, and its score
+  is marked "partial" in lists. Prestige rows have no ranked yield, so they always follow.
+- D84 Owner's follow-up, buttons: the default button is a hairline with no fill, everywhere. On a suburb page "Add to shortlist" is the
+  one loud action; "Open rent vs buy" at the foot became a hairline so there is no second one.
+- D85 The first-visit intro lives inside the Finder's title block, which clips it. It no longer opens taller than the block.
+- D86 Photo authors are cleaned by `scripts/photo-author.mjs`; `fetch-photos.mjs --authors only` applies it without the network. "Assumed
+  author" and "uploader" are kept as short notes, because Commons does not confirm those people as the author.
+- D87 The top bar names the current suburb on phones. Under 368 px the word "Lotline" gives way to it; the logo mark stays.

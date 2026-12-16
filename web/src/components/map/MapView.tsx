@@ -211,6 +211,7 @@ export default function MapView({ dots, selectedId, onSelect, layers, popup, fit
   const chosenKey = found ? `${found.id}|${found.dim}` : '';
   const chosen = useMemo(() => found, [chosenKey]);
   const ring = useRef<{ id: string; km: number }[]>([]);
+  const reached = useRef(0);
   useEffect(() => {
     ring.current = chosen
       ? latest.current
@@ -218,10 +219,16 @@ export default function MapView({ dots, selectedId, onSelect, layers, popup, fit
           .map((d) => ({ id: d.id, km: distanceKm(chosen, d) }))
           .filter((d) => d.km <= 20)
       : [];
+    reached.current = 0;
     map?.setFilter('dots-lit', ['in', ['get', 'id'], ['literal', []]]);
   }, [map, chosen]);
-  const onReach = (km: number) =>
-    map?.setFilter('dots-lit', ['in', ['get', 'id'], ['literal', ring.current.filter((d) => d.km <= km).map((d) => d.id)]]);
+  // The map redraws its tiles for every new filter, so send one only when the ring reached someone.
+  const onReach = (km: number) => {
+    const ids = ring.current.filter((d) => d.km <= km).map((d) => d.id);
+    if (ids.length === reached.current) return;
+    reached.current = ids.length;
+    map?.setFilter('dots-lit', ['in', ['get', 'id'], ['literal', ids]]);
+  };
 
   const hasPopup = popup !== null;
   useEffect(() => {

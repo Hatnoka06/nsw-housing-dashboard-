@@ -1,6 +1,7 @@
 // A real photograph "printed into the sketchbook" (Addendum 1 §B): 1px ink frame, harbour × paper
 // duotone at rest, a mono caption that always carries the credit. Only the current suburb's hero
 // may bloom to full colour (Addendum 3). Without a licensed photo the suburb's sketch plate shows.
+import type { ReactNode } from 'react';
 import { slugOf } from '../../lib/photoSlug';
 import { creditLine, photoFor, useCredits } from '../../lib/photos';
 import type { DrawingName } from '../../lib/illustrations';
@@ -19,9 +20,11 @@ type Props = {
   creditOnly?: boolean;
   /** Drawing for a suburb with neither a photo nor a plate. */
   fallback?: DrawingName;
+  /** Layers drawn over the picture, inside its frame. */
+  children?: ReactNode;
 };
 
-export function Photo({ suburb, postcode, crop = '3x2', sizes = '(min-width: 1200px) 40vw, 100vw', hero = false, className = '', creditOnly = false, fallback }: Props) {
+export function Photo({ suburb, postcode, crop = '3x2', sizes = '(min-width: 1200px) 40vw, 100vw', hero = false, className = '', creditOnly = false, fallback, children }: Props) {
   const credits = useCredits();
   const credit = photoFor(credits, suburb, postcode);
   const name = suburb.toUpperCase();
@@ -56,6 +59,7 @@ export function Photo({ suburb, postcode, crop = '3x2', sizes = '(min-width: 120
             />
           </picture>
         )}
+        {children}
       </div>
       <figcaption className="photo-caption code">
         {!creditOnly && name}

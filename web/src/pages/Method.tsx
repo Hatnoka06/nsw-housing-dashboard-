@@ -1,5 +1,5 @@
 import { MethodArticle, MethodIntro, Section } from '../components/MethodIntro';
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import { LazyMount } from '../components/LazyMount';
 import { NotebookRail, PipelineDiagram, Term } from '../components/method/Notebook';
 import { PhotoCredits } from '../components/sketch/PhotoCredits';
@@ -113,10 +113,8 @@ export default function Method() {
           Every row is a suburb and dwelling type. Not every row has enough evidence to show, and fewer still can be ranked. This
           chart keeps those limits in view.
         </p>
-        <LazyMount height={420}>
-          <Suspense fallback={null}>
-            <CoverageCard />
-          </Suspense>
+        <LazyMount height={[720, 501]}>
+          <CoverageCard />
         </LazyMount>
       </Section>
 
@@ -228,7 +226,8 @@ export default function Method() {
         <p>
           Within the results that match your filters, each suburb gets a percentile rank from 0 to 100 for affordability (a
           lower price scores higher), gross yield and resale gain. The score is the weighted average. A suburb missing a measure
-          is scored on the others and marked “Partial data”, so check its bars before comparing it with a complete one.
+          is scored on the others, marked “Partial data” and listed after every complete suburb, whatever its score, because the two
+          scores are not comparable.
         </p>
         <div className="overflow-x-auto">
           <table className="table mt-3">

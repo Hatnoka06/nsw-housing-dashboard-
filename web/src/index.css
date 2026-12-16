@@ -76,6 +76,8 @@ Compare A–D and status are told apart by shape, hatch, letters, icons and word
   --series-3: var(--ink-data);
   --series-4: var(--ink-data);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   /* The status bar's height, and where sticky things stop below it (and below the phone's top bar). */
   --safe-top: env(safe-area-inset-top, 0px);
   --sticky-top: var(--safe-top);
@@ -462,8 +464,9 @@ so data and loud always take their dark-theme values here. */
     min-width: 2.75rem;
     padding: 0.5rem 0.875rem;
     border-radius: 4px;
-    border: 1px solid var(--line);
-    background: var(--tint);
+    /* Secondary by default: a hairline on the paper, no grey fill. */
+    border: 1px solid var(--line-strong);
+    background: transparent;
     color: var(--text);
     font-size: 0.875rem;
     font-weight: 550;
@@ -477,12 +480,22 @@ so data and loud always take their dark-theme values here. */
 
   @media (hover: hover) and (pointer: fine) {
     .btn:hover {
-      border-color: var(--line-strong);
+      border-color: var(--text);
     }
   }
 
   .btn:active:not(:disabled) {
     transform: translateY(1px);
+  }
+
+  /* Touch has no hover, so a press answers at once (no transition in, a short one out). */
+  :is(.choice > span, .chip, .bottom-tabs .tab, .nav-item, .seg > .btn, .contact-frame, .running-head-links a) {
+    transition: opacity 120ms var(--ease-out);
+  }
+
+  :is(.choice:active > span, .chip:active, .bottom-tabs .tab:active, .nav-item:active, .seg > .btn:active, .contact-frame:active, .running-head-links a:active) {
+    opacity: 0.6;
+    transition-duration: 0s;
   }
 
   .btn:disabled {
@@ -952,6 +965,56 @@ so data and loud always take their dark-theme values here. */
 
   .drawer::backdrop {
     background: rgb(11 26 28 / 0.6);
+    animation: drawer-dim 200ms var(--ease-out);
+  }
+
+  /* Leaving is quicker than arriving. */
+  .drawer.is-leaving {
+    animation: drawer-down 180ms var(--ease-in) forwards;
+  }
+
+  .drawer.is-leaving::backdrop {
+    animation: drawer-dim 180ms var(--ease-in) reverse forwards;
+  }
+
+  @keyframes drawer-dim {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes drawer-down {
+    to {
+      transform: translateY(var(--leave, 2rem));
+      opacity: 0;
+    }
+  }
+
+  .drawer-grip {
+    touch-action: none;
+  }
+
+  /* The handle that says the sheet can be pulled down. */
+  .drawer-grip::before {
+    content: '';
+    position: absolute;
+    top: 0.375rem;
+    left: 50%;
+    width: 2.25rem;
+    height: 3px;
+    margin-left: -1.125rem;
+    border-radius: 2px;
+    background: var(--line-strong);
+  }
+
+  @media (min-width: 640px) {
+    .drawer-grip {
+      touch-action: auto;
+    }
+
+    .drawer-grip::before {
+      display: none;
+    }
   }
 
   @media (min-width: 640px) {
@@ -1878,7 +1941,9 @@ so data and loud always take their dark-theme values here. */
   }
 
   .skeleton-plot {
-    min-height: 6rem;
+    /* Fills the space it is given. Its own proportions would stretch a wide placeholder. */
+    height: 0;
+    min-height: 100%;
     fill: none;
     stroke: var(--line-strong);
     stroke-width: 1;
@@ -1955,11 +2020,11 @@ so data and loud always take their dark-theme values here. */
   }
 
   html.plotting::view-transition-new(root) {
-    animation: plotter-reveal 520ms var(--ease-out) both;
+    animation: plotter-reveal 300ms var(--ease-out) both;
   }
 
   html.plotting::view-transition-group(plotter-edge) {
-    animation: plotter-scan 520ms var(--ease-out) both;
+    animation: plotter-scan 300ms var(--ease-out) both;
   }
 
   html.plotting::view-transition-old(plotter-edge),
@@ -2042,21 +2107,36 @@ so data and loud always take their dark-theme values here. */
 
 
 /* ── Sketchbook (Addendum 1) ─────────────────────────────────────────────────────────────── */
-/* Paper fibre: a tiny procedural tile (under 1KB), at most 4% visible, on paper surfaces only.
+/* A chart's placeholder is as tall as the chart, so nothing moves when it arrives. */
+.skeleton {
+  min-height: var(--hold);
+}
+
+@media (max-width: 639px) {
+  .skeleton {
+    min-height: var(--hold-phone);
+  }
+}
+
+/* Paper fibre: a small tile, at most 4% visible, on paper surfaces only (scripts/fibre.mjs draws it).
    Off under forced colours and in print (see those blocks). The tile's own alpha sets the
    strength, so no overlay sits above content. */
 :root {
-  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .5' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .13 0 0 0 0 .12 0 0 0 .12 -.08'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --fibre: url("./assets/fibre-light.png");
 }
 
 .dark {
-  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .5' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .91 0 0 0 0 .93 0 0 0 0 .92 0 0 0 .12 -.08'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --fibre: url("./assets/fibre-dark.png");
 }
 
-body,
-.sheet,
-.vellum {
-  background-image: var(--fibre);
+/* Only with a mouse. On phones and tablets the sticky bars make Safari repaint the whole screen at every
+   scroll step, and laying the tiles again each time took a Finder scroll from 16 ms a frame to 61. */
+@media (hover: hover) and (pointer: fine) {
+  body,
+  .sheet,
+  .vellum {
+    background-image: var(--fibre);
+  }
 }
 
 .on-field,
@@ -2223,15 +2303,15 @@ body,
 
 .plate-drawn .p-major,
 .plate-drawn .p-waterline {
-  transition: stroke-dashoffset 0.55s var(--ease-out, ease-out);
+  transition: stroke-dashoffset 0.55s var(--ease-out);
 }
 
 .plate-drawn .p-minor {
-  transition: stroke-dashoffset 0.5s var(--ease-out, ease-out) 0.3s;
+  transition: stroke-dashoffset 0.5s var(--ease-out) 0.12s;
 }
 
 .plate-drawn .p-building {
-  transition: stroke-dashoffset 0.5s var(--ease-out, ease-out) 0.7s;
+  transition: stroke-dashoffset 0.5s var(--ease-out) 0.28s;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2292,12 +2372,12 @@ body,
   mix-blend-mode: lighten;
 }
 
-.photo-hero:is(:hover, :focus-within, .photo-bloom) .photo-media img {
+.photo-hero.photo-bloom .photo-media img {
   filter: none;
 }
 
-.photo-hero:is(:hover, :focus-within, .photo-bloom) .photo-media::before,
-.photo-hero:is(:hover, :focus-within, .photo-bloom) .photo-media::after {
+.photo-hero.photo-bloom .photo-media::before,
+.photo-hero.photo-bloom .photo-media::after {
   opacity: 0;
 }
 
@@ -2384,11 +2464,13 @@ body,
   font-size: 1.1rem;
 }
 
-.current-chip-clear:hover {
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .current-chip-clear:hover {
+    color: var(--text);
+  }
 }
 
-/* Phone: just the peg, a 44px link to the suburb (the name is in its label). */
+/* Phone: the peg and the suburb's name, shortened with an ellipsis when the bar is full. */
 @media (width < 40rem) {
   .current-chip {
     border: 0;
@@ -2396,14 +2478,28 @@ body,
   }
 
   .current-chip-name {
-    grid-template-columns: auto;
-    justify-items: center;
-    padding-inline: 0;
+    column-gap: 0.3rem;
+    padding-inline: 0.35rem;
+    font-size: 0.8125rem;
   }
 
-  .current-chip-title,
+  .current-chip-title {
+    font-stretch: 100%;
+  }
+
+  .current-chip .current-peg {
+    grid-row: auto;
+  }
+
   .current-chip-meta,
   .current-chip-clear {
+    display: none;
+  }
+}
+
+/* The narrowest phones have no room for both words: the logo mark stays, the suburb keeps its name. */
+@media (width < 23rem) {
+  .top-bar:has(.current-chip) .lockup-words {
     display: none;
   }
 }
@@ -2534,79 +2630,16 @@ body,
   stroke: #0e2f33;
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    html:not(.motion-off) .suburb-hero-photo .photo-media img {
-      animation: sunset linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 90%;
-    }
-
-    html:not(.motion-off) .suburb-hero-photo .photo-media::before,
-    html:not(.motion-off) .suburb-hero-photo .photo-media::after {
-      animation: night-plan linear both;
-      animation-timeline: view();
-      animation-range: exit 30% exit 90%;
-    }
-
-    html:not(.motion-off) .suburb-hero-photo .hero-ink {
-      animation: ink-show linear both;
-      animation-timeline: view();
-      animation-range: exit 10% exit 70%;
-    }
-
-    html:not(.motion-off) .suburb-hero-photo .hero-ink :is(.p-major, .p-minor, .p-building, .p-waterline, .p-boundary) {
-      stroke-dasharray: 1;
-      animation: ink-draw linear both;
-      animation-timeline: view();
-      animation-range: exit 10% exit 80%;
-    }
-  }
-}
-
-/* Daylight → golden hour → night plan. */
-@keyframes sunset {
-  0% {
-    filter: none;
-  }
-
-  45% {
-    filter: sepia(0.5) saturate(1.35) hue-rotate(-14deg) brightness(0.96);
-  }
-
-  100% {
-    filter: grayscale(1) contrast(1.1) brightness(0.8);
-  }
-}
-
-@keyframes night-plan {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes ink-show {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 0.85;
-  }
-}
-
-@keyframes ink-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-
-  to {
-    stroke-dashoffset: 0;
-  }
+/* Daylight, golden hour, night plan: the same photo printed in another light, faded in by scroll. */
+.hero-light {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* The hero of the current suburb rests in colour (it is the one photo allowed to bloom). */
@@ -2653,8 +2686,29 @@ body,
   margin: 0;
   padding: 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 2rem;
   list-style: none;
   scrollbar-width: none;
+}
+
+.running-head-links li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+/* An edge that hides more links fades out. */
+.running-head-links[data-more-after] {
+  mask-image: linear-gradient(to left, transparent, #000 2.5rem);
+}
+
+.running-head-links[data-more-before] {
+  mask-image: linear-gradient(to right, transparent, #000 2.5rem);
+}
+
+.running-head-links[data-more-before][data-more-after] {
+  mask-image: linear-gradient(to right, transparent, #000 2.5rem calc(100% - 2.5rem), transparent);
 }
 
 .running-head-links a {
@@ -2669,8 +2723,10 @@ body,
   border-bottom: 2px solid transparent;
 }
 
-.running-head-links a:hover {
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .running-head-links a:hover {
+    color: var(--text);
+  }
 }
 
 .running-head-links a[aria-current='location'] {
@@ -2966,17 +3022,17 @@ html.motion-off *::after {
 
 @media (prefers-reduced-motion: no-preference) {
   html:not(.motion-off) .sketch-flip-page.turn-next {
-    animation: page-turn-next 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    animation: page-turn-next 300ms var(--ease-out);
   }
 
   html:not(.motion-off) .sketch-flip-page.turn-prev {
     transform-origin: right center;
-    animation: page-turn-prev 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    animation: page-turn-prev 300ms var(--ease-out);
   }
 
   html:not(.motion-off) .sketch-flip-page.turn-next::after,
   html:not(.motion-off) .sketch-flip-page.turn-prev::after {
-    animation: fold-shadow 450ms ease-out;
+    animation: fold-shadow 300ms var(--ease-out);
   }
 
   html:not(.motion-off) .sketch-flip-page.turn-prev::after {
@@ -2986,11 +3042,11 @@ html.motion-off *::after {
 
 @media (prefers-reduced-motion: reduce) {
   .sketch-flip-page.turn-next {
-    animation: page-slide-next 200ms ease-out;
+    animation: page-slide-next 200ms var(--ease-out);
   }
 
   .sketch-flip-page.turn-prev {
-    animation: page-slide-prev 200ms ease-out;
+    animation: page-slide-prev 200ms var(--ease-out);
   }
 }
 
@@ -3235,9 +3291,8 @@ html.motion-off .sketch-flip-page {
   /* A note in the margin column, with an ink leader running into the content. */
   .margin-col-note {
     position: relative;
-    font-family: var(--font-mono);
-    font-stretch: 87.5%;
-    font-size: 0.6875rem;
+    /* Prose, so Archivo: mono is only for codes and evidence. */
+    font-size: 0.875rem;
     line-height: 1.5;
     color: var(--muted);
   }
@@ -3246,7 +3301,7 @@ html.motion-off .sketch-flip-page {
     .margin-col-note::after {
       content: '';
       position: absolute;
-      top: 0.55rem;
+      top: 0.65rem;
       right: -1.5rem;
       width: 1.25rem;
       border-top: 1px solid currentColor;
@@ -3337,12 +3392,12 @@ html.motion-off .sketch-flip-page {
     html:not(.motion-off) .ink-drawing.is-drawn path {
       stroke-dasharray: 1;
       stroke-dashoffset: 0;
-      transition: stroke-dashoffset 1.6s cubic-bezier(0.45, 0, 0.2, 1);
+      transition: stroke-dashoffset 0.9s var(--ease-in-out);
     }
 
     html:not(.motion-off) .ink-drawing.is-drawn .ink-d2 {
-      transition-duration: 2.2s;
-      transition-delay: 0.5s;
+      transition-duration: 1.1s;
+      transition-delay: 0.2s;
     }
   }
 
@@ -3697,14 +3752,27 @@ html.motion-off .sketch-flip-page {
   }
 
   /* Bloom on hover or focus: the duotone lifts off this frame only. */
-  .contact-frame:is(:hover, :focus-within) .photo-media img {
+  .contact-frame:focus-within .photo-media img {
     filter: none;
   }
 
-  .contact-frame:is(:hover, :focus-within) .photo-media::before,
-  .contact-frame:is(:hover, :focus-within) .photo-media::after {
+@media (hover: hover) and (pointer: fine) {
+  .contact-frame:hover .photo-media img {
+      filter: none;
+    }
+}
+
+  .contact-frame:focus-within .photo-media::before,
+  .contact-frame:focus-within .photo-media::after {
     opacity: 0;
   }
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-frame:hover .photo-media::before,
+    .contact-frame:hover .photo-media::after {
+      opacity: 0;
+    }
+}
 
   /* ---- Suburb masthead compositions ----------------------------------------------- */
   .mast {
@@ -4075,7 +4143,7 @@ html.motion-off .sketch-flip-page {
     padding-top: 0.75rem;
     /* 0.8 keeps the dimmed step labels above 4.5:1 on the field (Lighthouse P12). */
     opacity: 0.8;
-    transition: opacity var(--dur-base, 200ms) var(--ease-out, ease-out);
+    transition: opacity var(--dur-base, 200ms) var(--ease-out);
   }
 
   .atlas-step.is-active {
@@ -4323,7 +4391,7 @@ html.motion-off .sketch-flip-page {
   }
   @media (prefers-reduced-motion: no-preference) {
     html:not(.motion-off) .within-panel {
-      animation: within-in 320ms cubic-bezier(0.16, 1, 0.3, 1) 1.2s both;
+      animation: within-in 320ms var(--ease-out) 300ms both;
     }
   }
   @keyframes within-in {
@@ -4440,10 +4508,15 @@ html.motion-off .sketch-flip-page {
     color: var(--muted);
     text-decoration: none;
   }
-  .nb-toc a:hover,
   .nb-toc a.is-active {
     color: var(--text);
   }
+
+@media (hover: hover) and (pointer: fine) {
+  .nb-toc a:hover {
+      color: var(--text);
+    }
+}
   .nb-toc a.is-active {
     font-weight: 500;
   }
@@ -4473,7 +4546,7 @@ html.motion-off .sketch-flip-page {
     font-size: 0.8125rem;
     font-weight: 400;
     line-height: 1.45;
-    animation: term-in 120ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: term-in 120ms var(--ease-out);
   }
   @keyframes term-in {
     from {
@@ -4511,14 +4584,14 @@ html.motion-off .sketch-flip-page {
   @media (prefers-reduced-motion: no-preference) {
     html:not(.motion-off) .nb-pipe .nb-ink {
       stroke-dashoffset: 1;
-      transition: stroke-dashoffset 600ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 180ms);
+      transition: stroke-dashoffset 600ms var(--ease-out) calc(var(--i) * 45ms);
     }
     html:not(.motion-off) .nb-pipe .nb-arrow {
-      transition-delay: calc(var(--i) * 180ms + 300ms);
+      transition-delay: calc(var(--i) * 45ms + 120ms);
     }
     html:not(.motion-off) .nb-pipe text {
       opacity: 0;
-      transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 180ms + 200ms);
+      transition: opacity 320ms var(--ease-out) calc(var(--i) * 45ms + 60ms);
     }
     html:not(.motion-off) .nb-pipe.is-drawn .nb-ink {
       stroke-dashoffset: 0;
@@ -4670,10 +4743,10 @@ html.motion-off .sketch-flip-page {
   }
   @media (prefers-reduced-motion: no-preference) {
     html:not(.motion-off) .unsurveyed-line {
-      animation: unsurveyed-draw 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: unsurveyed-draw 1600ms var(--ease-out) both;
     }
     html:not(.motion-off) .unsurveyed-pen {
-      animation: unsurveyed-pen 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: unsurveyed-pen 1600ms var(--ease-out) both;
     }
   }
   @keyframes unsurveyed-draw {
@@ -4706,11 +4779,8 @@ html.motion-off .sketch-flip-page {
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    html:not(.motion-off) .kw {
-      transition: font-stretch 200ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
     html:not(.motion-off) .kw-in {
-      animation: kw-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: kw-in 200ms var(--ease-out) both;
     }
   }
   .kw-in {
@@ -4718,11 +4788,11 @@ html.motion-off .sketch-flip-page {
   }
   @keyframes kw-in {
     from {
-      font-stretch: 87.5%;
+      opacity: 0.3;
     }
   }
   .mast-name {
-    font-stretch: calc(125% - 25% * var(--dock, 0));
+    font-stretch: 112%;
   }
 }
 
@@ -4789,11 +4859,11 @@ html.motion-off .sketch-flip-page {
   @media (prefers-reduced-motion: no-preference) {
     html:not(.motion-off) .ink-preloader-line {
       stroke-dashoffset: 1;
-      animation: ink-preloader-draw 1100ms cubic-bezier(0.65, 0, 0.35, 1) 300ms forwards;
+      animation: ink-preloader-draw 1100ms var(--ease-in-out) 300ms forwards;
     }
     html:not(.motion-off) .ink-preloader-name {
       clip-path: inset(0 100% 0 0);
-      animation: ink-preloader-reveal 700ms cubic-bezier(0.65, 0, 0.35, 1) 800ms forwards;
+      animation: ink-preloader-reveal 700ms var(--ease-in-out) 800ms forwards;
     }
   }
   @keyframes ink-preloader-draw {
@@ -4819,10 +4889,10 @@ html.motion-off .sketch-flip-page {
     }
     html:not(.plotting):not(.motion-off)::view-transition-old(root) {
       transform-origin: 50% 0;
-      animation: plate-lift 260ms cubic-bezier(0.4, 0, 0.6, 1) both;
+      animation: plate-lift 220ms var(--ease-in) both;
     }
     html:not(.plotting):not(.motion-off)::view-transition-new(root) {
-      animation: plate-under 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: plate-under 220ms var(--ease-out) both;
     }
   }
   /* Phones: the page swaps at once; only a shared element (the suburb name) morphs. */
@@ -4888,19 +4958,22 @@ html.motion-off .sketch-flip-page {
     border-bottom: 1px solid var(--line-strong);
     transform-origin: 100% 0;
   }
-  .peel-corner:is(:hover, :focus-visible) .peel-fold,
+  .peel-corner:focus-visible .peel-fold,
   .peel-corner.is-open .peel-fold {
-    width: 30px;
-    height: 30px;
+    transform: scale(1.667);
   }
+
+@media (hover: hover) and (pointer: fine) {
+  .peel-corner:hover .peel-fold {
+      transform: scale(1.667);
+    }
+}
   @media (prefers-reduced-motion: no-preference) {
     html:not(.motion-off) .peel-fold {
-      transition:
-        width 160ms cubic-bezier(0.16, 1, 0.3, 1),
-        height 160ms cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 160ms var(--ease-out);
     }
     html:not(.motion-off) .peel-note:not([hidden]) {
-      animation: peel-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: peel-in 220ms var(--ease-out) both;
       transform-origin: 100% 0;
     }
   }
@@ -4995,15 +5068,21 @@ html.motion-off .sketch-flip-page {
     }
   }
   .pc-plane {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     stroke: var(--text);
-    stroke-width: 1.5;
+    stroke-width: 1px;
     stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
-    transform-box: view-box;
     transform-origin: 50% 100%;
-    /* Nearer planes drop and grow more: the book opening towards the reader. */
-    transform: translateY(calc(var(--p) * var(--depth) * 18%)) scale(calc(1 + var(--p) * var(--depth) * 0.06));
-    will-change: transform;
+  }
+  .pc-plane path {
+    vector-effect: non-scaling-stroke;
+  }
+  /* Motion off: the book simply lies open. */
+  .paper-cut.is-open .pc-plane {
+    transform: translateY(calc(var(--depth) * 18%)) scale(calc(1 + var(--depth) * 0.06));
   }
   .pc-ridge {
     fill: color-mix(in srgb, var(--ink-data-faint) 70%, var(--sheet));
@@ -5024,7 +5103,6 @@ html.motion-off .sketch-flip-page {
     position: relative;
     z-index: 2;
     padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 4vw, 2.5rem) 0;
-    transform: translateY(calc(var(--p) * -1.5rem));
   }
 }
 
@@ -5069,7 +5147,6 @@ html.motion-off .sketch-flip-page {
     position: absolute;
     inset: 0 auto auto 0;
     transform-origin: 0 0;
-    will-change: transform;
   }
   .explore-tile {
     position: absolute;
@@ -5217,13 +5294,19 @@ html.motion-off .sketch-flip-page {
   }
 }
 
-/* P11 SHARED ELEMENT: the Finder row's name morphs into the suburb title (320 ms). It runs on every
+/* P11 SHARED ELEMENT: the Finder row's name morphs into the suburb title (220 ms). It runs on every
    tier: on phones only this morph animates, not the page (see the plate turn). */
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
+    /* The browser's own parts of a turn default to 250 ms: one length for all of them. */
+    html:not(.plotting):not(.motion-off)::view-transition-group(root),
+    html:not(.plotting):not(.motion-off)::view-transition-old(suburb-name),
+    html:not(.plotting):not(.motion-off)::view-transition-new(suburb-name) {
+      animation-duration: 220ms;
+    }
     html:not(.motion-off)::view-transition-group(suburb-name) {
-      animation-duration: 320ms;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      animation-duration: 220ms;
+      animation-timing-function: var(--ease-in-out);
     }
   }
 }
@@ -5236,7 +5319,7 @@ html.motion-off .sketch-flip-page {
       opacity: 0;
     }
     html:not(.motion-off) [data-evidence='drawn'] svg[data-chart] :is(line, path, polyline)[stroke-dasharray] {
-      animation: evidence-in 320ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+      animation: evidence-in 320ms var(--ease-out) 200ms both;
     }
   }
   @keyframes evidence-in {
@@ -5247,20 +5330,19 @@ html.motion-off .sketch-flip-page {
   }
 }
 
-/* P11 FIRST VISIT: the intro lies over the Finder's title block, opens tall, folds away. */
+/* P11 FIRST VISIT: the intro covers the Finder's title block, inside it, then folds away. */
 @layer components {
   .finder-intro {
     position: absolute;
-    inset: 0 0 auto 0;
+    inset: 0;
     z-index: 30;
-    height: min(72dvh, 38rem);
+    overflow: hidden;
     background: var(--field);
     color: var(--on-field);
     pointer-events: none;
-    animation: intro-open 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   .finder-intro.is-folding {
-    animation: intro-fold 320ms cubic-bezier(0.7, 0, 0.84, 0) both;
+    animation: intro-fold 240ms var(--ease-in) both;
   }
   .finder-intro-canvas {
     position: absolute;
@@ -5271,19 +5353,11 @@ html.motion-off .sketch-flip-page {
   .finder-intro-counts {
     position: absolute;
     left: clamp(1rem, 4vw, 2.5rem);
-    top: clamp(1.5rem, 6vw, 4rem);
+    top: clamp(1.25rem, 4vw, 2.5rem);
     display: grid;
     gap: 0.5rem;
     font-size: clamp(0.875rem, 1.6vw, 1.125rem);
     font-variant-numeric: tabular-nums;
-  }
-  @keyframes intro-open {
-    from {
-      clip-path: inset(0 0 70% 0);
-    }
-    to {
-      clip-path: inset(0 0 0 0);
-    }
   }
   @keyframes intro-fold {
     from {

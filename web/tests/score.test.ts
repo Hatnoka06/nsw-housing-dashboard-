@@ -34,7 +34,8 @@ describe('acceptance 1: budget 1,500,000, House, Invest (real data)', () => {
   it('is ranked by the weighted percentile score', () => {
     ranked.forEach((item, i) => {
       expect(item.rank).toBe(i + 1);
-      if (i > 0) expect(item.score).toBeLessThanOrEqual(ranked[i - 1]!.score);
+      // Within the complete rows, and then within the partial ones.
+      if (i > 0 && item.partial === ranked[i - 1]!.partial) expect(item.score).toBeLessThanOrEqual(ranked[i - 1]!.score);
       let total = 0;
       let weight = 0;
       for (const c of ['affordability', 'yield', 'growth'] as const) {
@@ -102,6 +103,27 @@ describe('scoring', () => {
     expect(thin.parts.yield).toBeNull();
     expect(thin.score).toBe(100);
     expect(ranked.find((x) => x.row.id === 'full')!.partial).toBe(false);
+  });
+
+  it('never lets a partial row outrank a complete one, whatever its score', () => {
+    const rows = [
+      row({ id: 'full', price: 900_000 }),
+      row({ id: 'thin', price: 500_000, gain_pa_median: null, n_pairs: 3, rank_eligible_yield: false, prestige: true }),
+    ];
+    const { ranked } = scoreRows(rows, GOAL_WEIGHTS.invest, meta);
+    expect(ranked.map((x) => [x.row.id, x.rank])).toEqual([['full', 1], ['thin', 2]]);
+    expect(ranked[1]!.score).toBeGreaterThan(ranked[0]!.score);
+    for (const dir of ['asc', 'desc'] as const) expect(sortRanked(ranked, 'score', dir, meta).map((x) => x.row.id)).toEqual(['full', 'thin']);
+  });
+
+  it('ranks every complete row before every partial one in the real data', () => {
+    for (const weights of Object.values(GOAL_WEIGHTS)) {
+      const { ranked } = scoreRows(finderLists(applyFilters(suburbs, DEFAULT_FILTERS, meta), null, meta).within, weights, meta);
+      const first = ranked.findIndex((x) => x.partial);
+      expect(first).toBeGreaterThan(0);
+      expect(ranked.slice(first).every((x) => x.partial)).toBe(true);
+      expect(ranked.map((x) => x.rank)).toEqual(ranked.map((_, i) => i + 1));
+    }
   });
 
   it('does not rank a row with none of the weighted measures', () => {

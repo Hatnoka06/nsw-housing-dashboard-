@@ -1,4 +1,5 @@
 import { m } from 'framer-motion';
+import { enter } from '../../lib/motion';
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useData } from '../../hooks/useData';
@@ -121,7 +122,7 @@ export default function RatioCard({ view }: { view: FilteredView }) {
                             {...barStyle(item.row.segment, 'hatch-ratio')}
                             initial={{ scaleX: 0 }}
                             animate={{ scaleX: 1 }}
-                            transition={{ duration: 0.25 }}
+                            transition={enter()}
                             style={{ originX: 0 }}
                           />
                           <text x={column} y={y + row / 2} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--text)">

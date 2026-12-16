@@ -12,7 +12,9 @@ import { useTitle } from '../hooks/useTitle';
 import { SEGMENT_SHORT } from '../lib/constants';
 import { buildWall, tileAt, type WallTile } from '../lib/explore';
 import { formatInt, formatPrice, titleCase } from '../lib/format';
-import { useMotionOK } from '../lib/motion';
+import { canvasDpr, sizeCanvas } from '../lib/canvas';
+import { addFrame } from '../lib/frameLoop';
+import { easeOut, useMotionOK } from '../lib/motion';
 import { useCredits } from '../lib/photos';
 
 /** On-screen size of one grid cell, in CSS pixels, at which each layer appears. */
@@ -21,7 +23,10 @@ const CARD_AT = 150;
 const MAX_CELL = 260;
 /** Cell size a tap or the current suburb flies to: a card with room for its text. */
 const FLY_CELL = 200;
-const IMAGES_PER_FRAME = 8;
+/** Plates and pictures join the page a few per frame, centre first. */
+const TILES_PER_FRAME = 16;
+const IMAGES_PER_FRAME = 4;
+const FLY_MS = 600;
 
 type Cam = { x: number; y: number; cell: number };
 
@@ -55,6 +60,10 @@ export default function Explore() {
   // The camera the DOM layer was last laid out for; React state changes only when it must.
   const [view, setView] = useState<Cam & { w: number; h: number }>({ x: 0, y: 0, cell: 4, w: 0, h: 0 });
   const settle = useRef(0);
+  // Stops a flight to a tile: any new gesture takes over from where the camera is.
+  const land = useRef<(() => void) | null>(null);
+  // Same-coloured tiles together, so a frame changes the fill three times instead of thousands.
+  const inked = useMemo(() => [...wall.tiles].sort((a, b) => String(a.reliability).localeCompare(String(b.reliability))), [wall]);
   const engaged = useRef(false);
   const [hint, setHint] = useState(false);
   const currentSlug = useMemo(() => wall.tiles.find((t) => t.id === current || current?.startsWith(`${t.slug}-`))?.slug ?? null, [wall, current]);
@@ -73,7 +82,7 @@ export default function Explore() {
     const ctx = c.getContext('2d');
     if (!ctx) return;
     const { w, h } = size.current;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = canvasDpr();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     const { x, y, cell } = cam.current;
@@ -85,10 +94,12 @@ export default function Explore() {
     const c1 = Math.ceil((x + w) / cell) + 1;
     const r1 = Math.ceil((y + h) / cell) + 1;
     let loud: WallTile | null = null;
-    for (const t of wall.tiles) {
+    let fill = '';
+    for (const t of inked) {
       if (t.col < c0 || t.col > c1 || t.row < r0 || t.row > r1) continue;
       if (t.slug === currentSlug) loud = t;
-      ctx.fillStyle = t.reliability === 'High' ? colours.high : t.reliability === 'Medium' ? colours.medium : colours.low;
+      const want = t.reliability === 'High' ? colours.high : t.reliability === 'Medium' ? colours.medium : colours.low;
+      if (want !== fill) ctx.fillStyle = fill = want;
       ctx.fillRect(t.col * cell - x + gap / 2, t.row * cell - y + gap / 2, cell - gap, cell - gap);
     }
     if (loud) {
@@ -111,16 +122,18 @@ export default function Explore() {
       l.style.visibility = zooming ? 'hidden' : '';
       if (!zooming) l.style.transform = `translate3d(${v.x - x}px, ${v.y - y}px, 0)`;
     }
-  }, [wall, currentSlug]);
+  }, [inked, currentSlug]);
 
   const viewRef = useRef(view);
   viewRef.current = view;
 
   const schedule = useCallback(() => {
+    if (layer.current) layer.current.style.willChange = 'transform';
     if (!frame.current) frame.current = requestAnimationFrame(draw);
     window.clearTimeout(settle.current);
     settle.current = window.setTimeout(() => {
       const { w, h } = size.current;
+      if (layer.current) layer.current.style.willChange = '';
       setView({ ...cam.current, w, h });
     }, 120);
   }, [draw]);
@@ -154,6 +167,7 @@ export default function Explore() {
   const flyTo = useCallback(
     (t: WallTile, cell = FLY_CELL) => {
       const { w, h } = size.current;
+      land.current?.();
       const from = { ...cam.current };
       const to = { cell, x: (t.col + 0.5) * cell - w / 2, y: (t.row + 0.5) * cell - h / 2 };
       if (!motion) {
@@ -162,10 +176,9 @@ export default function Explore() {
         schedule();
         return;
       }
-      const start = performance.now();
-      const step = (now: number) => {
-        const p = Math.min(1, (now - start) / 650);
-        const e = 1 - Math.pow(1 - p, 3);
+      land.current = addFrame((elapsed) => {
+        const p = Math.min(1, elapsed / FLY_MS);
+        const e = easeOut(p);
         // Zoom in log space so the move feels even; the point under the target stays centred.
         const cellNow = from.cell * Math.pow(to.cell / from.cell, e);
         const cx = ((from.x + w / 2) / from.cell) * (1 - e) + (t.col + 0.5) * e;
@@ -173,10 +186,9 @@ export default function Explore() {
         cam.current = { cell: cellNow, x: cx * cellNow - w / 2, y: cy * cellNow - h / 2 };
         clamp();
         draw();
-        if (p < 1) requestAnimationFrame(step);
-        else schedule();
-      };
-      requestAnimationFrame(step);
+        if (p >= 1) schedule();
+        return p < 1;
+      }, box.current);
     },
     [motion, clamp, schedule, draw],
   );
@@ -192,9 +204,7 @@ export default function Explore() {
       const h = el.clientHeight;
       if (!w || !h) return;
       size.current = { w, h };
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      c.width = Math.round(w * dpr);
-      c.height = Math.round(h * dpr);
+      sizeCanvas(c, w, h, canvasDpr());
       if (first) {
         first = false;
         fit();
@@ -212,7 +222,12 @@ export default function Explore() {
       setView(next);
     });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      land.current?.();
+      cancelAnimationFrame(frame.current);
+      window.clearTimeout(settle.current);
+    };
     // Only on mount: later camera moves are the user's.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wall]);
@@ -240,6 +255,7 @@ export default function Explore() {
         return;
       }
       e.preventDefault();
+      land.current?.();
       const r = el.getBoundingClientRect();
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
       if (!e.ctrlKey && Math.abs(e.deltaX) > Math.abs(dy)) {
@@ -260,6 +276,7 @@ export default function Explore() {
   const onPointerDown = (e: React.PointerEvent) => {
     engaged.current = true;
     setHint(false);
+    land.current?.();
     if ((e.target as Element).closest('a')) return;
     box.current?.setPointerCapture(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -313,6 +330,7 @@ export default function Explore() {
     const step = Math.round(Math.min(w, h) * 0.2);
     const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
     const m = moves[e.key];
+    land.current?.();
     if (m) {
       cam.current.x += m[0];
       cam.current.y += m[1];
@@ -345,21 +363,26 @@ export default function Explore() {
 
   // Images mount a few per frame, never all at once: decoding a screenful of photos and plates in
   // one frame is the wall's worst jank on WebKit.
-  const [loaded, setLoaded] = useState(0);
+  const [tick, setTick] = useState(0);
+  const seen = useRef(new Set<string>());
   useEffect(() => {
-    setLoaded(0);
+    // Plates already on screen keep their picture; only new ones queue.
+    const now = new Set(visible.map((t) => t.slug));
+    seen.current = new Set([...seen.current].filter((s) => now.has(s)));
+    setTick(0);
     if (!visible.length) return;
-    let n = 0;
-    let raf = 0;
-    const step = () => {
-      n = Math.min(visible.length, n + IMAGES_PER_FRAME);
-      setLoaded(n);
-      if (n < visible.length) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
+    return addFrame(() => {
+      setTick((n) => n + 1);
+      let added = 0;
+      for (const t of visible) {
+        if (seen.current.has(t.slug)) continue;
+        seen.current.add(t.slug);
+        if (++added >= IMAGES_PER_FRAME) return true;
+      }
+      return false;
+    });
   }, [visible]);
-  const withImage = useMemo(() => new Set(visible.slice(0, loaded).map((t) => t.slug)), [visible, loaded]);
+  const mounted = (tick + 1) * TILES_PER_FRAME;
 
   useEffect(() => {
     // The layer was just laid out for this camera: reset its transform to match.
@@ -421,7 +444,7 @@ export default function Explore() {
       >
         <canvas ref={canvas} className="explore-canvas" aria-hidden="true" />
         <div ref={layer} className="explore-layer">
-          {visible.map((t) => (
+          {visible.slice(0, mounted).map((t) => (
             <WallCard
               key={t.slug}
               tile={t}
@@ -429,7 +452,7 @@ export default function Explore() {
               cards={level === 'cards'}
               current={t.slug === currentSlug}
               photo={Boolean(credits?.[t.slug])}
-              image={withImage.has(t.slug)}
+              image={seen.current.has(t.slug)}
               minN={meta.thresholds.min_n}
               navigate={navigate}
             />

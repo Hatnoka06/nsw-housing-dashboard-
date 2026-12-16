@@ -13,6 +13,7 @@ import { defaultsFor } from '../lib/rvbParams';
 import { RowBadges } from '../components/Flags';
 import { NearbyCard } from '../components/NearbyCard';
 import { PostcodeNote, ShareWarning } from '../components/PostcodeNote';
+import { CompareIcon, RentBuyIcon } from '../components/icons';
 import { ShortlistButton } from '../components/ShortlistButton';
 import { RangeBar } from '../components/RangeBar';
 import { gainLabel } from '../components/ResultsTable';
@@ -331,15 +332,17 @@ export default function SuburbDetail() {
               ))}
             </nav>
           )}
+          {/* The one primary action of this screen; everything beside it is a hairline. */}
+          <ShortlistButton primary id={row.id} name={name} />
           <button type="button" className="btn" aria-pressed={selected} disabled={!selected && compare.full}
             onClick={(e) => {
               if (!selected) stamp(e.currentTarget, titleCase(row.suburb), 'compare');
               compare.toggle(row.id);
             }}
           >
+            <CompareIcon size={18} active={selected} />
             {selected ? 'Added to compare' : compare.full ? `Compare is full (${MAX_COMPARE})` : 'Add to compare'}
           </button>
-          <ShortlistButton id={row.id} name={name} />
           <a className="btn btn-ghost" href={portalSearchUrl(row, meta)} target="_blank" rel="noopener noreferrer">
             See homes for sale in this suburb <ExternalLink size={15} aria-hidden="true" />
           </a>
@@ -482,7 +485,7 @@ export default function SuburbDetail() {
       </Chapter>
 
       <Chapter id="fingerprint" mark="Chapter 2" title="In NSW" note={`The peg is ${name}; the shaded band is ${row.lga}'s middle half; the faint ticks are every comparable suburb.`}>
-        <LazyMount height={300}>
+        <LazyMount height={[600, 439]}>
           <FingerprintCard row={row} />
         </LazyMount>
       </Chapter>
@@ -494,7 +497,7 @@ export default function SuburbDetail() {
       )}
 
       <Chapter id="neighbours" mark={`Chapter ${siblings.length > 1 ? 4 : 3}`} title="Nearby suburbs" note="Straight-line distance between suburb points, not travel time.">
-        <LazyMount height={300}>
+        <LazyMount height={[540, 431]}>
           <NeighboursCard row={row} />
         </LazyMount>
         {hasLocations && (
@@ -509,7 +512,7 @@ export default function SuburbDetail() {
       </Chapter>
 
       <Chapter id="costs" mark="Costs" title="The first year" field note="Illustrative: the calculator's placeholder rates, before any change in the home's value.">
-        <LazyMount height={300}>
+        <LazyMount height={[560, 484]}>
           <WaterfallCard inputs={defaultsFor(row, meta).inputs} id={`wf-${row.id}`} />
         </LazyMount>
 
@@ -522,7 +525,8 @@ export default function SuburbDetail() {
               : 'This suburb lacks a reliable price or rent, so the calculator uses a placeholder for what is missing.'}
           </p>
         </div>
-        <Link to={`/rent-vs-buy?suburb=${encodeURIComponent(row.id)}`} className="btn btn-primary">
+        <Link to={`/rent-vs-buy?suburb=${encodeURIComponent(row.id)}`} className="btn">
+          <RentBuyIcon size={18} />
           Open rent vs buy
         </Link>
       </section>

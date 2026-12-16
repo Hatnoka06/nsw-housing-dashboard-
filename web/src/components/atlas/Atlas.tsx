@@ -1,6 +1,6 @@
 // THE ATLAS (Addendum 1 §1): every suburb row as one dot on the harbour field, drawn on canvas
 // (DPR capped at 2, typed arrays; the loop sleeps when idle and while offscreen). Layouts morph
-// with a stagger by distance from the centre (≤1100ms; shorter on low-power devices; instant when
+// with a stagger by distance from the centre (≤900ms; shorter on low-power devices; instant when
 // motion is off). Missing figures glide into a labelled "Not enough data" tray, never to 0.
 // Filtered-out dots dim and shrink. Hover or touch-drag shows the survey crosshair snapped to the
 // nearest dot with a mono readout (name, value, n); click or tap opens the suburb; arrow keys move
@@ -9,7 +9,9 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router';
 import { useWidth } from '../../hooks/useSize';
 import { usePhone } from '../../hooks/useMedia';
-import { atlasLayout, LAYOUT_LABEL, type AtlasLayout, type Layout } from '../../lib/atlas';
+import { atlasLayout, LAYOUT_LABEL, LAYOUTS, type AtlasLayout, type Layout } from '../../lib/atlas';
+import { canvasDpr, sizeCanvas } from '../../lib/canvas';
+import { addFrame } from '../../lib/frameLoop';
 import { isLowPower } from '../../lib/lowPower';
 import { easeOut, useMotionOK } from '../../lib/motion';
 import { rowName } from '../../lib/insights';
@@ -31,7 +33,55 @@ interface Props {
   aspect?: number;
 }
 
+/** Side of one dot's cell in the sprite, in CSS pixels. */
+const CELL = 6;
+
 type Box = { x: number; y: number; w: number; h: number };
+
+interface Art {
+  key: string;
+  /** The axes and labels, as pixels: every frame starts as a copy of them. */
+  axes: Uint8ClampedArray;
+  out: ImageData;
+  /** The inked pixels of the six dot shapes, one after another: where (from the cell's corner) and how much (0 to 1). */
+  at: Int32Array;
+  cover: Float32Array;
+  /** Where each shape starts in those lists; the seventh entry is the end. */
+  from: Uint32Array;
+  cell: number;
+  ink: readonly [number, number, number];
+  text: string;
+  loud: string;
+}
+
+/** Blends every dot into the frame's pixels: one upload per frame instead of 3,000 drawing calls. */
+function blend(a: Art, order: Uint16Array, kind: Uint8Array, alphaOf: (j: number, i: number) => number, cx: Float32Array, cy: Float32Array, dpr: number): void {
+  const { out, at, cover, from, cell, ink } = a;
+  const { data, width, height } = out;
+  data.set(a.axes);
+  const [r, g, b] = ink;
+  const n = Math.min(order.length, cx.length);
+  for (let j = 0; j < n; j++) {
+    const i = order[j]!;
+    const alpha = alphaOf(j, i);
+    const x0 = Math.round(cx[i]! * dpr - cell / 2);
+    const y0 = Math.round(cy[i]! * dpr - cell / 2);
+    if (x0 < 0 || y0 < 0 || x0 + cell > width || y0 + cell > height) continue;
+    const p0 = (y0 * width + x0) * 4;
+    const end = from[kind[i]! + 1]!;
+    for (let k = from[kind[i]!]!; k < end; k++) {
+      const p = p0 + at[k]!;
+      const sa = cover[k]! * alpha;
+      const da = data[p + 3]! / 255;
+      const oa = sa + da * (1 - sa);
+      const t = sa / oa;
+      data[p] = data[p]! + (r - data[p]!) * t;
+      data[p + 1] = data[p + 1]! + (g - data[p + 1]!) * t;
+      data[p + 2] = data[p + 2]! + (b - data[p + 2]!) * t;
+      data[p + 3] = oa * 255;
+    }
+  }
+}
 
 function frame(width: number, height: number, l: AtlasLayout, phone: boolean) {
   const trayH = l.trayCount > 0 ? (phone ? 44 : 52) : 0;
@@ -88,12 +138,57 @@ export function Atlas({ rows, meta, layout, lit, currentId, aspect = 0.72 }: Pro
     [layouts, rows, meta],
   );
   const current = get(layout);
+  // Work out the other layouts one at a time while the browser is idle, so the first morph to each
+  // does not stall on it.
+  useEffect(() => {
+    const todo = LAYOUTS.filter((k) => !layouts.has(k));
+    let id = 0;
+    const later: (f: () => void) => number = 'requestIdleCallback' in window ? (f) => window.requestIdleCallback(f, { timeout: 2000 }) : (f) => setTimeout(f, 200) as unknown as number;
+    const next = () => {
+      const k = todo.shift();
+      if (!k) return;
+      get(k);
+      id = later(next);
+    };
+    id = later(next);
+    return () => ('cancelIdleCallback' in window ? window.cancelIdleCallback(id) : clearTimeout(id));
+  }, [get, layouts]);
   const [hover, setHover] = useState<number | null>(null);
   const [list, setList] = useState(false);
   const [live, setLive] = useState('');
 
   // Positions: start, target, now, and a per-dot delay.
-  const st = useRef({ sx: new Float32Array(0), sy: new Float32Array(0), tx: new Float32Array(0), ty: new Float32Array(0), cx: new Float32Array(0), cy: new Float32Array(0), delay: new Float32Array(0), t0: 0, dur: 0, raf: 0, visible: true, ready: false });
+  const st = useRef({ sx: new Float32Array(0), sy: new Float32Array(0), tx: new Float32Array(0), ty: new Float32Array(0), cx: new Float32Array(0), cy: new Float32Array(0), delay: new Float32Array(0), ready: false });
+  // What each dot looks like, worked out once per filter change instead of once per dot per frame:
+  // the drawing order (dimmed first), and 0 to 2 for house, rural house and unit, plus 3 when dimmed.
+  const look = useMemo(() => {
+    const order = new Uint16Array(rows.length);
+    const kind = new Uint8Array(rows.length);
+    let dim = 0;
+    let top = rows.length;
+    rows.forEach((r, i) => {
+      const base = r.segment === 'unit' ? 2 : r.segment === 'rural_house' ? 1 : 0;
+      const on = lit.has(r.id);
+      kind[i] = on ? base : base + 3;
+      if (on) order[--top] = i;
+      else order[dim++] = i;
+    });
+    return { order, kind, dim };
+  }, [rows, lit]);
+  // Painted once and reused: the axes and labels, the six dot shapes, and the theme's colours.
+  const art = useRef<Art | null>(null);
+  const [theme, setTheme] = useState(0);
+  useEffect(() => {
+    const mo = new MutationObserver(() => setTheme((t) => t + 1));
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    // The labels are set in a web font: repaint them once it has arrived.
+    let live = true;
+    void document.fonts?.ready.then(() => live && setTheme((t) => t + 1));
+    return () => {
+      live = false;
+      mo.disconnect();
+    };
+  }, []);
   const currentIndex = useMemo(() => rows.findIndex((r) => r.id === currentId), [rows, currentId]);
 
   const targets = useCallback(() => {
@@ -116,22 +211,54 @@ export function Atlas({ rows, meta, layout, lit, currentId, aspect = 0.72 }: Pro
     return { tx, ty };
   }, [width, height, current, phone, rows.length]);
 
-  const draw = useCallback(() => {
-    const c = canvas.current;
-    if (!c || width === 0) return;
-    const s = st.current;
-    const ctx = c.getContext('2d');
-    if (!ctx) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (c.width !== Math.round(width * dpr) || c.height !== Math.round(height * dpr)) {
-      c.width = Math.round(width * dpr);
-      c.height = Math.round(height * dpr);
-    }
-    const css = getComputedStyle(c);
+  /** The still parts of the picture, painted again only when the layout, size or theme changes. */
+  const prepare = useCallback(() => {
+    const dpr = canvasDpr();
+    const key = `${layout}|${width}|${height}|${dpr}|${phone}|${theme}|${current.trayCount}`;
+    if (art.current?.key === key) return art.current;
+    const css = getComputedStyle(canvas.current!);
     const ink = css.getPropertyValue('--atlas-dot').trim() || '#8fb8b4';
     const muted = css.getPropertyValue('--on-field-muted').trim() || '#9bb';
     const text = css.getPropertyValue('--on-field').trim() || '#eef';
     const loud = css.getPropertyValue('--loud').trim() || '#ff6a2b';
+    const axes = document.createElement('canvas');
+    // The six dot shapes, drawn once by the browser and read back as coverage.
+    const dots = document.createElement('canvas');
+    const cell = Math.ceil(CELL * dpr);
+    dots.width = cell * 6;
+    dots.height = cell;
+    const d = dots.getContext('2d', { willReadFrequently: true })!;
+    d.fillStyle = ink;
+    d.strokeStyle = ink;
+    d.lineWidth = dpr;
+    const r = (phone ? 1.6 : 2.1) * dpr;
+    for (let k = 0; k < 6; k++) {
+      const rr = (k >= 3 ? r * 0.7 : r) * (k % 3 === 1 ? 0.8 : 1);
+      d.beginPath();
+      d.arc(k * cell + cell / 2, cell / 2, rr, 0, Math.PI * 2);
+      if (k % 3 === 2) d.stroke();
+      else d.fill();
+    }
+    const px = d.getImageData(0, 0, cell * 6, cell).data;
+    const inked: number[] = [];
+    const covers: number[] = [];
+    const from = new Uint32Array(7);
+    const stride = Math.round(width * dpr);
+    let solid = 0;
+    for (let k = 0; k < 6; k++) {
+      from[k] = inked.length;
+      for (let v = 0; v < cell; v++)
+        for (let u = 0; u < cell; u++) {
+          const p = (v * cell * 6 + k * cell + u) * 4;
+          if (px[p + 3]! > px[solid + 3]!) solid = p;
+          if (px[p + 3] === 0) continue;
+          inked.push((v * stride + u) * 4);
+          covers.push(px[p + 3]! / 255);
+        }
+    }
+    from[6] = inked.length;
+    sizeCanvas(axes, width, height, dpr);
+    const ctx = axes.getContext('2d', { willReadFrequently: true })!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
     const { plot, tray, trayH } = frame(width, height, current, phone);
@@ -184,32 +311,36 @@ export function Atlas({ rows, meta, layout, lit, currentId, aspect = 0.72 }: Pro
       ctx.fillText(`Not enough data · ${current.trayCount.toLocaleString('en-AU')}`, tray.x, tray.y - 16);
     }
 
-    // Dots: dimmed first, then lit, then the current suburb.
-    const r = phone ? 1.6 : 2.1;
-    const n = rows.length;
-    for (const pass of [0, 1]) {
-      for (let i = 0; i < n; i++) {
-        const isLit = lit.has(rows[i]!.id);
-        if ((pass === 1) !== isLit) continue;
-        const x = s.cx[i]!;
-        const y = s.cy[i]!;
-        const rr = isLit ? r : r * 0.7;
-        ctx.globalAlpha = isLit ? (current.tray[i] ? 0.5 : 0.95) : 0.22;
-        const seg = rows[i]!.segment;
-        if (seg === 'unit') {
-          ctx.strokeStyle = ink;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(x, y, rr, 0, Math.PI * 2);
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = ink;
-          ctx.beginPath();
-          ctx.arc(x, y, seg === 'rural_house' ? rr * 0.8 : rr, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    }
+    const still = ctx.getImageData(0, 0, axes.width, axes.height);
+    return (art.current = {
+      key,
+      axes: still.data,
+      out: ctx.createImageData(axes.width, axes.height),
+      at: Int32Array.from(inked),
+      cover: Float32Array.from(covers),
+      from,
+      cell,
+      ink: [px[solid]!, px[solid + 1]!, px[solid + 2]!],
+      text,
+      loud,
+    });
+  }, [layout, width, height, current, phone, theme]);
+
+  const draw = useCallback(() => {
+    const c = canvas.current;
+    if (!c || width === 0) return;
+    const s = st.current;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    const dpr = canvasDpr();
+    sizeCanvas(c, width, height, dpr);
+    const a = prepare();
+    const { text, loud } = a;
+    // Dimmed first, then lit, then the current suburb on top.
+    const { order, kind, dim } = look;
+    blend(a, order, kind, (j, i) => (j < dim ? 0.22 : current.tray[i] ? 0.5 : 0.95), s.cx, s.cy, dpr);
+    ctx.putImageData(a.out, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1;
     if (currentIndex >= 0) {
       const x = s.cx[currentIndex]!;
@@ -239,7 +370,9 @@ export function Atlas({ rows, meta, layout, lit, currentId, aspect = 0.72 }: Pro
       ctx.arc(x, y, 6, 0, Math.PI * 2);
       ctx.stroke();
     }
-  }, [width, height, current, phone, rows, lit, currentIndex, hover]);
+  }, [width, height, current, prepare, look, currentIndex, hover]);
+  const paint = useRef(draw);
+  paint.current = draw;
 
   // Morph to the new targets when the layout or size changes.
   useEffect(() => {
@@ -248,53 +381,44 @@ export function Atlas({ rows, meta, layout, lit, currentId, aspect = 0.72 }: Pro
     const { tx, ty } = targets();
     const n = rows.length;
     const first = !s.ready || s.cx.length !== n;
-    s.sx = first ? tx.slice() : s.cx.slice();
-    s.sy = first ? ty.slice() : s.cy.slice();
+    if (first) {
+      s.sx = tx.slice();
+      s.sy = ty.slice();
+      s.cx = tx.slice();
+      s.cy = ty.slice();
+      s.delay = new Float32Array(n);
+    } else {
+      // From wherever each dot is now, so a new layout can interrupt a morph.
+      s.sx.set(s.cx);
+      s.sy.set(s.cy);
+    }
     s.tx = tx;
     s.ty = ty;
-    s.cx = first ? tx.slice() : s.cx;
-    s.cy = first ? ty.slice() : s.cy;
     s.ready = true;
+    if (first || !motion) {
+      s.cx.set(tx);
+      s.cy.set(ty);
+      paint.current();
+      return;
+    }
     const low = isLowPower();
-    const maxDelay = low ? 200 : 500;
+    const maxDelay = low ? 150 : 300;
     const dur = low ? 400 : 600;
-    s.delay = new Float32Array(n);
     // Stagger by distance of the destination from the centre: the shape opens outwards.
     const ccx = width / 2;
     const ccy = height / 2;
     const far = Math.hypot(ccx, ccy) || 1;
     for (let i = 0; i < n; i++) s.delay[i] = (Math.hypot(tx[i]! - ccx, ty[i]! - ccy) / far) * maxDelay;
-    s.dur = dur;
-    s.t0 = performance.now();
-    cancelAnimationFrame(s.raf);
-    if (first || !motion || !s.visible) {
-      s.cx = tx.slice();
-      s.cy = ty.slice();
-      draw();
-      return;
-    }
-    const tick = (now: number) => {
-      let busy = false;
+    return addFrame((elapsed) => {
       for (let i = 0; i < n; i++) {
-        const p = Math.min(1, Math.max(0, (now - s.t0 - s.delay[i]!) / s.dur));
-        if (p < 1) busy = true;
-        const k = easeOut(p);
+        const k = easeOut(Math.min(1, Math.max(0, (elapsed - s.delay[i]!) / dur)));
         s.cx[i] = s.sx[i]! + (s.tx[i]! - s.sx[i]!) * k;
         s.cy[i] = s.sy[i]! + (s.ty[i]! - s.sy[i]!) * k;
       }
-      draw();
-      if (busy && s.visible) s.raf = requestAnimationFrame(tick);
-      else if (!busy) return;
-      else {
-        // Scrolled away mid-morph: finish at once and sleep.
-        s.cx = s.tx.slice();
-        s.cy = s.ty.slice();
-        draw();
-      }
-    };
-    s.raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(s.raf);
-    // draw is read fresh each frame through the ref-free closure; targets covers layout and size.
+      paint.current();
+      return elapsed < maxDelay + dur;
+    }, canvas.current);
+    // Everything that moves a dot is in targets; the painting is read fresh through the ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targets, motion]);
 
@@ -302,17 +426,6 @@ export function Atlas({ rows, meta, layout, lit, currentId, aspect = 0.72 }: Pro
   useEffect(() => {
     draw();
   }, [draw]);
-
-  // Sleep offscreen.
-  useEffect(() => {
-    const c = canvas.current;
-    if (!c) return;
-    const io = new IntersectionObserver(([e]) => {
-      st.current.visible = !!e?.isIntersecting;
-    });
-    io.observe(c);
-    return () => io.disconnect();
-  }, []);
 
   const nearest = (px: number, py: number, maxD = 28): number | null => {
     const s = st.current;

@@ -1,6 +1,7 @@
 // Real suburb photographs for the sketchbook (Addendum 1 §B). Run locally; results are committed.
 //
 //   node scripts/fetch-photos.mjs [--limit N] [--budget-mb 58]
+//   node scripts/fetch-photos.mjs --authors only      cleans the authors in credits.json, no network
 //
 // 1. One Wikidata query for every NSW place with an image (P18) and coordinates (cached).
 // 2. Match each suburb by name, then by distance to our centroid (≤ 5 km) or postcode.
@@ -14,6 +15,7 @@ import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { cleanAuthor } from './photo-author.mjs';
 
 const UA = 'LotlineBuild/1.0 (static site build script; photos with licence and credit)';
 const root = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
@@ -33,6 +35,20 @@ const PER_SUBURB = 160 * 1024;
 const VERSION = 2;
 // Checked by eye on a contact sheet: people are the focal subject.
 const REJECT = new Set(['edmondson-park-2174', 'lane-cove-2066']);
+
+if (args.authors) {
+  const file = `${OUT}/credits.json`;
+  const credits = JSON.parse(await readFile(file, 'utf8'));
+  let n = 0;
+  for (const c of Object.values(credits)) {
+    const author = cleanAuthor(c.author);
+    if (author !== c.author) n++;
+    c.author = author;
+  }
+  await writeFile(file, JSON.stringify(credits, null, 1) + '\n');
+  console.log(`${n} authors cleaned`);
+  process.exit(0);
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -166,7 +182,7 @@ async function main() {
         height: ii.height,
         licence: v('LicenseShortName'),
         licenceUrl: v('LicenseUrl'),
-        artist: v('Artist').replace(/<[^>]+>/g, '').replace(/\(talk[^)]*\)/gi, '').replace(/\s+/g, ' ').trim(),
+        artist: v('Artist').trim() && cleanAuthor(v('Artist')),
         credit: v('Credit').replace(/<[^>]+>/g, '').trim(),
         description: v('ImageDescription').replace(/<[^>]+>/g, ' ').slice(0, 400),
         categories: (p.categories ?? []).map((c) => c.title.replace(/^Category:/, '')),
@@ -200,6 +216,8 @@ async function main() {
       await rm(`${OUT}/${slug}`, { recursive: true, force: true });
     }
   }
+  // Entries from an earlier run get the current cleaning too.
+  for (const c of Object.values(credits)) c.author = cleanAuthor(c.author);
   const save = async () => {
     const sorted = Object.fromEntries(Object.entries(credits).sort(([a], [b]) => a.localeCompare(b)));
     await writeFile(`${OUT}/credits.json`, JSON.stringify(sorted, null, 1) + '\n');
@@ -255,7 +273,7 @@ async function main() {
         postcode: m.postcode,
         lga: m.lga,
         title: m.file,
-        author: (m.c.artist || m.c.credit || 'Unknown author').replace(/\(talk[^)]*\)/gi, '').replace(/\s+/g, ' ').trim(),
+        author: cleanAuthor(m.c.artist || m.c.credit),
         licence: m.c.licence,
         licenceUrl: m.c.licenceUrl || null,
         source: m.c.page,

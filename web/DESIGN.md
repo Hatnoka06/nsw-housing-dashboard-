@@ -80,9 +80,17 @@ as ruled cells. Phone: two rows (title, then a horizontally scrolling strip of c
 reading column 24/32.
 
 ## Motion (src/lib/motion.ts)
-120/200/320/600ms; ease-out cubic-bezier(.16,1,.3,1); spring 420/34, no bounce; exits faster. `useMotionOK()` = reduced motion +
-"Motion off" setting. Signature moments: Atlas morph, odometer, shared-element title block, plotter theme switch, stamp, map survey,
-live charts, evidence rules drawing in. Banned: parallax, scroll-jacking, cursor trails, particles, stagger on every section.
+Full list with timings and measured cost: `docs/motion-inventory.md`.
+- **Tokens.** 120/200/320/600 ms. Entrances `--ease-out`, exits `--ease-in` and shorter, changes of state `--ease-in-out`. Linear only
+  where scroll drives it. The spring (420/34, no bounce) is only for things you can hold: the sheet, the nav marker.
+- **What may move.** transform, opacity, clip-path, dash offset; filter sparingly. Never a size, a position or a shadow.
+- **Off.** `useMotionOK()` = reduced motion + the "Motion off" setting: every change is then instant.
+- **Scroll.** `useScrollScene()` (GSAP, loaded on demand, never by the Finder). Read positions in `onLayout`, never while scrolling.
+- **Canvas.** `addFrame()`: one shared loop that stops when idle, off screen or in a hidden tab. Pixel ratio at most 2.
+- **Pages.** `usePageTurn()` starts view transitions (220 ms). A lazy chart's `height` is its real height, `[phone, wider]`.
+- **Press.** Every control answers a touch at once; hover effects only where there is a mouse.
+- **Banned.** Parallax on content, scroll-jacking, smooth-scroll libraries, cursor trails, particles, stagger on every section,
+  background images on phone and tablet page surfaces (Safari repaints them at every scroll step).
 
 ## Devices
 Tiers: Phone <640 · Tablet 640–1199 · Desktop ≥1200 · Wide ≥1600. Container queries inside components.

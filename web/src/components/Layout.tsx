@@ -158,7 +158,7 @@ function Sidebar({ meta, to }: { meta: Meta | null; to: (path: string) => object
               <ul className="grid">
                 {group.items.map((item) => (
                   <li key={item.path}>
-                    <NavLink to={to(item.path)} end={item.path === '/'} title={item.label} className="nav-item" viewTransition>
+                    <NavLink to={to(item.path)} end={item.path === '/'} title={item.label} className="nav-item">
                       {({ isActive }) => (
                         <>
                           {isActive && <m.span layoutId="nav-bar" className="nav-bar" transition={SPRING} />}
@@ -333,7 +333,6 @@ export function Layout({
 }) {
   const { pathname } = useLocation();
   const to = useNavTargets();
-  const first = useRef(true);
   const [palette, setPalette] = useState(false);
   const [help, setHelp] = useState(false);
   const byId = useMemo(() => new Map((suburbs ?? []).map((s) => [s.id, s])), [suburbs]);
@@ -342,10 +341,8 @@ export function Layout({
   const openHelp = useCallback(() => setHelp(true), []);
   useShortcuts(openPalette, openHelp, suburbs);
 
-  // A new page starts at the top. Query string changes keep the scroll position.
+  // Scrolling to the top, or back to where the reader was, belongs to the page turn (lib/pageTurn).
   useEffect(() => {
-    if (first.current) first.current = false;
-    else window.scrollTo(0, 0);
     setPalette(false);
   }, [pathname]);
 

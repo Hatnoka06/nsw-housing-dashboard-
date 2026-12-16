@@ -476,18 +476,21 @@ export interface TopList {
   takeaway: string;
 }
 
+/** After a score that misses a part, so it is never read as a complete one. */
+const PARTIAL_MARK = ' partial';
+
 export function topLists(view: FilteredView, filters: Filters, meta: Meta): TopList[] {
   const rows = view.rows.filter((r) => !isLowSample(r));
   const build = (
     key: TopList['key'],
     title: string,
-    entries: { row: Suburb; value: number; n: number }[],
+    entries: { row: Suburb; value: number; n: number; partial?: boolean }[],
     show: (v: number) => string,
     say: (name: string, value: string, n: number) => string,
   ): TopList => {
-    const top = entries.sort((a, b) => b.value - a.value || a.row.id.localeCompare(b.row.id)).slice(0, LIST);
+    const top = entries.sort((a, b) => Number(a.partial ?? false) - Number(b.partial ?? false) || b.value - a.value || a.row.id.localeCompare(b.row.id)).slice(0, LIST);
     const max = Math.max(...top.map((e) => Math.abs(e.value)), 1e-9);
-    const items = top.map((e) => ({ ...e, text: show(e.value), size: Math.max(0, e.value) / max }));
+    const items = top.map((e) => ({ ...e, text: show(e.value) + (e.partial ? PARTIAL_MARK : ''), size: Math.max(0, e.value) / max }));
     const lead = items[0];
     return {
       key,
@@ -510,20 +513,22 @@ export function topLists(view: FilteredView, filters: Filters, meta: Meta): TopL
     return [{ row, value: budget === null ? -price : budget - price, n: priceN(row)! }];
   });
   const scored: ScoredRow[] = scoreRows(rows, activeWeights(filters), meta).ranked;
-  // The score maths is unchanged; the sentence says when the top is a tie, and when the leaders are
-  // missing a part of the score (their score is the weighted mean of the parts they have).
-  const topScore = scored.length ? Math.round(Math.max(...scored.map((s) => s.score))) : null;
-  const leaders = topScore === null ? [] : scored.filter((s) => Math.round(s.score) === topScore);
-  const partialLeaders = leaders.filter((s) => s.partial).length;
+  // Complete rows come first, so the sentence is about them; it says when the top is a tie, and how many
+  // rows with a missing part follow. Only when no row is complete does a partial one lead.
+  const complete = scored.filter((s) => !s.partial);
+  const partial = scored.length - complete.length;
+  const field = complete.length ? complete : scored;
+  const topScore = field.length ? Math.round(field[0]!.score) : null;
+  const leaders = field.filter((s) => Math.round(s.score) === topScore).length;
   const scoreSay = (a: string, v: string, n: number) => {
-    const partNote =
-      partialLeaders === 0
-        ? ''
-        : partialLeaders === leaders.length
-          ? ` ${leaders.length === 1 ? 'It is' : 'All are'} missing a part of the score (Partial data), so ${leaders.length === 1 ? 'its score uses' : 'theirs use'} only the parts with data.`
-          : ` ${formatInt(partialLeaders)} of them ${partialLeaders === 1 ? 'is' : 'are'} missing a part of the score (Partial data).`;
-    if (leaders.length > 1) return `${formatInt(leaders.length)} suburbs tie for the top combined score, ${v} out of 100, including ${a}.${partNote}`;
-    return `${a} ranks first on the combined Finder score, ${v} out of 100 (price n=${n}).${partNote}`;
+    const partNote = !partial
+      ? ''
+      : complete.length
+        ? ` ${formatInt(partial)} more ${partial === 1 ? 'suburb misses' : 'suburbs miss'} a part of the score (Partial data) and ${partial === 1 ? 'is' : 'are'} listed after the complete ones.`
+        : ' Every suburb here misses a part of the score (Partial data), so the scores use only the parts with data.';
+    const score = v.replace(PARTIAL_MARK, '');
+    if (leaders > 1) return `${formatInt(leaders)} suburbs tie for the top combined score, ${score} out of 100, including ${a}.${partNote}`;
+    return `${a} ranks first on the combined Finder score, ${score} out of 100 (price n=${n}).${partNote}`;
   };
   return [
     build('yield', 'Highest gross yield (before costs)', from(readYield, (r) => yieldStat(r, meta).n!), (v) => formatPct(v), (a, v, n) => `${a} has the highest gross yield before costs, ${v} (n=${n}).`),
@@ -538,7 +543,7 @@ export function topLists(view: FilteredView, filters: Filters, meta: Meta): TopL
     build(
       'score',
       'Highest combined score',
-      scored.map((s) => ({ row: s.row, value: s.score, n: priceN(s.row)! })),
+      scored.map((s) => ({ row: s.row, value: s.score, n: priceN(s.row)!, partial: s.partial })),
       (v) => String(Math.round(v)),
       scoreSay,
     ),

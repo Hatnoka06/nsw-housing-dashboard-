@@ -7,6 +7,7 @@
 import { scaleLinear } from 'd3-scale';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { formatAud } from '../../lib/format';
+import { addFrame } from '../../lib/frameLoop';
 import { easeOut, MS, useMotionOK } from '../../lib/motion';
 import type { RvbYear } from '../../lib/rentVsBuy';
 import { VirtualTable } from '../Virtual';
@@ -41,19 +42,15 @@ function useTween(target: Series): Series {
       setShown(target);
       return;
     }
-    let raf = 0;
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - t0) / MS.slow);
+    return addFrame((elapsed) => {
+      const t = Math.min(1, elapsed / MS.slow);
       const k = easeOut(t);
       const mix = (a: number[], b: number[]) => b.map((v, i) => a[i]! + (v - a[i]!) * k);
       const next = { buy: mix(start.buy, target.buy), rent: mix(start.rent, target.rent) };
       from.current = next;
       setShown(next);
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+      return t < 1;
+    });
   }, [target, ok]);
   return shown;
 }

@@ -14,7 +14,7 @@ export default function AtlasStory({ rows, lit, meta, current }: { rows: readonl
   const refs = useRef<(HTMLElement | null)[]>([]);
 
   // Scrolling to a step morphs the Atlas; the layout buttons jump without scrolling.
-  const active = useStepLine(refs, steps.length);
+  const active = useStepLine(() => refs.current.slice(0, steps.length), steps);
   useEffect(() => {
     const l = steps[active]?.layout;
     if (l) setLayout(l);

@@ -1,5 +1,6 @@
 // Council areas side by side: range bars across suburbs, or a yield heatmap by dwelling type.
 import { m } from 'framer-motion';
+import { enter } from '../../lib/motion';
 import { useMemo, useState } from 'react';
 import { useData } from '../../hooks/useData';
 import { useCoarse } from '../../hooks/useMedia';
@@ -203,7 +204,7 @@ export default function AreaCard({
                       fill="var(--ink-data-faint)"
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: 1 }}
-                      transition={{ duration: 0.25 }}
+                      transition={enter()}
                       style={{ originX: 0 }}
                     />
                     <circle cx={x(s.median!)} cy={y} r={5.5} fill="var(--ink-data)" stroke="var(--sheet)" strokeWidth={1.5} />

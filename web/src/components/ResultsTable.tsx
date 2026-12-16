@@ -1,6 +1,8 @@
 import { m } from 'framer-motion';
 import { stamp } from '../lib/stamp';
-import { useMemo, type KeyboardEvent, type MouseEvent } from 'react';
+import { useLayoutEffect, useMemo, type KeyboardEvent, type MouseEvent } from 'react';
+import { DURATION, EASE_IN_OUT } from '../lib/motion';
+import { markOpened, takeOpened } from '../lib/pageTurn';
 import { Link, useNavigate } from 'react-router';
 import { useCompare } from '../hooks/useCompare';
 import { usePhone } from '../hooks/useMedia';
@@ -69,11 +71,23 @@ export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, 
 
   // SHARED ELEMENT (§9.3): the row's name becomes the suburb page's title. Only the row being
   // opened carries the transition name, and only for this navigation.
-  const open = (row: Element | null, id: string) => {
-    const name = row?.querySelector<HTMLElement>('[data-row-name]');
+  const lift = (name: HTMLElement | null | undefined, id: string) => {
     if (name) name.style.viewTransitionName = 'suburb-name';
-    navigate(`/suburb/${id}`, { viewTransition: true });
+    markOpened(id);
   };
+  const open = (row: Element | null, id: string) => {
+    lift(row?.querySelector<HTMLElement>('[data-row-name]'), id);
+    navigate(`/suburb/${id}`);
+  };
+  // Coming back: the same row's name takes the title again, for the length of that turn.
+  useLayoutEffect(() => {
+    const id = takeOpened();
+    const name = id ? document.querySelector<HTMLElement>(`tr[data-id="${CSS.escape(id)}"] [data-row-name]`) : null;
+    if (!name) return;
+    name.style.viewTransitionName = 'suburb-name';
+    const done = window.setTimeout(() => name.style.removeProperty('view-transition-name'), 600);
+    return () => window.clearTimeout(done);
+  }, []);
 
   const onRowClick = (e: MouseEvent, id: string) => {
     if ((e.target as HTMLElement).closest('a,button,input,label,[data-no-row-click]')) return;
@@ -148,7 +162,7 @@ export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, 
               <m.tr
                 key={row.id}
                 layout={phone ? false : 'position'}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: DURATION.base, ease: EASE_IN_OUT }}
                 tabIndex={0}
                 data-id={row.id}
                 aria-current={onSelect && selectedId === row.id ? true : undefined}
@@ -182,11 +196,8 @@ export function ResultsTable({ caption, rows, meta, weights, sort, dir, onSort, 
                 <th scope="row" className="stack-first !text-sm">
                   <Link
                     to={`/suburb/${row.id}`}
-                    viewTransition
                     data-row-name
-                    onClick={(e) => {
-                      e.currentTarget.style.viewTransitionName = 'suburb-name';
-                    }}
+                    onClick={(e) => lift(e.currentTarget, row.id)}
                     className="kw tap font-semibold hover:underline"
                     data-current={row.id === selectedId || undefined}
                   >

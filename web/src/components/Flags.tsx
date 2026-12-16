@@ -11,7 +11,7 @@ export function RowBadges({ row, meta, partial }: { row: Suburb; meta: Meta; par
     <span className="mt-1 flex flex-wrap gap-1 empty:hidden">
       {partial && (
         <span className="badge badge-info">
-          <Tooltip text="At least one weighted measure is missing, so the score uses only the measures available.">
+          <Tooltip text="At least one weighted measure is missing, so the score uses only the measures available and the suburb is listed after the complete ones.">
             Partial data
           </Tooltip>
         </span>

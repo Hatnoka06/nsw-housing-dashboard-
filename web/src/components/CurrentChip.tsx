@@ -12,7 +12,7 @@ export function CurrentChip({ byId }: { byId: Map<string, Suburb> }) {
   if (!row) return null;
   return (
     <div className="current-chip" data-current>
-      <Link to={`/suburb/${row.id}`} className="current-chip-name" aria-label={`Current suburb: ${titleCase(row.suburb)}, ${SEGMENT_SHORT[row.segment]}. Open its page`}>
+      <Link to={`/suburb/${row.id}`} className="current-chip-name" title={`Current suburb: ${titleCase(row.suburb)}`} aria-label={`Current suburb: ${titleCase(row.suburb)}, ${SEGMENT_SHORT[row.segment]}. Open its page`}>
         <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true" className="current-peg">
           <path d="M5 13V6" stroke="var(--text)" strokeWidth="1.4" />
           <circle cx="5" cy="4.5" r="3.6" fill="var(--loud)" stroke="var(--text)" strokeWidth="1" />

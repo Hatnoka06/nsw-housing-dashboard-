@@ -31,9 +31,9 @@ export function ViewTable({ view, filters }: { view: FilteredView; filters: Filt
     const rankable = view.rows.filter((r) => isRankableRow(r, meta));
     const { ranked, unscored } = scoreRows(rankable, activeWeights(filters), meta);
     return [
-      ...ranked.map((s) => ({ row: s.row, score: Math.round(s.score) as number | null })),
-      ...unscored.map((row) => ({ row, score: null })),
-      ...view.rows.filter((r) => !isRankableRow(r, meta)).map((row) => ({ row, score: null })),
+      ...ranked.map((s) => ({ row: s.row, score: Math.round(s.score) as number | null, partial: s.partial })),
+      ...unscored.map((row) => ({ row, score: null, partial: false })),
+      ...view.rows.filter((r) => !isRankableRow(r, meta)).map((row) => ({ row, score: null, partial: false })),
     ];
   }, [view, filters, meta]);
 
@@ -42,7 +42,7 @@ export function ViewTable({ view, filters }: { view: FilteredView; filters: Filt
       <h2 id="view-table-title">
         {filters.brush ? 'Suburbs in the selection' : 'Suburbs in view'} ({formatInt(items.length)})
       </h2>
-      <p className="mt-1 text-sm text-muted">Ordered by the Finder score. Gross yield is before costs.</p>
+      <p className="mt-1 text-sm text-muted">Ordered by the Finder score; suburbs that miss a part of it follow the complete ones. Gross yield is before costs.</p>
       <PostcodeNote className="mt-1" />
       <div className="mt-3" data-testid="view-table">
         {items.length === 0 ? (
@@ -63,7 +63,7 @@ export function ViewTable({ view, filters }: { view: FilteredView; filters: Filt
                   </Link>
                 ),
               },
-              { header: 'Score', numeric: true, cell: (i) => (i.score === null ? 'Not ranked' : i.score) },
+              { header: 'Score', numeric: true, cell: (i) => (i.score === null ? 'Not ranked' : i.partial ? `${i.score} (partial)` : i.score) },
               { header: 'LGA', cell: (i) => i.row.lga },
               { header: 'Typical price', numeric: true, cell: (i) => figure(priceStat(i.row, meta), formatPrice, priceBasisText(i.row), priceWindow(i.row)) },
               { header: 'Gross yield (before costs)', numeric: true, cell: (i) => figure(yieldStat(i.row, meta), formatPct, yieldBasisText(i.row)) },

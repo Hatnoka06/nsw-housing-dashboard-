@@ -8,9 +8,12 @@ import { BANDS, coverage, type Band } from '../../lib/analysis/coverage';
 import { formatInt, formatPct } from '../../lib/format';
 import { RELIABILITY } from '../../lib/constants';
 import { ChartCard } from './ChartCard';
-import { Hatch } from './kit';
+import { Hatch, Skeleton } from './kit';
 
 const DASH: Record<Band, string | undefined> = { High: undefined, Medium: '6 3', Low: '1.5 3', 'Not shown': '1.5 3' };
+
+/** Its height on phones and wider, held while the rows load (the Method page uses the same). */
+const COVERAGE_HEIGHT = [720, 501] as const;
 
 export default function CoverageCard() {
   const { meta, suburbs } = useData();
@@ -21,11 +24,7 @@ export default function CoverageCard() {
     if (suburbs.length === 0) needSuburbs();
   }, [suburbs.length]);
   if (suburbs.length === 0) {
-    return (
-      <div className="too-few" aria-busy="true">
-        <p className="font-semibold">Loading the suburb rows…</p>
-      </div>
-    );
+    return <Skeleton height={COVERAGE_HEIGHT} label="Loading the suburb rows…" />;
   }
   const shown = c.total - c.bands['Not shown'];
   const takeaway = `${formatInt(shown)} of ${formatInt(c.total)} suburb and type rows (${formatPct(shown / c.total, 0)}) have enough sales to show a typical price; ${formatInt(c.bands.High)} of them have high evidence.`;

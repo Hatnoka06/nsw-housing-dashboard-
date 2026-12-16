@@ -9,6 +9,7 @@ import { flagsFor } from '../lib/flags';
 import { formatAud, formatDecimal, formatPct, formatPrice, titleCase } from '../lib/format';
 import { gainStat, priceRange, priceStat, priceToRentStat, priceWindow, rentStat, yieldStat, type Stat } from '../lib/metrics';
 import type { Meta, Suburb } from '../types/data';
+import { CompareIcon } from './icons';
 import { ShortlistButton } from './ShortlistButton';
 
 function Figure({ label, stat, show }: { label: string; stat: Stat; show: (v: number) => string }) {
@@ -95,6 +96,7 @@ export function SuburbPeek({ row, meta, children }: { row: Suburb; meta: Meta; c
             compare.toggle(row.id);
           }}
         >
+          <CompareIcon size={18} active={chosen} />
           {chosen ? 'In compare' : 'Add to compare'}
         </button>
         <ShortlistButton id={row.id} name={titleCase(row.suburb)} />
