@@ -47,7 +47,7 @@ export function Onboarding({ filters, change }: { filters: Filters; change: (p: 
   };
   return (
     <section className="onboard no-print" aria-labelledby="onboard-title">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <div className="flex items-center justify-between gap-2">
         <h2 id="onboard-title" className="text-base">
           <span className="code text-muted">{step} of 2 </span>
           {step === 1 ? 'What is the most you could pay?' : 'What is the place for?'}
@@ -57,43 +57,53 @@ export function Onboarding({ filters, change }: { filters: Filters; change: (p: 
         </button>
       </div>
       {step === 1 ? (
-        <div className="onboard-step" role="group" aria-label="Budget">
+        <div className="chip-row" role="group" aria-label="Budget">
           {BUDGETS.map((b) => (
             <button
               key={b}
               type="button"
-              className="btn"
+              className="choice"
               aria-pressed={filters.budget === b}
               onClick={() => {
                 pick({ budget: b });
                 setStep(2);
               }}
             >
-              {formatPrice(b)}
+              <span>{formatPrice(b)}</span>
             </button>
           ))}
-          <button type="button" className="btn btn-ghost" onClick={() => setStep(2)}>
-            Keep {filters.budget === null ? 'any budget' : formatPrice(filters.budget)}
+          <button type="button" className="choice" onClick={() => setStep(2)}>
+            <span>Keep {filters.budget === null ? 'any budget' : formatPrice(filters.budget)}</span>
           </button>
         </div>
       ) : (
-        <div className="onboard-step" role="group" aria-label="Goal">
+        <div className="chip-row" role="group" aria-label="Goal">
           {GOALS.map(([goal, label, hint]) => (
             <button
               key={goal}
               type="button"
-              className="btn flex-col items-start !py-2 text-left"
+              className="choice"
+              title={hint}
+              aria-description={hint}
               aria-pressed={filters.goal === goal}
               onClick={() => {
                 pick({ goal });
                 done();
               }}
             >
-              <span className="font-semibold">{label}</span>
-              <span className="text-xs text-muted">{hint}</span>
+              <span>{label}</span>
             </button>
           ))}
         </div>
+      )}
+      {step === 2 && (
+        <p className="text-sm text-muted">
+          {GOALS.slice(0, 2).map(([goal, label, hint]) => (
+            <span key={goal} className="block">
+              {label}: {hint.toLowerCase()}
+            </span>
+          ))}
+        </p>
       )}
     </section>
   );

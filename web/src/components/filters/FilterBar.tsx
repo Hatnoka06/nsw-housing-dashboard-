@@ -113,52 +113,6 @@ export function FilterBar({
 }) {
   const { meta, suburbs } = useData();
   const phone = usePhone();
-  // Audit M5: the floating Filters button would cover this section's own links, so it shows only
-  // once the section has scrolled away (the filters are on screen while it is in view).
-  const section = useRef<HTMLElement>(null);
-  const [sectionInView, setSectionInView] = useState(true);
-  // While the button is pressed it must not move (park or float), or the release lands on whatever
-  // took its place and the tap is lost (seen on WebKit when a tap follows a scroll). So the observer's
-  // answer settles for a moment first, and waits while a press on the button is in progress.
-  const pressing = useRef(false);
-  useEffect(() => {
-    const el = section.current;
-    if (!phone || !el || typeof IntersectionObserver === 'undefined') return;
-    let pending: boolean | null = null;
-    let timer = 0;
-    const apply = () => {
-      if (pressing.current || pending === null) return;
-      setSectionInView(pending);
-      pending = null;
-    };
-    const io = new IntersectionObserver(([e]) => {
-      pending = Boolean(e?.isIntersecting);
-      window.clearTimeout(timer);
-      timer = window.setTimeout(apply, 120);
-    });
-    io.observe(el);
-    const press = (e: PointerEvent) => {
-      if ((e.target as Element | null)?.closest?.('.filter-fab')) pressing.current = true;
-    };
-    const release = () => {
-      if (!pressing.current) return;
-      // After the click event has been dispatched.
-      window.setTimeout(() => {
-        pressing.current = false;
-        apply();
-      }, 0);
-    };
-    window.addEventListener('pointerdown', press, true);
-    window.addEventListener('pointerup', release, true);
-    window.addEventListener('pointercancel', release, true);
-    return () => {
-      io.disconnect();
-      window.clearTimeout(timer);
-      window.removeEventListener('pointerdown', press, true);
-      window.removeEventListener('pointerup', release, true);
-      window.removeEventListener('pointercancel', release, true);
-    };
-  }, [phone]);
   const roomy = useMedia('(min-width: 1024px)');
   const [mode, setMode] = useMode();
   const [expanded, setExpanded] = useState<boolean | null>(null);
@@ -193,10 +147,10 @@ export function FilterBar({
 
   return (
     <>
-      <section ref={section} aria-label="Filters" className="filter-bar sheet no-print">
-        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-          <p data-testid="live-count">
-            <span className="figure text-2xl">
+      <section aria-label="Filters" className="filter-bar sheet no-print">
+        <div className="filter-head">
+          <p data-testid="live-count" className="live-count">
+            <span className="figure">
               <Odometer value={shown} format={formatInt} />
             </span>{' '}
             <span className="text-sm text-muted">of {formatInt(view.total)} suburbs</span>
@@ -210,6 +164,11 @@ export function FilterBar({
               <button type="button" className="btn" aria-expanded={open} onClick={() => setExpanded(!open)}>
                 <Icon icon={SlidersHorizontal} size={16} /> Filters
                 <Icon icon={ChevronDown} size={16} className={open ? 'rotate-180' : ''} />
+              </button>
+            )}
+            {phone && (
+              <button type="button" className="btn" aria-haspopup="dialog" onClick={() => setDraft(filters)}>
+                <Icon icon={SlidersHorizontal} size={16} /> Filters ({chips.length})
               </button>
             )}
             <button type="button" className="btn btn-ghost" onClick={reset}>
@@ -251,7 +210,7 @@ export function FilterBar({
         )}
 
         {view.rows.length === 0 && (
-          <div role="status" className="mt-4 border-t-2 border-ink pt-3" data-testid="zero-result">
+          <div role="status" className="mt-4 border-t border-line-strong pt-3" data-testid="zero-result">
             <p className="font-semibold">No suburb matches these filters.</p>
             {worst ? (
               <>
@@ -265,19 +224,6 @@ export function FilterBar({
             ) : (
               <p className="mt-1 text-sm">No single filter explains it: at least two of them rule everything out together.</p>
             )}
-          </div>
-        )}
-        {phone && (
-          // A slot of fixed height, so the page never shifts when the button starts floating.
-          <div className="filter-fab-slot">
-            <button
-              type="button"
-              className={`btn btn-ink filter-fab no-print ${sectionInView ? 'is-parked' : ''}`}
-              aria-haspopup="dialog"
-              onClick={() => setDraft(filters)}
-            >
-              <Icon icon={SlidersHorizontal} size={18} /> Filters ({chips.length})
-            </button>
           </div>
         )}
       </section>

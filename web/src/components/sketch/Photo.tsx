@@ -15,11 +15,13 @@ type Props = {
   /** The suburb hero: eager, high fetch priority, allowed to bloom. */
   hero?: boolean;
   className?: string;
+  /** Leave the place name out of the caption where it already stands beside the photo. */
+  creditOnly?: boolean;
   /** Drawing for a suburb with neither a photo nor a plate. */
   fallback?: DrawingName;
 };
 
-export function Photo({ suburb, postcode, crop = '3x2', sizes = '(min-width: 1200px) 40vw, 100vw', hero = false, className = '', fallback }: Props) {
+export function Photo({ suburb, postcode, crop = '3x2', sizes = '(min-width: 1200px) 40vw, 100vw', hero = false, className = '', creditOnly = false, fallback }: Props) {
   const credits = useCredits();
   const credit = photoFor(credits, suburb, postcode);
   const name = suburb.toUpperCase();
@@ -56,10 +58,10 @@ export function Photo({ suburb, postcode, crop = '3x2', sizes = '(min-width: 120
         )}
       </div>
       <figcaption className="photo-caption code">
-        {name}
+        {!creditOnly && name}
         {credit && (
           <>
-            {' · '}
+            {!creditOnly && ' · '}
             <a href={credit.source} target="_blank" rel="noopener noreferrer">
               {creditLine(credit)}
             </a>

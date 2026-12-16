@@ -30,7 +30,7 @@ function Page({ row, i }: { row: Suburb; i: number }) {
   const { meta } = useData();
   return (
     <article className="sketch-page" aria-label={`${LETTERS[i]}: ${titleCase(row.suburb)}`}>
-      <Photo suburb={row.suburb} postcode={row.postcode} sizes="(min-width: 1180px) 25vw, 100vw" />
+      <Photo suburb={row.suburb} postcode={row.postcode} creditOnly sizes="(min-width: 1180px) 25vw, 100vw" />
       <header className="sketch-page-head">
         <svg width={18} height={18} aria-hidden="true">
           <LetterMark i={i} x={9} y={9} r={7} />

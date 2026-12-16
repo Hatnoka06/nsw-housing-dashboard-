@@ -1,5 +1,5 @@
-// The suburb's masthead (design escalation §6): the mounted hero photo (or its drawn plan) with the
-// sunset scroll, the giant name, and the typical price as the one dominant figure with its n.
+// The suburb's masthead: the hero photo (or its drawn plan) with the sunset scroll, the name under it,
+// and the typical price as the one dominant figure with its n (quieter pass, D67).
 // Chosen in the design lab (docs/design-lab/, DECISIONS D33) over a field split and a plate-first block.
 import { useEffect, useRef, type ReactNode } from 'react';
 import { formatInt } from '../../lib/format';
@@ -80,13 +80,13 @@ export function SuburbMasthead({ suburb, postcode, name, meta, price, priceNote,
 
   return (
     <header className="mast mast-a">
-      <div className="mast-a-photo mounted">
+      <div className="mast-a-photo">
         <SuburbHero suburb={suburb} postcode={postcode} />
       </div>
       {/* Sized to its longest word, so a name never breaks inside a word. */}
       <h1
         ref={nameRef}
-        className="mast-name mast-a-name ink-bleed"
+        className="mast-name"
         style={{ ['--chars' as string]: Math.max(5, ...name.split(/\s+/).map((w) => w.length)), viewTransitionName: 'suburb-name' }}
       >
         {name}

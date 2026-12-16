@@ -57,10 +57,11 @@ No gradients, glow, blur, backdrop-filter or card shadows. Depth = flat fields, 
 harbour × paper duotone so they never compete with loud; only the current suburb's hero photo blooms to full colour.
 
 ## Shape
-2px radius on controls, 0–4px on sheets, no pills (circles only for pegs and dots). Primary = the one loud action per screen
-(loud-text fill, paper text). Secondary = 1px ink outline. `.btn-ink` = ink fill for strong quiet actions. Ghost = text, ink underline
-on hover. House/Unit = segmented control with a
-springing underline.
+Quiet by default (phone and visual fix, 2026-12). 4px radius on controls, no pills (circles only for pegs and dots). Primary = the
+one loud action per screen (loud-text fill, paper text). Secondary = `--tint` fill with a 1px hairline, never a black box. Ghost =
+text only. House/Unit and every other segmented control or tab = one row of words with an underline; the row scrolls sideways when it
+does not fit. **One container style per section**: hairline rules between things, no boxes inside boxes, no offset second frame.
+Compact chips are 34px tall inside a 44px target.
 
 **Title block** (every page header): a ruled box on --field; big Archivo 125% title left; Martian Mono cells right (data window,
 count, segment). Faint 24px survey grid (5%) behind it. Suburb title block = lot/DP reference box: suburb, LGA, postcode, dwelling type
@@ -71,7 +72,7 @@ as ruled cells. Phone: two rows (title, then a horizontally scrolling strip of c
   KPI numbers: 112%. Units (M, %, /wk) 400 at 0.6em on the baseline.
 - UI/body: Archivo 100%, 400/500/600, 16px/1.55, max 65ch. Dense tables/Compare grid: 87.5% at 14px.
 - Martian Mono 87.5%, 11–12px, uppercase labels +0.04em: only evidence and codes (n=, postcode, basis, window, ticks, title cells).
-- Scale tokens 12/14/16/20/28/44; desktop h1 clamp(32px, 4vw, 52px). tabular-nums wherever numbers stack.
+- Scale tokens 12/14/16/20/28; page titles `--fs-display` 28–52px, so a phone heading is never over 28px. tabular-nums wherever numbers stack.
 - Two latin woff2 preloaded; metric-matched Arial fallbacks (size-adjust, ascent/descent override) so swapping causes no shift.
 
 ## Spacing
@@ -88,9 +89,9 @@ Tiers: Phone <640 · Tablet 640–1199 · Desktop ≥1200 · Wide ≥1600. Conta
 
 | Page | Phone | iPad portrait (rail) | iPad landscape / desktop (sidebar) | Wide |
 |---|---|---|---|---|
-| Shell | top bar (logo, search, trays) + bottom tabs Finder · Insights · Map · Shortlist · More | 72px field rail, icons + short labels | 248px field sidebar, grouped nav, data window cell | content max 1440, sidebar 264 |
-| Finder | title block 2 rows; onboarding strip; budget ladder full width; filters in bottom sheet with sticky "Show n suburbs"; result cards (bullet + score bars) | ladder + filter bar; result list rows | **master–detail ≥1180**: results left (min 420), selected fingerprint right, no page jump | same, wider detail |
-| Suburb | title block cells scroll; hero numbers 2-up; fingerprint rows stacked, labels above strips | hero 3-up; fingerprint rows label-left | hero 5-up asymmetric (price large); fingerprint 8 cols + verdict 4 cols | same |
+| Shell | sticky solid top bar that covers the status bar (`--safe-top`; other sticky things stop at `--sticky-top`) + bottom tabs Finder · Insights · Map · Shortlist · More | 72px field rail, icons + short labels | 248px field sidebar, grouped nav, data window cell | content max 1440, sidebar 264 |
+| Finder | question, big count, ruler, then photographs on the first screen; one scrolling row of budget chips; "Filters (n)" beside Reset opens the bottom sheet; result rows with figures in pairs | ladder + filter bar; result list rows | **master–detail ≥1180**: results left (min 420), selected fingerprint right, no page jump | same, wider detail |
+| Suburb | drawing or photo, name, price as the one big number; fingerprint rows stacked, labels above strips | hero 3-up; fingerprint rows label-left | hero 5-up asymmetric (price large); fingerprint 8 cols + verdict 4 cols | same |
 | Compare | swipeable metric rows, A–D dots, sticky metric name | dot plots full width, 4 columns of values | dot plots 8 cols + legend/picker 4 cols, all four side by side | same |
 | Rent vs buy | answer first, then inputs in a disclosure, chart, tornado | inputs left 5 cols, answer + chart right | inputs 4 cols / chart 8 cols, tornado below | same |
 | Insights | Atlas 4:5; KPI ledger as one ruled list; charts single column, phone forms (horizontal bars, direct labels) | Atlas full; charts 1–2 col | 12-col grid: Atlas full-bleed, charts 8/4 asymmetric | 8/4 with more air |
@@ -115,15 +116,13 @@ and by eye on screenshots.
 
 ## Design escalation (owner review: "too ordinary")
 Bar: a sketchbook that is also a serious analytics tool. Lab variants and scores: PLAN.md D33, screenshots in docs/design-lab/.
-- **Scale.** One dominant element per screen: `--fs-mega` (64–160px, Archivo 125% / 800) for the Finder question and the suburb
-  price; `--fs-name` for the suburb name, sized to its longest word. Mono labels 11px, body 15px.
+- **Scale.** One dominant element per screen, and it is a number: `--fs-mega` (64–96px) for the Finder count and the suburb
+  price. Names and questions step down to `--fs-display`. Mono labels 11px, body 15px.
 - **Chapters, not cards.** `<Chapter>`: full-bleed spreads alternating paper and harbour field, a sheet mark, the title and a
-  margin note in a 3-column margin with a leader into the 9-column body. `.sheet.card` is a ruled plate (1.5px ink rule on top,
+  margin note in a 3-column margin with a leader into the 9-column body. `.sheet.card` is a ruled plate (a hairline on top,
   no box). Title blocks open each tab as a chapter plate: "Sheet N / 8", the question in display type, an ink drawing.
 - **Ink layer.** `lib/illustrations.ts` draws harbour + bridge, terraces, bungalow, units, eucalypt and the coast (from real
-  headland coordinates) as two pen layers that draw in once. Headings ≥64px take a static feTurbulence ink bleed (off in
-  forced colours and print). Paper grain ≤4% on every paper surface.
-- **Drafting tools.** Budget is a scale ruler (ticks every $100k, survey-peg handle, live count above). Segmented controls are
-  index-card tabs with a folded corner. Inputs are underline-only; focus draws the line in loud. Checkboxes are pegs.
-  Primary button: solid with a 2px offset ink line; secondary: square ink outline.
-- **Photos mounted.** Ink photo corners, 1px frame, mono credit; at most a ±0.5° tilt on a few contact-sheet frames, never on charts.
+  headland coordinates) as two pen layers that draw in once. Paper grain ≤4% on every paper surface.
+- **Drafting tools.** Budget is a scale ruler (ticks every $100k, survey-peg handle, price above). Segmented controls are
+  underlined words. Inputs are underline-only; focus draws the line in loud. Checkboxes are pegs.
+- **Photos plain.** No corners, frames or tilts. The mono credit and licence stay visible under every photo.

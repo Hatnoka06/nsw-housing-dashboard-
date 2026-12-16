@@ -76,6 +76,15 @@ Compare A–D and status are told apart by shape, hatch, letters, icons and word
   --series-3: var(--ink-data);
   --series-4: var(--ink-data);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* The status bar's height, and where sticky things stop below it (and below the phone's top bar). */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --sticky-top: var(--safe-top);
+}
+
+@media (max-width: 639px) {
+  :root {
+    --sticky-top: calc(3.5rem + var(--safe-top));
+  }
 }
 
 .dark {
@@ -431,9 +440,10 @@ so data and loud always take their dark-theme values here. */
     min-width: 0;
     min-height: 2.75rem;
     padding: 0.5rem 0.75rem;
-    border-radius: 2px;
-    border: 1px solid var(--control-line);
-    background: var(--sheet);
+    border: 0;
+    border-bottom: 1px solid var(--control-line);
+    border-radius: 0;
+    background: transparent;
     color: var(--text);
   }
 
@@ -442,7 +452,7 @@ so data and loud always take their dark-theme values here. */
     opacity: 1;
   }
 
-  /* Secondary: a 1px ink outline. */
+  /* Secondary: a hairline and a quiet fill. */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -451,12 +461,12 @@ so data and loud always take their dark-theme values here. */
     min-height: 2.75rem;
     min-width: 2.75rem;
     padding: 0.5rem 0.875rem;
-    border-radius: 2px;
-    border: 1px solid var(--line-strong);
-    background: transparent;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--tint);
     color: var(--text);
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 550;
     line-height: 1.2;
     cursor: pointer;
     touch-action: manipulation;
@@ -467,7 +477,7 @@ so data and loud always take their dark-theme values here. */
 
   @media (hover: hover) and (pointer: fine) {
     .btn:hover {
-      border-color: var(--text);
+      border-color: var(--line-strong);
     }
   }
 
@@ -489,16 +499,16 @@ so data and loud always take their dark-theme values here. */
 
   /* Strong but quiet: an ink fill for actions that must stand out without being THE action. */
   .btn-ink {
-    background: var(--text);
-    border-color: var(--text);
-    color: var(--sheet);
+    background: var(--ink-data);
+    border-color: var(--ink-data);
+    color: var(--on-loud);
   }
 
-  /* A pressed toggle is a state, not an action: quiet ink fill. */
+  /* A pressed toggle is a state, not an action: a deeper tint inside an ink hairline. */
   .btn[aria-pressed='true'] {
-    background: var(--text);
+    background: color-mix(in srgb, var(--text) 12%, transparent);
     border-color: var(--text);
-    color: var(--sheet);
+    font-weight: 650;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -510,10 +520,11 @@ so data and loud always take their dark-theme values here. */
   /* Ghost: text that gains an ink underline when hovered. */
   .btn-ghost {
     border-color: transparent;
+    background: transparent;
     padding-inline: 0.25rem;
     text-decoration: underline;
     text-decoration-color: transparent;
-    text-decoration-thickness: 3px;
+    text-decoration-thickness: 1px;
     text-underline-offset: 0.3em;
   }
 
@@ -524,40 +535,61 @@ so data and loud always take their dark-theme values here. */
     }
   }
 
-  /* Segmented control: ruled cells; the chosen one carries a 3px bar beneath. */
+  /* Tabs: plain words on one hairline, the chosen one over a 2px ink rule. One row that scrolls
+     sideways when it must; never a stack of boxes. */
   .pills,
   .seg {
-    display: inline-flex;
-    flex-wrap: wrap;
-    border: 1px solid var(--line-strong);
-    border-radius: 2px;
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    box-shadow: inset 0 -1px 0 var(--line);
   }
 
   .pills > .btn,
   .seg > .btn {
     position: relative;
+    flex: none;
     border: 0;
     border-radius: 0;
     background: transparent;
     color: var(--muted);
-  }
-
-  .pills > .btn + .btn,
-  .seg > .btn + .btn {
-    border-left: 1px solid var(--line);
+    padding-inline: 0.75rem;
+    white-space: nowrap;
   }
 
   .pills > .btn[aria-pressed='true'],
   .seg > .btn[aria-pressed='true'],
   .seg > .btn[aria-current='page'] {
-    background: transparent;
     color: var(--text);
-    box-shadow: inset 0 -3px 0 var(--text);
+    font-weight: 650;
   }
 
-  /* The bar is drawn by a springing element instead. */
-  .seg[data-bar] > .btn[aria-pressed='true'] {
-    box-shadow: none;
+  .pills > .btn::after,
+  .seg > .btn::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.75rem 0;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transition: transform 200ms var(--ease-out);
+  }
+
+  .pills > .btn[aria-pressed='true']::after,
+  .seg > .btn[aria-pressed='true']::after,
+  .seg > .btn[aria-current='page']::after {
+    transform: none;
+  }
+
+  /* The row clips what leaves it, so its focus ring sits inside the tab. */
+  .pills > .btn:focus-visible,
+  .seg > .btn:focus-visible {
+    outline-offset: -2px;
+    box-shadow:
+      inset 0 0 0 2px var(--highlight),
+      inset 0 0 0 4px var(--field);
   }
 
   .link {
@@ -1033,7 +1065,7 @@ so data and loud always take their dark-theme values here. */
     min-height: 100%;
     flex-direction: column;
     gap: 2rem;
-    padding: 1.25rem 0.5rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    padding: calc(1.25rem + var(--safe-top)) 0.5rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
   }
 
   .nav-group {
@@ -1087,7 +1119,6 @@ so data and loud always take their dark-theme values here. */
 
   .nav-count {
     margin-left: auto;
-    border: 1px solid var(--line-strong);
     color: var(--text);
   }
 
@@ -1191,8 +1222,26 @@ so data and loud always take their dark-theme values here. */
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 0.75rem 0.5rem;
+    padding: var(--safe-top) 0.75rem 0;
     border-bottom: 1px solid var(--line);
+    background: var(--sheet);
+  }
+
+  /* Phone: the bar stays, solid, so nothing scrolls under the status bar and the clock. */
+  @media (max-width: 639px) {
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      height: var(--sticky-top);
+      gap: 0.25rem;
+    }
+
+    .top-bar :is(.search-trigger, .tray-button, .current-chip) {
+      border-color: transparent;
+      background: transparent;
+    }
+
   }
 
   .top-bar-logo .lockup {
@@ -1211,7 +1260,7 @@ so data and loud always take their dark-theme values here. */
 
   @media (min-width: 640px) {
     .top-bar {
-      padding: 0.75rem 1.5rem;
+      padding: calc(0.75rem + var(--safe-top)) 1.5rem 0.75rem;
     }
   }
 
@@ -1222,8 +1271,8 @@ so data and loud always take their dark-theme values here. */
     align-items: center;
     justify-content: center;
     gap: 0.625rem;
-    border: 1px solid var(--line-strong);
-    border-radius: 2px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
     color: var(--muted);
     cursor: pointer;
   }
@@ -1251,13 +1300,12 @@ so data and loud always take their dark-theme values here. */
       display: inline;
       margin-left: auto;
       padding: 0 0.375rem;
-      border: 1px solid var(--line-strong);
     }
   }
 
   @media (hover: hover) and (pointer: fine) {
     .search-trigger:hover {
-      border-color: var(--text);
+      border-color: var(--line-strong);
     }
   }
 
@@ -1267,8 +1315,7 @@ so data and loud always take their dark-theme values here. */
   }
 
   .tray-count {
-    border-left: 1px solid var(--line-strong);
-    margin-left: 0.125rem;
+    color: var(--muted);
   }
 
   .tray-panel {
@@ -1326,7 +1373,7 @@ so data and loud always take their dark-theme values here. */
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    border-top: 1px solid var(--line-strong);
+    border-top: 1px solid var(--line);
   }
 
   .tab {
@@ -1392,14 +1439,13 @@ so data and loud always take their dark-theme values here. */
   .tb-cells {
     display: flex;
     overflow-x: auto;
-    border-top: 1px solid var(--line-strong);
+    border-top: 1px solid var(--line);
     scrollbar-width: none;
   }
 
   .tb-cell {
     flex: none;
-    padding: 0.625rem 1rem;
-    border-right: 1px solid var(--line);
+    padding: 0.625rem var(--pad-x);
   }
 
   .tb-cell dd {
@@ -1422,12 +1468,10 @@ so data and loud always take their dark-theme values here. */
       align-content: start;
       overflow: visible;
       border-top: 0;
-      border-left: 1px solid var(--line-strong);
+      border-left: 1px solid var(--line);
     }
 
     .tb-cell {
-      border-right: 0;
-      border-bottom: 1px solid var(--line);
       padding: 0.75rem 1.25rem;
     }
   }
@@ -1463,14 +1507,35 @@ so data and loud always take their dark-theme values here. */
   .filter-bar {
     position: relative;
     z-index: 20;
-    padding: 1rem;
-    border-top: 2px solid var(--text);
+    padding-block: 1rem;
+    border-top: 1px solid var(--line);
   }
 
-  @media (min-width: 640px) {
-    .filter-bar {
-      padding: 1.25rem 1.5rem;
+  .filter-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  /* Phone: the count on the left (its "of" line under it), Filters and Reset beside it, one row. */
+  @media (max-width: 639px) {
+    .filter-head {
+      flex-wrap: nowrap;
     }
+
+    .live-count {
+      line-height: 1.2;
+    }
+
+    .filter-head > div {
+      flex: none;
+    }
+  }
+
+  .live-count .figure {
+    font-size: 1.25rem;
   }
 
   .chip {
@@ -1479,42 +1544,75 @@ so data and loud always take their dark-theme values here. */
     align-items: center;
     gap: 0.375rem;
     padding: 0 0.625rem;
-    border: 1px solid var(--line-strong);
-    border-left: 3px solid var(--text);
-    border-radius: 2px;
-    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--tint);
     font-size: 0.875rem;
     cursor: pointer;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .chip:hover {
-      border-color: var(--text);
-      border-left-color: var(--text);
+      border-color: var(--line-strong);
     }
-  }
-
-  .filter-fab {
-    position: fixed;
-    right: 0.75rem;
-    bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
-    z-index: 40;
   }
 
   /* ---- Onboarding strip ----------------------------------------------------------- */
   .onboard {
     display: grid;
-    gap: 0.75rem;
-    padding: 1rem;
-    border: 1px dashed var(--line-strong);
-    border-radius: 2px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
   }
 
-  .onboard-step {
+  /* One row of compact choices that scrolls sideways. Each button is 44px tall; the chip drawn
+     inside it is 34px, so the row reads light and still taps easily. */
+  .chip-row {
     display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: 0.75rem;
+    gap: 0.5rem;
+    margin-inline: calc(-1 * var(--pad-x));
+    padding-inline: var(--pad-x);
+    overflow-x: auto;
+    scroll-padding-inline: var(--pad-x);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .choice {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    scroll-snap-align: start;
+  }
+
+  .choice > span {
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--tint);
+    font-size: 0.875rem;
+    font-weight: 550;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .choice[aria-pressed='true'] > span {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  .choice:focus-visible {
+    box-shadow: none;
+  }
+
+  .choice:focus-visible > span {
+    box-shadow:
+      0 0 0 2px var(--field),
+      0 0 0 4px var(--highlight);
   }
 
   /* ---- Finder rows ------------------------------------------------------------------ */
@@ -1629,8 +1727,6 @@ so data and loud always take their dark-theme values here. */
   .takeaway {
     margin-top: 0.5rem;
     max-width: 65ch;
-    padding-left: 0.75rem;
-    border-left: 2px solid var(--text);
     font-weight: 500;
   }
 
@@ -1709,7 +1805,7 @@ so data and loud always take their dark-theme values here. */
     place-content: center;
     gap: 0.25rem;
     padding: 1rem;
-    border: 1px dashed var(--line-strong);
+    border-block: 1px solid var(--line);
     text-align: center;
   }
 
@@ -1721,8 +1817,7 @@ so data and loud always take their dark-theme values here. */
     width: min(20rem, 80vw);
     padding: 0.75rem 1rem;
     border: 1px solid var(--line-strong);
-    border-top: 2px solid var(--text);
-    border-radius: 2px;
+    border-radius: 4px;
     background: var(--sheet);
     font-size: 0.875rem;
     line-height: 1.5;
@@ -1745,8 +1840,7 @@ so data and loud always take their dark-theme values here. */
 
   .readout {
     border: 1px solid var(--line-strong);
-    border-top: 2px solid var(--text);
-    border-radius: 2px;
+    border-radius: 4px;
     background: var(--sheet);
     font-size: 0.875rem;
   }
@@ -1814,7 +1908,7 @@ so data and loud always take their dark-theme values here. */
 
   /* ---- Command palette ------------------------------------------------------------ */
   .palette {
-    margin: 0.75rem auto auto;
+    margin: calc(0.75rem + var(--safe-top)) auto auto;
     width: min(42rem, calc(100% - 1.5rem));
     max-height: min(36rem, 80svh);
     padding: 0;
@@ -1973,8 +2067,8 @@ body,
 /* Vellum: drafting vellum laid over the plan, 92% paper and a 1px ink edge. */
 .vellum {
   background-color: color-mix(in srgb, var(--sheet) 92%, transparent);
-  border: 1px solid var(--text);
-  border-radius: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
   color: var(--text);
 }
 
@@ -2166,7 +2260,6 @@ body,
   overflow: hidden;
   background-color: var(--field);
   background-size: cover;
-  box-shadow: inset 0 0 0 1px var(--text);
   isolation: isolate;
 }
 
@@ -2197,7 +2290,6 @@ body,
 .photo-media::after {
   background: #0e2f33;
   mix-blend-mode: lighten;
-  box-shadow: inset 0 0 0 1px var(--text);
 }
 
 .photo-hero:is(:hover, :focus-within, .photo-bloom) .photo-media img {
@@ -2248,8 +2340,8 @@ body,
   align-items: stretch;
   min-width: 0;
   max-width: 16rem;
-  border: 1px solid var(--text);
-  border-radius: 2px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
   background: var(--sheet);
 }
 
@@ -2298,6 +2390,11 @@ body,
 
 /* Phone: just the peg, a 44px link to the suburb (the name is in its label). */
 @media (width < 40rem) {
+  .current-chip {
+    border: 0;
+    background: none;
+  }
+
   .current-chip-name {
     grid-template-columns: auto;
     justify-items: center;
@@ -2312,8 +2409,13 @@ body,
 }
 
 /* The narrator: a field note on vellum. */
-.narrator {
-  padding: 1rem 1.25rem 1.1rem;
+/* On the page the note is a ruled plate like its neighbours, not a box. */
+.narrator.vellum {
+  padding: 1.25rem 0 0.5rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
 }
 
 .narrator-kicker {
@@ -2324,8 +2426,7 @@ body,
 }
 
 .narrator-title {
-  margin-top: 0.15rem;
-  font-size: 1.125rem;
+  font-size: 1.25rem;
 }
 
 .narrator-lead {
@@ -2349,12 +2450,12 @@ body,
 }
 
 .narrator-lines li {
-  padding-left: 0.75rem;
-  border-left: 2px solid var(--text);
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
 }
 
 .narrator-lines .narrator-caution {
-  border-left-style: dotted;
+  border-top: 1px dotted var(--line-strong);
   color: var(--muted);
 }
 
@@ -2397,7 +2498,7 @@ body,
 }
 
 .suburb-hero-plate .plate {
-  max-width: 54rem;
+  max-width: 36rem;
 }
 
 .hero-ink {
@@ -2521,16 +2622,15 @@ body,
 /* Follow text: the running head. */
 .running-head {
   position: sticky;
-  top: 0;
+  top: var(--sticky-top);
   z-index: 20;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.25rem 1rem;
-  padding: 0.45rem 0.75rem;
-  border: 1px solid var(--text);
-  border-radius: 2px;
+  margin-inline: calc(-1 * var(--pad-x));
+  padding-inline: var(--pad-x);
+  border-bottom: 1px solid var(--line);
   background: var(--sheet);
 }
 
@@ -2579,14 +2679,19 @@ body,
   border-bottom-color: var(--text);
 }
 
+/* Phone: one row. The page's title already named the suburb, and the peg in the top bar marks it. */
 @media (width < 40rem) {
   .running-head-id {
-    width: 100%;
+    display: none;
+  }
+
+  .running-head-links li:first-child a {
+    padding-left: 0;
   }
 }
 
 [id].suburb-section {
-  scroll-margin-top: 7rem;
+  scroll-margin-top: calc(var(--sticky-top) + 3.25rem);
 }
 
 /* Forced colours: controls keep system colours, marks keep outlines, line styles carry meaning. */
@@ -2794,13 +2899,12 @@ html.motion-off *::after {
 .sketch-spread {
   display: grid;
   gap: 0;
-  border: 1px solid var(--text);
-  background: var(--sheet);
+  border-block: 1px solid var(--line);
 }
 
 .sketch-spread > .sketch-page + .sketch-page {
   /* The gutter between pages: a drawn ink fold, not a gap. */
-  border-left: 1px solid var(--text);
+  border-left: 1px solid var(--line);
 }
 
 .sketch-page {
@@ -2839,7 +2943,7 @@ html.motion-off *::after {
 .sketch-flip-stage {
   perspective: 1400px;
   touch-action: pan-y;
-  border: 1px solid var(--text);
+  border-block: 1px solid var(--line);
   background: var(--sheet);
   overflow: hidden;
 }
@@ -2970,10 +3074,9 @@ html.motion-off .sketch-flip-page {
    drafting-tool controls, mounted photographs and an ink illustration layer. Palette, data rules,
    focus visibility and reduced motion are unchanged. */
 :root {
-  /* Hero figures and page questions. Phone 44–72px, desktop 108–160px. */
-  --fs-mega: clamp(4rem, 1.6rem + 7.4vw, 10rem);
-  --fs-display: clamp(2.75rem, 0.5rem + 7vw, 7.5rem);
-  --fs-name: clamp(4rem, 1.2rem + 6.4vw, 7.5rem);
+  /* One big number a screen (64–96px); page titles and suburb names stay well under it (28–52px). */
+  --fs-mega: clamp(4rem, 3.2rem + 3.2vw, 6rem);
+  --fs-display: clamp(1.75rem, 1.2rem + 2.2vw, 3.25rem);
   /* The main column's side padding, so chapters can bleed to its edges. */
   --pad-x: 0.75rem;
 }
@@ -3004,9 +3107,9 @@ html.motion-off .sketch-flip-page {
   .sheet.card {
     background-color: transparent;
     border: 0;
-    border-top: 1.5px solid var(--text);
+    border-top: 1px solid var(--line);
     border-radius: 0;
-    padding: 1rem 0 0.5rem;
+    padding: 1.25rem 0 0.5rem;
   }
 
   @media (max-width: 639px) {
@@ -3017,8 +3120,8 @@ html.motion-off .sketch-flip-page {
 
   .sheet.card > h2:first-child,
   .sheet.card > div:first-child > h2:first-child {
-    font-size: 1.375rem;
-    font-weight: 720;
+    font-size: 1.25rem;
+    font-weight: 650;
     letter-spacing: -0.015em;
   }
 
@@ -3026,8 +3129,8 @@ html.motion-off .sketch-flip-page {
   .chapter {
     position: relative;
     margin-inline: calc(-1 * var(--pad-x));
-    padding: clamp(1.75rem, 1rem + 3vw, 4rem) var(--pad-x);
-    border-top: 1.5px solid var(--text);
+    padding: clamp(2rem, 1rem + 3vw, 4rem) var(--pad-x);
+    border-top: 1px solid var(--line);
   }
 
   .chapter.on-field {
@@ -3051,24 +3154,26 @@ html.motion-off .sketch-flip-page {
     text-transform: uppercase;
   }
 
-  .sheet-mark::before {
-    content: '';
-    width: 1.5rem;
-    height: 0;
-    border-top: 1.5px solid currentColor;
+  /* The sheet numbering is desktop margin furniture; on a phone the title speaks for itself. */
+  @media (max-width: 639px) {
+    .sheet-mark {
+      display: none;
+    }
   }
 
   .chapter-q,
   .mega {
     font-stretch: 125%;
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 0.9;
+    font-weight: 760;
+    letter-spacing: -0.035em;
+    line-height: 1;
   }
 
   .chapter-q {
+    line-height: 1.08;
+    letter-spacing: -0.025em;
     font-size: var(--fs-display);
-    max-width: 14ch;
+    max-width: 20ch;
     text-wrap: balance;
   }
 
@@ -3148,132 +3253,16 @@ html.motion-off .sketch-flip-page {
     }
   }
 
-  /* ---- Drafting buttons ------------------------------------------------------------ */
-  .btn {
-    border-radius: 0;
-    border-color: var(--text);
-  }
-
-  .on-field .btn {
-    border-color: var(--on-field-muted);
-  }
-
-  /* Primary and ink actions: a solid block with a drawn offset line behind it. */
-  .btn-primary,
-  .btn-ink {
-    position: relative;
-    isolation: isolate;
-    margin-right: 3px;
-    margin-bottom: 3px;
-  }
-
-  .btn-primary::after,
-  .btn-ink::after {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    z-index: -1;
-    border: 1.5px solid var(--text);
-    transform: translate(4px, 4px);
-    transition: transform 120ms var(--ease-out);
-    pointer-events: none;
-  }
-
-  .btn-primary:active:not(:disabled),
-  .btn-ink:active:not(:disabled) {
-    transform: translate(2px, 2px);
-  }
-
-  .btn-primary:active:not(:disabled)::after,
-  .btn-ink:active:not(:disabled)::after {
-    transform: translate(1px, 1px);
-  }
-
-  .btn-ink {
-    background: var(--ink-data);
-    border-color: var(--ink-data);
-    color: var(--on-loud);
-  }
-
-  .on-field .btn-primary::after,
-  .on-field .btn-ink::after {
-    border-color: var(--on-field);
-  }
-
-  /* ---- Index-card tabs ------------------------------------------------------------- */
-  .seg {
-    border: 0;
-    border-bottom: 1.5px solid var(--text);
-    border-radius: 0;
-    gap: 3px;
-    align-items: flex-end;
-  }
-
-  .seg > .btn,
-  .pills > .btn {
-    border: 1px solid var(--line-strong);
-    border-bottom: 0;
-    background: color-mix(in srgb, var(--text) 5%, var(--sheet));
-    color: var(--muted);
-    min-height: 2.75rem;
-  }
-
-  .seg > .btn + .btn,
-  .pills > .btn + .btn {
-    border-left: 1px solid var(--line-strong);
-  }
-
-  .seg > .btn[aria-pressed='true'],
-  .seg > .btn[aria-current='page'],
-  .pills > .btn[aria-pressed='true'] {
-    background: var(--sheet);
-    color: var(--text);
-    border-color: var(--text);
-    box-shadow: none;
-    padding-top: 0.75rem;
-    clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 0 100%);
-  }
-
-  /* The folded corner of the chosen card. */
-  .seg > .btn[aria-pressed='true']::before,
-  .seg > .btn[aria-current='page']::before,
-  .pills > .btn[aria-pressed='true']::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 11px;
-    height: 11px;
-    background: linear-gradient(225deg, transparent 49%, var(--text) 49%, var(--text) 58%, color-mix(in srgb, var(--text) 14%, var(--sheet)) 58%);
-  }
-
-  .on-field .seg {
-    border-bottom-color: var(--on-field);
-  }
-
-  .on-field .seg > .btn {
-    background: color-mix(in srgb, var(--on-field) 8%, var(--field));
-    border-color: var(--on-field-muted);
-    color: var(--on-field-muted);
-  }
-
-  .on-field .seg > .btn[aria-pressed='true'],
-  .on-field .seg > .btn[aria-current='page'] {
-    background: var(--on-field);
-    color: var(--field);
-  }
-
   /* ---- Drafting-line inputs ---------------------------------------------------------- */
   .field {
-    border: 0;
-    border-bottom: 1.5px solid var(--text);
-    border-radius: 0;
-    background: transparent;
     padding-inline: 0.125rem;
   }
 
+  /* iOS paints a grey box behind a native select: draw the arrow instead. */
   select.field {
+    appearance: none;
     padding-right: 1.5rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23728681' stroke-width='1.5'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") right 0.25rem center no-repeat;
   }
 
   .field:focus-visible {
@@ -3289,7 +3278,7 @@ html.motion-off .sketch-flip-page {
     place-content: center;
     width: 1.125rem;
     height: 1.125rem;
-    border: 1.5px solid var(--text);
+    border: 1px solid var(--control-line);
     border-radius: 50%;
     background: var(--sheet);
     cursor: pointer;
@@ -3311,38 +3300,6 @@ html.motion-off .sketch-flip-page {
   input[type='checkbox']:focus-visible {
     outline: 2px solid var(--loud);
     outline-offset: 2px;
-  }
-
-  /* ---- Mounted photographs -------------------------------------------------------- */
-  .mounted {
-    position: relative;
-  }
-
-  .mounted .photo-media {
-    border: 1px solid var(--text);
-  }
-
-  .mounted::after {
-    content: '';
-    position: absolute;
-    inset: -5px -5px auto -5px;
-    aspect-ratio: auto;
-    height: calc(100% - 1.4rem);
-    pointer-events: none;
-    --m: color-mix(in srgb, var(--text) 88%, transparent);
-    background:
-      linear-gradient(135deg, var(--m) 0 50%, transparent 50%) top left / 26px 26px no-repeat,
-      linear-gradient(225deg, var(--m) 0 50%, transparent 50%) top right / 26px 26px no-repeat,
-      linear-gradient(45deg, var(--m) 0 50%, transparent 50%) bottom left / 26px 26px no-repeat,
-      linear-gradient(315deg, var(--m) 0 50%, transparent 50%) bottom right / 26px 26px no-repeat;
-  }
-
-  .tilt-l {
-    rotate: -0.6deg;
-  }
-
-  .tilt-r {
-    rotate: 0.45deg;
   }
 
   /* ---- Ink drawings that draw themselves in, once -------------------------------- */
@@ -3503,30 +3460,9 @@ html.motion-off .sketch-flip-page {
   }
 }
 
-/* Ink bleed on headings of 64px and up: static, and never in forced colours or print. */
-.ink-bleed {
-  filter: url(#ink-bleed);
-}
-
 @media (forced-colors: active) {
-  .ink-bleed {
-    filter: none;
-  }
-
   input[type='checkbox'] {
     appearance: auto;
-  }
-
-  .mounted::after,
-  .btn-primary::after,
-  .btn-ink::after {
-    display: none;
-  }
-}
-
-@media print {
-  .ink-bleed {
-    filter: none;
   }
 }
 
@@ -3537,7 +3473,6 @@ html.motion-off .sketch-flip-page {
     margin-inline: calc(-1 * var(--pad-x));
     margin-top: calc(-0.25 * var(--pad-x));
     border: 0;
-    border-bottom: 1.5px solid var(--text);
     border-radius: 0;
     overflow: hidden;
   }
@@ -3556,7 +3491,7 @@ html.motion-off .sketch-flip-page {
     position: absolute;
     right: var(--pad-x);
     bottom: 0;
-    width: min(46%, 34rem);
+    width: min(32%, 24rem);
     color: var(--on-field);
     opacity: 0.42;
     pointer-events: none;
@@ -3569,11 +3504,11 @@ html.motion-off .sketch-flip-page {
       width: 100%;
       padding-inline: var(--pad-x);
       opacity: 0.32;
-      max-height: 7rem;
+      max-height: 4.5rem;
     }
 
     .tb-art .ink-drawing {
-      max-height: 7rem;
+      max-height: 4.5rem;
     }
   }
 
@@ -3598,8 +3533,7 @@ html.motion-off .sketch-flip-page {
     border-inline: 0;
     border-bottom: 0;
     border-radius: 0;
-    background-color: transparent;
-    padding-inline: 0;
+    background: none;
   }
 }
 
@@ -3623,31 +3557,39 @@ html.motion-off .sketch-flip-page {
   /* B: one field chapter; the question across the width, the atlas faint behind it. */
   .fh-b {
     overflow: hidden;
-    /* Audit M7: tall enough for the question and the ruler, short enough that results show on a laptop. */
-    min-height: min(64svh, 38rem);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: 1rem;
+    /* Short on purpose: the contact sheet's photographs belong on the first screen. */
+    padding-block: clamp(1.25rem, 0.75rem + 2vw, 2.5rem);
   }
 
   .fh-b-map {
     position: absolute;
     top: 1rem;
     right: var(--pad-x);
-    width: min(48%, 34rem);
+    width: min(40%, 26rem);
     opacity: 0.9;
   }
 
   .fh-b-q {
     position: relative;
-    max-width: 12ch;
-    font-size: var(--fs-mega);
+  }
+
+  .fh-count {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.75rem;
+    margin-top: clamp(0.75rem, 0.5rem + 1vw, 1.5rem);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fh-count-rest {
+    color: var(--muted);
   }
 
   .fh-b-ruler {
     position: relative;
-    margin-top: 1rem;
+    margin-top: 0.5rem;
     max-width: 72rem;
   }
 
@@ -3660,50 +3602,57 @@ html.motion-off .sketch-flip-page {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-top: 1.25rem;
   }
 
   @media (max-width: 639px) {
     .fh-b-map {
-      opacity: 0.4;
-      width: 70%;
+      opacity: 0.35;
+      width: 55%;
     }
   }
 
   /* ---- Contact sheet ----------------------------------------------------------------- */
-  .contact-head {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--text);
+  .contact-title {
+    font-size: 1rem;
+    font-weight: 650;
   }
 
   .contact-strip {
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(10.5rem, 13rem);
-    gap: 1.25rem;
-    margin: 0;
-    padding: 1rem 0 0.75rem;
+    gap: 0.75rem;
+    margin: 0 calc(-1 * var(--pad-x));
+    padding: 0.625rem var(--pad-x) 0;
     list-style: none;
     overflow-x: auto;
+    scroll-padding-inline: var(--pad-x);
     scroll-snap-type: x proximity;
-    scrollbar-width: thin;
+    scrollbar-width: none;
   }
 
   .contact-frame {
     position: relative;
+    display: flex;
+    flex-direction: column;
     scroll-snap-align: start;
     min-width: 0;
   }
 
-  .contact-frame:nth-child(3n + 1) .photo {
-    rotate: -0.5deg;
+  /* The photograph first, then the name and figures, with the credit last. */
+  .contact-frame .photo {
+    display: contents;
   }
 
-  .contact-frame:nth-child(4n + 2) .photo {
-    rotate: 0.4deg;
+  .contact-frame .photo-caption {
+    order: 1;
+  }
+
+  .contact-wait {
+    /* The photograph, and the lines under it. */
+    aspect-ratio: 3 / 2;
+    margin-bottom: 6.5rem;
+    background: var(--tint);
   }
 
   .contact-link {
@@ -3732,24 +3681,17 @@ html.motion-off .sketch-flip-page {
     position: relative;
     z-index: 2;
     font-size: 0.6875rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.3;
   }
 
-  .contact-no {
-    position: absolute;
-    z-index: 2;
-    top: 0.35rem;
-    left: 0.35rem;
-    padding: 0.05rem 0.3rem;
-    background: var(--sheet);
-    border: 1px solid var(--text);
+  .contact-meta {
+    font-size: 0.8125rem;
+    line-height: 1.35;
   }
 
   .contact-name {
     margin-top: 0.5rem;
-    font-weight: 700;
+    font-weight: 650;
     font-size: 0.9375rem;
     line-height: 1.2;
   }
@@ -3771,11 +3713,11 @@ html.motion-off .sketch-flip-page {
 
   /* As large as the brief asks, but never wider than the column: --chars is the longest word. */
   .mast-name {
-    font-size: min(var(--fs-name), calc(100cqi / (var(--chars, 10) * 0.74)));
-    font-stretch: 125%;
-    font-weight: 800;
-    letter-spacing: -0.045em;
-    line-height: 0.86;
+    margin-top: 1rem;
+    font-size: min(var(--fs-display), calc(100cqi / (var(--chars, 10) * 0.74)));
+    font-weight: 720;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
     text-wrap: balance;
   }
 
@@ -3789,7 +3731,7 @@ html.motion-off .sketch-flip-page {
   }
 
   .mast-figure {
-    margin-top: 1.25rem;
+    margin-top: 0.75rem;
   }
 
   .mast-missing {
@@ -3798,42 +3740,13 @@ html.motion-off .sketch-flip-page {
     color: var(--muted);
   }
 
-  /* A: the photo across the column, the name crossing its bottom edge. */
   .mast-a-photo .photo-media {
-    max-height: 66vh;
-  }
-
-  /* The credit moves inside the photo's top edge, clear of the name crossing its bottom. */
-  .mast-a-photo .photo-caption {
-    position: absolute;
-    z-index: 2;
-    top: 0.5rem;
-    right: 0.5rem;
-    margin: 0;
-    padding: 0 0.4rem;
-    background: var(--sheet);
-    border: 1px solid var(--text);
-  }
-
-  .mast-a-photo .suburb-hero {
-    position: relative;
-  }
-
-  .mast-a-name {
-    position: relative;
-    z-index: 3;
-    margin-top: calc(-0.55 * var(--fs-name) - 1.6rem);
-    padding-left: clamp(0.5rem, 2vw, 2rem);
-    color: var(--text);
-    text-shadow:
-      0 0 1px var(--sheet),
-      0.04em 0.04em 0 var(--sheet);
+    max-height: 56svh;
   }
 
   .mast-a-row {
     display: grid;
     gap: 1rem 2rem;
-    padding-left: clamp(0.5rem, 2vw, 2rem);
   }
 
   @media (min-width: 64rem) {
@@ -3843,18 +3756,6 @@ html.motion-off .sketch-flip-page {
     }
   }
 
-}
-
-@layer components {
-  .mast-a-photo .photo {
-    position: relative;
-  }
-
-  /* With the credit inside the photo, the mounts sit on the photo's own corners. */
-  .mast-a-photo.mounted::after {
-    height: auto;
-    bottom: -5px;
-  }
 }
 
 @layer components {
@@ -3881,20 +3782,25 @@ html.motion-off .sketch-flip-page {
   }
 
   .fh-note {
-    position: relative;
-    margin-top: 1rem;
     max-width: 60ch;
-    color: var(--on-field-muted);
+    color: var(--muted);
     font-size: 0.875rem;
   }
 
+  .fh-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+  }
+
   .chapter-h {
-    margin-top: 0.75rem;
-    font-size: clamp(1.75rem, 1rem + 2.4vw, 3.25rem);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.5rem);
     font-stretch: 112%;
-    font-weight: 780;
-    letter-spacing: -0.03em;
-    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
     max-width: 24ch;
     text-wrap: balance;
   }
@@ -3910,7 +3816,7 @@ html.motion-off .sketch-flip-page {
     place-items: end center;
     aspect-ratio: 3 / 2;
     padding: 0.75rem 0.75rem 0.25rem;
-    border: 1px solid var(--text);
+    border: 1px solid var(--line-strong);
     color: var(--text);
     background: var(--sheet);
   }
@@ -3922,7 +3828,11 @@ html.motion-off .sketch-flip-page {
 
 @layer components {
   .chapter-h-sm {
-    font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  }
+
+  .sheet-mark + .chapter-h {
+    margin-top: 0.75rem;
   }
 
   /* Chapters butt against each other like the spreads of a book. */
@@ -3940,24 +3850,20 @@ html.motion-off .sketch-flip-page {
 
   /* The figures as one ruled plate: survey rules between the columns, not boxes. */
   .figures-plate {
-    border-top: 1.5px solid var(--text);
+    border-top: 1px solid var(--line);
   }
 
   .figures-plate > .sheet.card {
     border-top: 0;
-    border-bottom: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line);
     padding: 1.25rem 0;
   }
 
   @media (min-width: 48rem) {
     .figures-plate > .sheet.card:nth-child(odd):not(.md\:col-span-2) {
       padding-right: 2rem;
-      border-right: 1px solid var(--line-strong);
+      border-right: 1px solid var(--line);
     }
-  }
-
-  .on-field .sheet.card {
-    border-top-color: var(--on-field);
   }
 }
 
@@ -4008,10 +3914,6 @@ html.motion-off .sketch-flip-page {
 }
 
 @layer components {
-  .rvb-page > .chapter {
-    border-top: 1px solid var(--text);
-  }
-
   .rvb-answer {
     container-type: inline-size;
   }
@@ -4030,7 +3932,7 @@ html.motion-off .sketch-flip-page {
   }
 
   .rvb-ledger > div {
-    border-top: 1.5px solid currentColor;
+    border-top: 1px solid var(--line);
     padding-top: 0.75rem;
   }
 
@@ -4101,7 +4003,8 @@ html.motion-off .sketch-flip-page {
   .scrub-input {
     width: 100%;
     min-height: 2.75rem;
-    accent-color: var(--loud);
+    /* Quiet: the break-even peg is this chart's one loud mark. */
+    accent-color: var(--ink-data);
   }
 
   .rvb-chart {
@@ -4125,7 +4028,7 @@ html.motion-off .sketch-flip-page {
   /* Phone: the Atlas sits on top while the steps scroll under it. */
   .atlas-sticky {
     position: sticky;
-    top: 3.5rem;
+    top: var(--sticky-top);
     z-index: 2;
     background: var(--field);
     padding-bottom: 0.5rem;
@@ -4168,7 +4071,7 @@ html.motion-off .sketch-flip-page {
   }
 
   .atlas-step {
-    border-top: 1.5px solid var(--on-field-muted);
+    border-top: 1px solid var(--line);
     padding-top: 0.75rem;
     /* 0.8 keeps the dimmed step labels above 4.5:1 on the field (Lighthouse P12). */
     opacity: 0.8;
@@ -4177,7 +4080,7 @@ html.motion-off .sketch-flip-page {
 
   .atlas-step.is-active {
     opacity: 1;
-    border-top-color: var(--on-field);
+    border-top-color: var(--line-strong);
   }
 
   .atlas-step-title {
@@ -4188,8 +4091,7 @@ html.motion-off .sketch-flip-page {
   }
 
   .atlas-here {
-    border-left: 3px solid var(--loud);
-    padding-left: 0.75rem;
+    color: var(--loud-text);
     font-weight: 600;
   }
 
@@ -4212,7 +4114,7 @@ html.motion-off .sketch-flip-page {
     padding: 0.4rem 0.6rem;
     background: var(--sheet);
     color: var(--text);
-    border: 1px solid var(--text);
+    border: 1px solid var(--line-strong);
     font-size: 0.6875rem;
     pointer-events: none;
   }
@@ -4288,8 +4190,7 @@ html.motion-off .sketch-flip-page {
 
 @layer components {
   .kpi-plate {
-    border-top: 1.5px solid var(--text);
-    border-bottom: 1px solid var(--text);
+    border-block: 1px solid var(--line);
     padding-block: 1rem;
   }
 
@@ -4302,7 +4203,7 @@ html.motion-off .sketch-flip-page {
   .kpi-lead {
     container-type: inline-size;
     padding-bottom: 1rem;
-    border-bottom: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line);
   }
 
   /* "$882,500" is about six ems wide at this width axis: never wider than its column. */
@@ -4354,7 +4255,7 @@ html.motion-off .sketch-flip-page {
     .kpi-lead {
       grid-row: span 4;
       border-bottom: 0;
-      border-right: 1px solid var(--line-strong);
+      border-right: 1px solid var(--line);
       padding-right: 2rem;
     }
 
@@ -4451,7 +4352,7 @@ html.motion-off .sketch-flip-page {
     max-width: min(22rem, calc(100% - 4rem));
     padding: 0.5rem 0.75rem;
     background: color-mix(in srgb, var(--sheet) 92%, transparent);
-    border: 1px solid var(--text);
+    border: 1px solid var(--line-strong);
     font-size: 0.8125rem;
     line-height: 1.4;
     pointer-events: none;
@@ -4490,7 +4391,7 @@ html.motion-off .sketch-flip-page {
     margin-bottom: 0.75rem;
   }
   .nb-body > .nb-page:first-of-type {
-    border-top: 2px solid var(--text);
+    border-top: 1px solid var(--line-strong);
   }
   @media (min-width: 75rem) {
     .nb {
@@ -4591,8 +4492,8 @@ html.motion-off .sketch-flip-page {
   }
   .nb-ink {
     fill: none;
-    stroke: var(--text);
-    stroke-width: 1.5;
+    stroke: var(--control-line);
+    stroke-width: 1;
     stroke-dasharray: 1;
     stroke-dashoffset: 0;
   }
@@ -4643,9 +4544,9 @@ html.motion-off .sketch-flip-page {
 /* P10b Case study: read mode, on the notebook layout. */
 @layer components {
   .cs-title {
-    font-size: clamp(2rem, 1.2rem + 3.2vw, 3.5rem);
-    line-height: 1.05;
-    letter-spacing: -0.01em;
+    font-size: var(--fs-display);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
     max-width: 22ch;
     margin-top: 0.5rem;
   }
@@ -4843,7 +4744,7 @@ html.motion-off .sketch-flip-page {
     max-width: 240px;
     padding: 0.375rem 0.5rem;
     background: color-mix(in srgb, var(--sheet) 94%, transparent);
-    border: 1px solid var(--text);
+    border: 1px solid var(--line-strong);
     color: var(--text);
     pointer-events: none;
     line-height: 1.35;
@@ -5143,7 +5044,7 @@ html.motion-off .sketch-flip-page {
     overflow: hidden;
     /* Clip, not hidden: focusing a card must not scroll the wall box under the camera. */
     overflow: clip;
-    border: 1.5px solid var(--text);
+    border: 1px solid var(--line);
     background: var(--sheet);
     touch-action: none;
     user-select: none;
@@ -5183,7 +5084,7 @@ html.motion-off .sketch-flip-page {
     height: 100%;
     object-fit: cover;
     background: var(--sheet);
-    border: 1px solid var(--text);
+    border: 1px solid var(--line-strong);
     pointer-events: none;
   }
   .explore-tile img.is-plate {
@@ -5412,20 +5313,6 @@ html.motion-off .sketch-flip-page {
   }
 }
 
-/* Audit M5: while the filter section is on screen the Filters button sits at its end, in the flow,
-   so it never covers the section's own links; once the section scrolls away it floats. */
-@layer components {
-  .filter-fab-slot {
-    min-height: 2.75rem;
-    margin-top: 0.75rem;
-  }
-  .filter-fab.is-parked {
-    position: static;
-    width: 100%;
-    justify-content: center;
-  }
-}
-
 /* Audit M6: in the wide master pane (600–760px, desktop and iPad landscape with the peek open) a
    result card lays its figures out four across, so a suburb takes about half the height, and the
    name reads at body-large size. */
@@ -5500,4 +5387,68 @@ html.motion-off .sketch-flip-page {
    footer waits below the fold instead of sitting on screen and being pushed down. */
 .app-content {
   min-height: 100svh;
+}
+
+/* Phone result cards: the name and its score, then the figures in pairs (label over value), then the
+   actions. One hairline between cards and nothing boxed inside them. */
+@layer components {
+  @container results (max-width: 479px) {
+    .table-stack tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem 1.5rem;
+      border-top-color: var(--line);
+      padding: 1.25rem 0;
+    }
+    .table-stack :is(td, tbody th) {
+      padding: 0;
+    }
+    .table-stack td[data-label] {
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 0.125rem;
+      text-align: left;
+    }
+    .table-stack td[data-label]::before {
+      flex: none;
+      font-family: inherit;
+      font-size: 0.75rem;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .table-stack :is(tr > th, td:has(.score-stack), td:has(.price-bullet), td:has(.row-actions)) {
+      grid-column: 1 / -1;
+    }
+    /* Council and sales count close the figures, side by side; the actions come last. */
+    .table-stack td:is([data-label='LGA'], [data-label^='Sales']) {
+      order: 1;
+    }
+    .table-stack td:has(.row-actions) {
+      order: 2;
+    }
+    .table-stack .price-bullet {
+      margin-left: 0;
+    }
+  }
+}
+
+/* iOS draws the page behind the status bar. Where no bar of ours sits there (tablets), a solid strip
+   does, so scrolled text never runs under the clock. */
+@media (min-width: 640px) {
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 45;
+    height: var(--safe-top);
+    background: var(--sheet);
+  }
+}
+
+/* The round button on Vercel previews is Vercel's own toolbar, not ours: it covered content at the
+   right edge of a phone, so touch screens hide it. */
+@media (pointer: coarse) {
+  vercel-live-feedback {
+    display: none !important;
+  }
 }

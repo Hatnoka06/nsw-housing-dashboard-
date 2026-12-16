@@ -1,10 +1,10 @@
 // The budget as a scale ruler (design escalation §4): the same logarithmic range input as before,
 // drawn as a drafting rule with an ink tick every $100k, longer ticks every $500k and labelled
-// majors, the handle a loud survey peg and the live count riding above it in mono. The native
+// majors, the handle a loud survey peg and the price riding above it in mono. The native
 // input stays underneath for keyboard, touch and screen readers.
 import { useWidth } from '../../hooks/useSize';
 import { BUDGET_MAX, BUDGET_MIN, priceToSlider, sliderToPrice, SLIDER_STEPS } from '../../lib/filters';
-import { formatAud, formatInt, formatPrice } from '../../lib/format';
+import { formatAud, formatPrice } from '../../lib/format';
 
 const INSET = 12;
 const MAJORS = [300_000, 500_000, 1_000_000, 2_000_000, 3_000_000, 5_000_000];
@@ -13,16 +13,11 @@ const t = (p: number) => Math.log(p / BUDGET_MIN) / Math.log(BUDGET_MAX / BUDGET
 export function RulerBudget({
   value,
   onChange,
-  count,
-  countLabel = 'fit',
   label = 'Budget, logarithmic scale',
   onField = false,
 }: {
   value: number | null;
   onChange: (v: number) => void;
-  /** Suburbs within the budget, shown riding on the handle. */
-  count?: number;
-  countLabel?: string;
   label?: string;
   onField?: boolean;
 }) {
@@ -39,16 +34,17 @@ export function RulerBudget({
   }
   return (
     <div ref={box} className={`ruler ${onField ? 'ruler-on-field' : ''}`}>
-      {width > 0 && count !== undefined && (
-        <output
+      {width > 0 && onField && (
+        // The input's own aria-valuetext says the price to assistive technology.
+        <span
+          aria-hidden="true"
           className="ruler-count code"
           // Anchored by how far along the ruler it is (left-aligned at the start, right-aligned at the
           // end), so the readout never runs off either edge.
           style={{ left: x, transform: `translateX(${(-100 * Math.min(1, Math.max(0, x / Math.max(1, width)))).toFixed(1)}%)` }}
-          aria-live="polite"
         >
-          {formatPrice(price)} · {formatInt(count)} {countLabel}
-        </output>
+          {formatPrice(price)}
+        </span>
       )}
       <input
         type="range"

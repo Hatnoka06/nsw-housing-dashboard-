@@ -8,7 +8,7 @@
       name="description"
       content="Lotline screens New South Wales suburbs by budget and goal: price, rent, gross yield before costs, resale gains, and how many sales sit behind each number."
     />
-    <meta name="theme-color" content="#0E2F33" />
+    <meta name="theme-color" content="#FBFBF8" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Lotline" />
     <meta property="og:title" content="Lotline · NSW suburb screening" />
@@ -47,6 +47,7 @@
         var saved = localStorage.getItem('theme');
         var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.classList.toggle('dark', dark);
+        if (dark) document.querySelector('meta[name=theme-color]').content = '#12262A';
         if (localStorage.getItem('motion') === 'off') document.documentElement.classList.add('motion-off');
       } catch (e) {}
     </script>
@@ -56,7 +57,7 @@
       <!--static-start-->
       <div style="min-height: 100svh; background: #0e2f33; color: #e8eeea; padding: 2rem 1.25rem; font-family: 'Archivo Variable', 'Archivo Fallback', Arial, sans-serif">
         <p style="margin: 0 0 2rem; font-weight: 700; font-stretch: 125%; letter-spacing: -0.02em">Lotline</p>
-        <h1 style="margin: 0; max-width: 18ch; font-size: clamp(2rem, 1.2rem + 2.4vw, 3.25rem); font-stretch: 125%; font-weight: 780; letter-spacing: -0.03em; line-height: 1.02">
+        <h1 style="margin: 0; max-width: 18ch; font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3.25rem); font-stretch: 125%; font-weight: 780; letter-spacing: -0.03em; line-height: 1.02">
           Which NSW suburbs deserve a closer look?
         </h1>
         <p style="margin: 1rem 0 0; max-width: 60ch; color: #9fb8b5; line-height: 1.55">

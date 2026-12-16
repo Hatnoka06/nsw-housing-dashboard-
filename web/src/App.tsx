@@ -52,8 +52,7 @@ const Loading = ({
   pathname === "/" ? (
     <div role="status" className="grid gap-4">
       <section className="fh fh-b chapter on-field">
-        <p className="sheet-mark">Sheet 1 / 8 · Finder</p>
-        <h1 className="chapter-q ink-bleed fh-b-q">{FINDER_QUESTION}</h1>
+        <h1 className="chapter-q fh-b-q">{FINDER_QUESTION}</h1>
         <p className="fh-sentence code">{text}</p>
       </section>
     </div>

@@ -74,7 +74,7 @@ export default function Shortlist() {
       {rows.length === 0 ? (
         <Card label="Empty shortlist">
           <p>
-            Your shortlist is empty. Use the star in the{' '}
+            Your shortlist is empty. Use the peg in the{' '}
             <Link to="/" className="link tap">
               Finder
             </Link>

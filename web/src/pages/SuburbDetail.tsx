@@ -340,7 +340,7 @@ export default function SuburbDetail() {
             {selected ? 'Added to compare' : compare.full ? `Compare is full (${MAX_COMPARE})` : 'Add to compare'}
           </button>
           <ShortlistButton id={row.id} name={name} />
-          <a className="btn" href={portalSearchUrl(row, meta)} target="_blank" rel="noopener noreferrer">
+          <a className="btn btn-ghost" href={portalSearchUrl(row, meta)} target="_blank" rel="noopener noreferrer">
             See homes for sale in this suburb <ExternalLink size={15} aria-hidden="true" />
           </a>
           <p className="w-full text-xs text-muted">

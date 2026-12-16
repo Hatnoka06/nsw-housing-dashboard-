@@ -8,7 +8,8 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = (file) => fileURLToPath(new URL(`../dist/${file}`, import.meta.url));
 const base = process.env.BASE_PATH ?? '/';
 
-const server = await createServer({ root, appType: 'custom', logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false } });
+// Its own cache: sharing node_modules/.vite would break a dev server that is running during a build.
+const server = await createServer({ root, cacheDir: 'node_modules/.vite-postbuild', appType: 'custom', logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false } });
 let markup;
 try {
   const { renderMethodShell } = await server.ssrLoadModule('/src/prerender.tsx');

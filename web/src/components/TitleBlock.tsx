@@ -69,7 +69,7 @@ export function TitleBlock({
       <div className="tb-main">
         {sheet && <p className="sheet-mark text-on-field-muted">{sheet}</p>}
         {kicker && <p className="label text-on-field-muted">{kicker}</p>}
-        <h1 className="tb-title chapter-q ink-bleed">{title}</h1>
+        <h1 className="tb-title chapter-q">{title}</h1>
         {subtitle && <div className="tb-sub measure">{subtitle}</div>}
         {children}
         {actions && <div className="no-print mt-5 flex flex-wrap gap-2">{actions}</div>}

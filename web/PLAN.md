@@ -338,3 +338,22 @@ Path: budget + goal → Finder shortlist → Suburb fingerprint → Compare → 
 - D66 `check:build` was stale: its file list predated the photos, plates and case-study images, and it looked for the
   Inter font replaced in P2. The list now names those asset folders by pattern and the check looks for Archivo. The
   property-data checks and size budgets are unchanged (first-load JS 239.8 KB of 250 KB).
+
+### Phone and visual fix (2026-12-16)
+- D67 Root causes. Clipped count and crooked double frame: the parked Filters button was `position: static`, so its offset
+  `::after` frame measured itself against the whole filter block. Text under the clock: sticky heads stopped at the top of the
+  screen while the top bar scrolled away. Both fixed at the cause: offset frames are gone everywhere, and the top bar is sticky,
+  solid and includes `--safe-top`.
+- D68 Round button half off-screen: no round or off-screen fixed element exists in our pages (checked on all nine). It is most
+  likely the Vercel toolbar, which only preview deployments show. CSS hides `vercel-live-feedback` on touch screens; that element
+  name is not confirmed on the live preview. The sure switch is the project's toolbar setting in the Vercel dashboard.
+  Our own floating Filters button is removed too.
+- D69 Quieter language: hairlines and tint fills instead of 1.5–2px ink boxes, 4px control radius (was 2px), underlined tabs, no
+  index-card tabs, photo corners, tilts or ink bleed. This replaces parts of Addendum 3's escalation; the owner's newer brief wins.
+- D70 Contact sheet: the best ranked suburbs are mostly small towns without a reusable photo, so the first screen showed outlines.
+  It now shows the best ranked suburbs that have one, titled "Best ranked with a photograph", each with its real rank, n and
+  credit. The ranking itself is unchanged.
+- D71 Suburb masthead: the name no longer overlaps the drawing; the price is the one big number.
+- D72 Critique was done in one context by the author, without separate reviewers, so its scores are self-scored.
+- D73 The owner asked for a dev server for the whole session; this overrides "stop the dev server". `postbuild.mjs` gets its own Vite
+  cache folder, because sharing one broke lazy routes on the running dev server after each build.

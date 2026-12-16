@@ -15,7 +15,7 @@ export function SuburbHero({ suburb, postcode }: { suburb: string; postcode: str
     <div className={`suburb-hero ${photo ? 'suburb-hero-photo' : 'suburb-hero-plate'}`} data-current>
       {photo ? (
         <>
-          <Photo suburb={suburb} postcode={postcode} hero className="photo-bloom" sizes="(min-width: 1200px) 70vw, 100vw" />
+          <Photo suburb={suburb} postcode={postcode} hero creditOnly className="photo-bloom" sizes="(min-width: 1200px) 70vw, 100vw" />
           <div className="hero-ink" aria-hidden="true">
             <Plate suburb={suburb} postcode={postcode} draw={false} />
           </div>
